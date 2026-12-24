@@ -1,0 +1,808 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0f3454">
+  <meta name="description" content="Trích xuất 8 trường thông tin tờ điều trị từ nội dung văn bản (text).">
+  <title>Trích xuất tờ điều trị · V5</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+
+<style id="ember-glass-theme">
+  :root {
+    --ember-glass: rgba(12, 14, 20, 0.54);
+    --ember-glass-strong: rgba(12, 14, 20, 0.68);
+    --ember-border: rgba(var(--gem-hi-rgb, 224, 36, 60), 0.30);
+    --ember-border-bright: rgba(var(--gem-hi-rgb, 224, 36, 60), 0.58);
+    --ember-gold: var(--gem-hi, #E0243C);
+    --ember-orange: var(--gem-mid, #9B111E);
+    --ember-deep: var(--gem-sh, #4A040C);
+    --ember-ink: #f8fafc;
+    --ember-muted: rgba(241, 245, 249, 0.82);
+  }
+  html, body {
+    background: transparent !important;
+    background-color: transparent !important;
+    color: var(--ember-ink) !important;
+    color-scheme: dark;
+  }
+  .topbar {
+    background: var(--ember-glass-strong) !important;
+    backdrop-filter: blur(18px) saturate(150%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(150%) !important;
+    border-bottom: 1px solid var(--ember-border) !important;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.36) !important;
+  }
+  .brand-mark {
+    background: linear-gradient(145deg, var(--ember-gold), var(--ember-orange)) !important;
+    color: #fff !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35) !important;
+  }
+  .panel, .result-card, .quick-add-box, .library-table-wrap, .split-preview {
+    background: var(--ember-glass) !important;
+    backdrop-filter: blur(16px) saturate(145%) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(145%) !important;
+    border: 1px solid var(--ember-border) !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+    color: var(--ember-ink) !important;
+  }
+  .section-head h2, .result-title h3, .field-heading, .quick-add-head strong {
+    color: #fff !important;
+  }
+  .step, .badge {
+    background: rgba(var(--gem-mid-rgb, 155, 17, 30), 0.35) !important;
+    border: 1px solid var(--ember-border-bright) !important;
+    color: #fff !important;
+  }
+  textarea, input[type="text"], input[type="search"], select {
+    background: rgba(10, 8, 12, 0.48) !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    color: #fff !important;
+  }
+  textarea:focus, input:focus {
+    border-color: var(--ember-gold) !important;
+    outline: none !important;
+  }
+  .btn-primary {
+    background: linear-gradient(145deg, var(--ember-gold), var(--ember-orange)) !important;
+    border: 1px solid rgba(255, 255, 255, 0.28) !important;
+    color: #fff !important;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32) !important;
+  }
+  .btn-outline, .btn-ghost, .copy-btn, .lib-tab {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    color: #fff !important;
+  }
+  .lib-tab.active {
+    background: linear-gradient(145deg, var(--ember-gold), var(--ember-orange)) !important;
+    border-color: var(--ember-gold) !important;
+  }
+  table, th, td {
+    background: transparent !important;
+    color: var(--ember-ink) !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
+  }
+  th {
+    background: rgba(255, 255, 255, 0.06) !important;
+  }
+  body, p, span, div, label, li, td, th, input, textarea, select,
+  h1, h2, h3, h4, strong, b, small, .muted, .foot, .section-head h2, .result-title h3, .field-heading {
+    color: #f8fafc !important;
+  }
+  small, .muted, .foot, .brand span, header > small, .intro small, .split-hint {
+    color: rgba(226, 232, 240, 0.82) !important;
+  }
+  input::placeholder, textarea::placeholder {
+    color: rgba(203, 213, 225, 0.58) !important;
+  }
+  .topbar, header {
+    border-bottom: 1px solid rgba(var(--gem-hi-rgb, 224, 36, 60), 0.45) !important;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.42), inset 0 -1px 0 rgba(var(--gem-hi-rgb, 224, 36, 60), 0.25) !important;
+  }
+  .panel, .card, .result-card, .quick-add-box, .library-table-wrap, .box, .split-preview {
+    background: rgba(12, 14, 20, 0.54) !important;
+    border: 1px solid rgba(var(--gem-hi-rgb, 224, 36, 60), 0.34) !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(var(--gem-hi-rgb, 224, 36, 60), 0.22) !important;
+  }
+  .btn-primary, .lib-tab.active, .tab.active, .pill.active {
+    background: linear-gradient(145deg, rgba(var(--gem-hi-rgb, 224, 36, 60), 0.82), rgba(var(--gem-mid-rgb, 155, 17, 30), 0.88)) !important;
+    border: 1px solid rgba(255, 255, 255, 0.32) !important;
+    color: #ffffff !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  }
+  .step, .badge {
+    background: rgba(var(--gem-mid-rgb, 155, 17, 30), 0.36) !important;
+    border: 1px solid rgba(var(--gem-hi-rgb, 224, 36, 60), 0.52) !important;
+    color: #f8fafc !important;
+  }
+  input:focus, textarea:focus, select:focus {
+    border-color: var(--gem-hi, #E0243C) !important;
+    box-shadow: 0 0 0 2px rgba(var(--gem-hi-rgb, 224, 36, 60), 0.26) !important;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(var(--gem-hi-rgb, 224, 36, 60), 0.45) !important;
+  }
+  .panel, .result-card, .quick-add-box, .library-table-wrap,
+  .lib-tab, .btn-outline, .text-btn, .copy-btn,
+  .field textarea, .result-card textarea, .quick-fields input, .quick-search,
+  .lib-table th, .lib-table td {
+    background: rgba(14, 17, 24, 0.68) !important;
+    border-color: rgba(var(--gem-hi-rgb, 224, 36, 60), 0.30) !important;
+    color: #f8fafc !important;
+  }
+  .btn-outline:hover:not(:disabled),
+  .lib-tab:hover, .text-btn:hover, .copy-btn:hover {
+    background: rgba(var(--gem-mid-rgb, 155, 17, 30), 0.34) !important;
+    border-color: rgba(var(--gem-hi-rgb, 224, 36, 60), 0.55) !important;
+    color: #ffffff !important;
+  }
+  .field textarea, .result-card textarea, .quick-fields input, .quick-search {
+    background: rgba(10, 12, 18, 0.82) !important;
+    color: #f8fafc !important;
+  }
+  .text-btn.danger, .text-btn.danger:hover {
+    background: rgba(185, 28, 28, 0.36) !important;
+    border-color: rgba(248, 113, 113, 0.55) !important;
+    color: #fee2e2 !important;
+  }
+  .lib-out-pill {
+    background: rgba(6, 95, 70, 0.36) !important;
+    border: 1px solid rgba(52, 211, 153, 0.50) !important;
+    color: #d1fae5 !important;
+  }
+  select option {
+    background: #111520 !important;
+    color: #f8fafc !important;
+  }
+</style>
+<style id="adaptive-calm-theme">
+
+  :root,
+  html[data-ui-theme="dark"] {
+    /* Phương án F — Dark Mode (Minimal Wire) */
+    --ui-mode-scheme: dark;
+    --ui-bg: #0b0d10;
+    --ui-panel: #0b0d10;
+    --ui-card: #111419;
+    --ui-input-bg: #0b0d10;
+    --ui-result-bg: #111419;
+    --ui-text: #e6edf3;
+    --ui-muted: #8b949e;
+    --ui-dim: #6e7681;
+    --ui-border: rgba(255, 255, 255, 0.11);
+    --ui-border-strong: rgba(255, 255, 255, 0.20);
+    --ui-accent: #7da9c9;
+    --ui-accent-text: #b7d2e6;
+    --ui-accent-bg: rgba(125, 169, 201, 0.12);
+    --ui-accent-border: rgba(125, 169, 201, 0.44);
+    --ui-shadow: none;
+    --ui-radius-card: 10px;
+  }
+  html[data-ui-theme="light"] {
+    /* Phương án C — Light (Clinical Light) */
+    --ui-mode-scheme: light;
+    --ui-bg: #f1f5f9;
+    --ui-panel: #f8fafc;
+    --ui-card: #ffffff;
+    --ui-input-bg: #f8fafc;
+    --ui-result-bg: #f1f5f9;
+    --ui-text: #0f172a;
+    --ui-muted: #475569;
+    --ui-dim: #64748b;
+    --ui-border: #e2e8f0;
+    --ui-border-strong: #cbd5e1;
+    --ui-accent: #1d5d8c;
+    --ui-accent-text: #164b73;
+    --ui-accent-bg: rgba(29, 93, 140, 0.10);
+    --ui-accent-border: rgba(29, 93, 140, 0.36);
+    --ui-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    --ui-radius-card: 12px;
+  }
+  html[data-ui-theme="slate"] {
+    /* Phương án G — Smoked Slate (Nord Soft) */
+    --ui-mode-scheme: dark;
+    --ui-bg: #242933;
+    --ui-panel: #2a303c;
+    --ui-card: #313846;
+    --ui-input-bg: #20252e;
+    --ui-result-bg: #282e39;
+    --ui-text: #dce3ee;
+    --ui-muted: #9aa7ba;
+    --ui-dim: #7b889c;
+    --ui-border: rgba(216, 222, 233, 0.11);
+    --ui-border-strong: rgba(216, 222, 233, 0.20);
+    --ui-accent: #88a4be;
+    --ui-accent-text: #c2d4e6;
+    --ui-accent-bg: rgba(136, 164, 190, 0.16);
+    --ui-accent-border: rgba(136, 164, 190, 0.45);
+    --ui-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+    --ui-radius-card: 12px;
+  }
+  html[data-ui-theme="night"] {
+    /* Phương án D — Night Reading (Warm Charcoal) */
+    --ui-mode-scheme: dark;
+    --ui-bg: #151412;
+    --ui-panel: #1c1b18;
+    --ui-card: #23211e;
+    --ui-input-bg: #12110f;
+    --ui-result-bg: #1e1c19;
+    --ui-text: #ebe6de;
+    --ui-muted: #a8a095;
+    --ui-dim: #827a70;
+    --ui-border: rgba(255, 245, 230, 0.09);
+    --ui-border-strong: rgba(255, 245, 230, 0.16);
+    --ui-accent: #b89f78;
+    --ui-accent-text: #dfd0b8;
+    --ui-accent-bg: rgba(184, 159, 120, 0.14);
+    --ui-accent-border: rgba(184, 159, 120, 0.42);
+    --ui-shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
+    --ui-radius-card: 12px;
+  }
+  :root {
+    --ember-glass: var(--ui-bg) !important;
+    --ember-glass-strong: var(--ui-panel) !important;
+    --ember-glass-soft: var(--ui-card) !important;
+    --ember-border: var(--ui-border) !important;
+    --ember-border-bright: var(--ui-accent-border) !important;
+    --ember-ink: var(--ui-text) !important;
+    --ember-muted: var(--ui-muted) !important;
+    --ember-dim: var(--ui-dim) !important;
+    --ember-shadow: var(--ui-shadow) !important;
+  }
+  html, body {
+    background: var(--ui-bg) !important;
+    background-color: var(--ui-bg) !important;
+    color: var(--ui-text) !important;
+    color-scheme: var(--ui-mode-scheme);
+  }
+
+  .topbar, header, .brand {
+    color: var(--ui-text) !important;
+  }
+  .brand-mark {
+    background: var(--ui-accent-bg) !important;
+    border: 1px solid var(--ui-accent-border) !important;
+    color: var(--ui-accent-text) !important;
+    box-shadow: none !important;
+  }
+  .panel, .panel-input, .panel-results, .panel-full, .libraries, .quick-add-box, .result-card, .result-card-wide {
+    background: var(--ui-panel) !important;
+    border: 1px solid var(--ui-border) !important;
+    border-radius: var(--ui-radius-card) !important;
+    box-shadow: var(--ui-shadow) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    color: var(--ui-text) !important;
+  }
+  .result-card, .result-card-wide, .quick-add-box {
+    background: var(--ui-card) !important;
+  }
+  h1, h2, h3, h4, .result-title, .field-heading, label {
+    color: var(--ui-text) !important;
+    text-shadow: none !important;
+  }
+  p, small, .muted, .sub, .hint, .subtitle {
+    color: var(--ui-muted) !important;
+  }
+  .badge {
+    background: var(--ui-accent-bg) !important;
+    border: 1px solid var(--ui-accent-border) !important;
+    color: var(--ui-accent-text) !important;
+  }
+  html body input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  html body select,
+  html body textarea {
+    background: var(--ui-input-bg) !important;
+    border: 1px solid var(--ui-border-strong) !important;
+    border-style: solid !important;
+    color: var(--ui-text) !important;
+    box-shadow: none !important;
+  }
+  html body input:focus,
+  html body select:focus,
+  html body textarea:focus {
+    border-color: var(--ui-accent-border) !important;
+    box-shadow: 0 0 0 2px var(--ui-accent-bg) !important;
+    outline: none !important;
+  }
+  .btn, .btn-outline, .btn-ghost, .copy-btn, .lib-tab {
+    background: var(--ui-card) !important;
+    border: 1px solid var(--ui-border) !important;
+    color: var(--ui-text) !important;
+    box-shadow: none !important;
+  }
+  .btn:hover, .btn-outline:hover, .btn-ghost:hover, .copy-btn:hover, .lib-tab:hover {
+    background: var(--ui-accent-bg) !important;
+    border-color: var(--ui-accent-border) !important;
+    color: var(--ui-accent-text) !important;
+  }
+  .btn-primary, .lib-tab.active {
+    background: var(--ui-accent-bg) !important;
+    border: 1px solid var(--ui-accent-border) !important;
+    color: var(--ui-accent-text) !important;
+    box-shadow: none !important;
+  }
+  table, .library-table-wrap table {
+    color: var(--ui-text) !important;
+  }
+  th {
+    background: var(--ui-result-bg) !important;
+    color: var(--ui-accent-text) !important;
+    border-color: var(--ui-border-strong) !important;
+  }
+  td {
+    border-color: var(--ui-border) !important;
+    color: var(--ui-text) !important;
+  }
+</style>
+<style id="tdt-sticky-fix">
+/* Row wrapper so sticky Panel 01 stops cleanly at bottom of Panel 02 (8 LDVV) */
+.workspace.split-web {
+  display: block !important;
+}
+.workspace.split-web .split-top-row {
+  display: grid;
+  grid-template-columns: minmax(340px, 44%) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+  margin-bottom: 14px;
+}
+.workspace.split-web .split-top-row > .panel-input {
+  position: sticky;
+  top: 72px;
+  min-width: 0;
+  z-index: 2;
+}
+.workspace.split-web .split-top-row > .panel-results {
+  min-width: 0;
+}
+.workspace.split-web > .panel-full {
+  position: relative;
+  z-index: 3;
+  min-width: 0;
+}
+@media (max-width: 980px) {
+  .workspace.split-web .split-top-row {
+    grid-template-columns: 1fr;
+  }
+  .workspace.split-web .split-top-row > .panel-input {
+    position: static;
+  }
+}
+</style>
+<style id="mobile-width-lock-css">
+  /* Strictly lock horizontal width to phone screen & prevent zoom/pan overflow */
+  html, body {
+    max-width: 100% !important;
+    overflow-x: hidden !important;
+    touch-action: pan-y !important;
+    -webkit-text-size-adjust: 100% !important;
+    text-size-adjust: 100% !important;
+    overscroll-behavior-x: none;
+  }
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+  @media (max-width: 768px) {
+    html, body {
+      width: 100% !important;
+      max-width: 100vw !important;
+      overflow-x: hidden !important;
+    }
+    main, .wrap, .container, .app, .workspace, .split-top-row,
+    .panel, .panel-input, .panel-results, .panel-full,
+    .card, .calc, .box, .inf-top, .inf-card, .feature, .section,
+    .beta-banner, .blib-grid, .grid, .result-card, .result-card-wide {
+      max-width: 100% !important;
+      min-width: 0 !important;
+      overflow-wrap: break-word;
+    }
+    img, svg, canvas, video, iframe {
+      max-width: 100% !important;
+    }
+    table, .library-table-wrap, .crcl-table, .quick-table {
+      max-width: 100% !important;
+      overflow-x: auto !important;
+      -webkit-overflow-scrolling: touch;
+    }
+    /* Prevent iOS Safari auto-zoom when tapping inputs */
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    select,
+    textarea {
+      font-size: 16px !important;
+      max-width: 100% !important;
+    }
+    /* Clean wrapping for dense button/tab/toolbar rows */
+    .tabs, .inf-drug-tabs, .inf-presets, .lib-tabs, .actions-row,
+    .compact-actions, .blib-stage-bar, .hs-pill-group {
+      max-width: 100% !important;
+      flex-wrap: wrap !important;
+    }
+    .inf-num-input { width: min(120px, 44vw) !important; }
+    .inf-wt-input { width: min(96px, 36vw) !important; }
+    .wrap, .container, .workspace { padding-left: 10px !important; padding-right: 10px !important; }
+    .card, .calc, .panel { padding: 12px !important; }
+    .app-viewer-frame { width: 100% !important; max-width: 100vw !important; overflow-x: hidden !important; }
+    .app-viewer-bar { max-width: 100vw !important; overflow-x: hidden !important; }
+    .arcade-panel, .modal-backdrop > div {
+      width: calc(100vw - 16px) !important;
+      max-width: calc(100vw - 16px) !important;
+      padding: 14px !important;
+      border-radius: 18px !important;
+    }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">+</div>
+    <div>
+      <strong>TRÍCH XUẤT TỜ ĐIỀU TRỊ</strong>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button id="copyAllTop" class="btn btn-primary" type="button" title="Sao chép cả 8 mục (phím F9)">📋 Sao chép cả 8 mục</button>
+    <button id="installBtn" class="btn btn-ghost hidden">Cài ứng dụng</button>
+  </div>
+</header>
+
+<main class="workspace split-web">
+  <div class="split-top-row">
+
+  <!-- BƯỚC 01: DÁN NỘI DUNG VĂN BẢN (TỰ TÁCH OCR 2 & OCR 3) -->
+  <section class="panel panel-input">
+    <div class="section-head compact-head">
+      <div class="section-title-group">
+        <span class="step">01</span>
+        <h2>Dán nội dung tờ điều trị</h2>
+      </div>
+      <span class="badge" id="splitStatus">Tự tách tại "Xét nghiệm:"</span>
+    </div>
+
+    <div class="input-stack">
+      <label class="field">
+        <span class="field-heading">OCR 1 — Bệnh nhân (giới tính, tuổi)</span>
+        <textarea id="ocrPatient" rows="2" placeholder="Ví dụ: Giới tính: Nam X Nữ · Tuổi: 64  (hoặc: Giới tính: X Nam Nữ · Tuổi: 52)"></textarea>
+      </label>
+
+      <label class="field">
+        <span class="field-heading">Dán toàn bộ nội dung (tự tách OCR 2 &amp; OCR 3)</span>
+        <textarea id="ocrCombined" rows="6" placeholder="Dán toàn bộ đoạn từ - Mạch: ... đến hết chỉ định/thuốc/XN sáng mai. Hệ thống tự tách từ đầu đến trước &quot;Xét nghiệm:&quot; vào OCR 2, phần còn lại vào OCR 3."></textarea>
+        <small class="split-hint">Từ đầu đến trước <b>Xét nghiệm:</b> → <b>OCR 2</b> · Từ <b>Xét nghiệm:</b> trở về sau → <b>OCR 3</b></small>
+      </label>
+
+      <details id="splitPreview" class="split-preview">
+        <summary>Xem / chỉnh tay OCR 2 &amp; OCR 3 sau khi tách</summary>
+        <div class="ocr-grid split-grid">
+          <label class="field">
+            <span class="field-heading">OCR 2 — Diễn tiến bệnh</span>
+            <textarea id="ocrProgress" rows="5" placeholder="Tự động điền từ phần trước &quot;Xét nghiệm:&quot;…"></textarea>
+          </label>
+          <label class="field">
+            <span class="field-heading">OCR 3 — Chỉ định (Xét nghiệm · CĐHA · Thuốc)</span>
+            <textarea id="ocrOrders" rows="5" placeholder="Tự động điền từ &quot;Xét nghiệm:&quot; trở đi…"></textarea>
+          </label>
+        </div>
+      </details>
+    </div>
+
+    <div class="actions-row compact-actions">
+      <button id="parseBtn" class="btn btn-primary" type="button">⚡ Phân tích 8 thông tin</button>
+      <button id="clearAll" class="btn btn-outline" type="button">Làm mới</button>
+    </div>
+  </section>
+
+  <!-- BƯỚC 02: TÁM THÔNG TIN TRÍCH XUẤT -->
+  <section class="panel results-panel panel-results">
+    <div class="section-head compact-head">
+      <div class="section-title-group">
+        <span class="step">02</span>
+        <h2>Tám thông tin trích xuất</h2>
+      </div>
+      <button id="copyAll" class="btn btn-primary btn-small" type="button">📋 Sao chép cả 8 mục</button>
+    </div>
+
+    <div class="results-grid">
+      <article class="result-card">
+        <div class="result-title"><b>1</b><h3>Hướng điều trị</h3><button data-copy="out1" class="copy-btn" type="button">Sao chép</button></div>
+        <textarea id="out1" rows="2" placeholder="Kháng sinh; Dịch truyền; Điều trị triệu chứng…"></textarea>
+      </article>
+      <article class="result-card">
+        <div class="result-title"><b>2</b><h3>Chẩn đoán</h3><button data-copy="out2" class="copy-btn" type="button">Sao chép</button></div>
+        <textarea id="out2" rows="2" placeholder="Chẩn đoán xác định…"></textarea>
+      </article>
+      <article class="result-card">
+        <div class="result-title"><b>3</b><h3>Bệnh nhân</h3><button data-copy="out3" class="copy-btn" type="button">Sao chép</button></div>
+        <textarea id="out3" rows="2" placeholder="Bệnh nhân nữ, 64 tuổi…"></textarea>
+      </article>
+      <article class="result-card">
+        <div class="result-title"><b>4</b><h3>Xét nghiệm / CĐHA</h3><button data-copy="out5" class="copy-btn" type="button">Sao chép</button></div>
+        <textarea id="out5" rows="2" placeholder="Khớp từ thư viện Xét nghiệm / CĐHA…"></textarea>
+      </article>
+      <article class="result-card result-card-wide">
+        <div class="result-title"><b>5</b><h3>Tóm tắt khám</h3><button data-copy="out4" class="copy-btn" type="button">Sao chép</button></div>
+        <textarea id="out4" rows="5" placeholder="Từng ý thăm khám xuống hàng…"></textarea>
+      </article>
+      <article class="result-card">
+        <div class="result-title"><b>6</b><h3>Sinh hiệu</h3><button data-copy="out6" class="copy-btn" type="button">Sao chép</button></div>
+        <textarea id="out6" rows="2" placeholder="Mạch, nhiệt độ, huyết áp, nhịp thở, cân nặng, chiều cao…"></textarea>
+      </article>
+      <article class="result-card">
+        <div class="result-title"><b>7</b><h3>Tiền sử</h3><button data-copy="out7" class="copy-btn" type="button">Sao chép</button></div>
+        <textarea id="out7" rows="2" placeholder="Tiền sử bệnh…"></textarea>
+      </article>
+      <article class="result-card result-card-wide">
+        <div class="result-title"><b>8</b><h3>LDVV</h3><button data-copy="out8" class="copy-btn" type="button">Sao chép</button></div>
+        <textarea id="out8" rows="2" placeholder="Lý do vào viện…"></textarea>
+      </article>
+    </div>
+  </section>
+
+
+  </div>
+
+  <!-- BƯỚC 03: THƯ VIỆN CHUẨN HÓA NHANH -->
+  <section class="panel libraries panel-full" id="libraryManager">
+    <div class="section-head compact-head">
+      <div class="section-title-group">
+        <span class="step">03</span>
+        <h2>Thư viện chuẩn hóa nhanh</h2>
+      </div>
+      <span class="badge">Enter để lưu · Tự động lưu</span>
+    </div>
+
+    <div class="lib-tabs" id="libTabs" role="tablist">
+      <button type="button" class="lib-tab active" data-group="imaging">
+        <span>Xét nghiệm / CĐHA</span>
+        <em id="count-imaging">0</em>
+      </button>
+      <button type="button" class="lib-tab" data-group="medications">
+        <span>Thuốc &amp; Điều trị</span>
+        <em id="count-medications">0</em>
+      </button>
+    </div>
+    <input type="hidden" id="libraryGroup" value="imaging">
+
+    <div class="quick-add-box" id="quickAddBox">
+      <div class="quick-add-head">
+        <strong id="libraryEditorTitle">+ Thêm nhanh vào thư viện</strong>
+        <button id="libraryCancelEdit" class="text-btn hidden" type="button">Hủy sửa</button>
+      </div>
+      <input id="libraryEditId" type="hidden">
+      <div id="libraryFields" class="quick-fields"></div>
+      <div class="quick-add-actions">
+        <button id="librarySaveItem" class="btn btn-primary btn-small" type="button">Lưu mục (Enter)</button>
+        <input id="librarySearch" class="quick-search" type="search" placeholder="🔍 Lọc nhanh trong nhóm…">
+      </div>
+    </div>
+
+    <div id="libraryItems" class="library-table-wrap" aria-live="polite"></div>
+
+    <div class="actions-row lib-footer-actions">
+      <button id="exportLibraries" class="btn btn-outline btn-small" type="button">Xuất JSON</button>
+      <button id="exportGroup" class="btn btn-outline btn-small" type="button">Xuất nhóm này</button>
+      <button id="importLibrariesBtn" class="btn btn-outline btn-small" type="button">Nhập JSON</button>
+      <input id="importLibrariesFile" type="file" accept=".json,application/json" hidden>
+    </div>
+  </section>
+</main>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="js/app.js"></script>
+
+<script id="furry-gaze-bridge">
+(function () {
+  if (window.parent === window) return;
+  let lastSent = 0;
+  function sendPointer(x, y, active) {
+    const now = performance.now();
+    if (active && now - lastSent < 16) return;
+    lastSent = now;
+    try {
+      window.parent.postMessage({
+        type: 'furry-gaze-pointer',
+        clientX: x,
+        clientY: y,
+        active: active
+      }, '*');
+    } catch (_) {}
+  }
+  window.addEventListener('mousemove', function (e) { sendPointer(e.clientX, e.clientY, true); }, { passive: true });
+  window.addEventListener('pointermove', function (e) { sendPointer(e.clientX, e.clientY, true); }, { passive: true });
+  window.addEventListener('touchstart', function (e) {
+    if (e.touches && e.touches[0]) sendPointer(e.touches[0].clientX, e.touches[0].clientY, true);
+  }, { passive: true });
+  window.addEventListener('touchmove', function (e) {
+    if (e.touches && e.touches[0]) sendPointer(e.touches[0].clientX, e.touches[0].clientY, true);
+  }, { passive: true });
+  document.addEventListener('mouseleave', function () { sendPointer(0, 0, false); }, { passive: true });
+})();
+</script>
+
+<script id="studio-glass-sync">
+(function () {
+  function _parseRgbTriplet(str) {
+    if (!str) return null;
+    const parts = String(str).split(',').map(x => parseFloat(x.trim()));
+    if (parts.length === 3 && parts.every(n => !isNaN(n))) {
+      return { r: Math.max(0, Math.min(255, parts[0])), g: Math.max(0, Math.min(255, parts[1])), b: Math.max(0, Math.min(255, parts[2])) };
+    }
+    return null;
+  }
+  function _hexToRgb(hex) {
+    if (!hex) return null;
+    let h = String(hex).trim().replace(/^#/, '');
+    if (h.length === 3) h = h.split('').map(c => c + c).join('');
+    if (!/^[0-9a-f]{6}$/i.test(h)) return null;
+    return { r: parseInt(h.slice(0,2), 16), g: parseInt(h.slice(2,4), 16), b: parseInt(h.slice(4,6), 16) };
+  }
+  function _mixRgb(a, b, t) {
+    return `rgb(${Math.round(a.r*t + b.r*(1-t))}, ${Math.round(a.g*t + b.g*(1-t))}, ${Math.round(a.b*t + b.b*(1-t))})`;
+  }
+  function _desatRgb(rgb, amount, target) {
+    return {
+      r: Math.round(rgb.r*(1-amount) + target.r*amount),
+      g: Math.round(rgb.g*(1-amount) + target.g*amount),
+      b: Math.round(rgb.b*(1-amount) + target.b*amount)
+    };
+  }
+  function _applyUiThemeMode(mode) {
+    const valid = ['light', 'dark', 'slate', 'night'];
+    const m = valid.includes(mode) ? mode : 'dark';
+    document.documentElement.setAttribute('data-ui-theme', m);
+    return m;
+  }
+  let _lastGemVars = null;
+  function _applyAdaptiveAccents(mode, hiRgb) {
+    if (!hiRgb) return;
+    const st = document.documentElement.style;
+    const cfg = {
+      light: { light: true,  desat: 0.15, bgA: 0.10, bdA: 0.38 },
+      dark:  { light: false, desat: 0.30, bgA: 0.12, bdA: 0.44 },
+      slate: { light: false, desat: 0.45, bgA: 0.16, bdA: 0.45 },
+      night: { light: false, desat: 0.42, bgA: 0.14, bdA: 0.42 }
+    }[mode] || { light: false, desat: 0.30, bgA: 0.12, bdA: 0.44 };
+
+    let acc, accText;
+    if (cfg.light) {
+      const d = _desatRgb(hiRgb, cfg.desat, { r: 100, g: 116, b: 139 });
+      acc = { r: Math.round(d.r*0.64), g: Math.round(d.g*0.64), b: Math.round(d.b*0.64) };
+      accText = { r: Math.round(hiRgb.r*0.60), g: Math.round(hiRgb.g*0.60), b: Math.round(hiRgb.b*0.60) };
+    } else {
+      acc = _desatRgb(hiRgb, cfg.desat, { r: 186, g: 196, b: 208 });
+      accText = _desatRgb(hiRgb, cfg.desat * 0.7, { r: 226, g: 232, b: 240 });
+    }
+    st.setProperty('--ui-accent', `rgb(${acc.r}, ${acc.g}, ${acc.b})`);
+    st.setProperty('--ui-accent-text', `rgb(${accText.r}, ${accText.g}, ${accText.b})`);
+    st.setProperty('--ui-accent-bg', `rgba(${acc.r}, ${acc.g}, ${acc.b}, ${cfg.bgA})`);
+    st.setProperty('--ui-accent-border', `rgba(${acc.r}, ${acc.g}, ${acc.b}, ${cfg.bdA})`);
+    if (mode === 'slate') {
+      st.setProperty('--ui-bg', _mixRgb(hiRgb, { r: 36, g: 41, b: 51 }, 0.03));
+      st.setProperty('--ui-panel', _mixRgb(hiRgb, { r: 42, g: 48, b: 60 }, 0.03));
+      st.setProperty('--ui-card', _mixRgb(hiRgb, { r: 49, g: 56, b: 70 }, 0.04));
+    } else if (mode === 'night') {
+      st.setProperty('--ui-bg', _mixRgb(hiRgb, { r: 21, g: 20, b: 18 }, 0.03));
+      st.setProperty('--ui-panel', _mixRgb(hiRgb, { r: 28, g: 27, b: 24 }, 0.03));
+      st.setProperty('--ui-card', _mixRgb(hiRgb, { r: 35, g: 33, b: 30 }, 0.02));
+    } else if (mode === 'light') {
+      st.setProperty('--ui-bg', _mixRgb(hiRgb, { r: 241, g: 245, b: 249 }, 0.02));
+      st.setProperty('--ui-panel', _mixRgb(hiRgb, { r: 248, g: 250, b: 252 }, 0.01));
+      st.setProperty('--ui-card', '#ffffff');
+    } else {
+      st.setProperty('--ui-bg', '#0b0d10');
+      st.setProperty('--ui-panel', '#0b0d10');
+      st.setProperty('--ui-card', '#111419');
+    }
+  }
+  function applyGlassVars(vars) {
+    if (!vars) return;
+    _lastGemVars = Object.assign({}, _lastGemVars || {}, vars);
+    const st = document.documentElement.style;
+    if (vars.hi) st.setProperty('--gem-hi', vars.hi);
+    if (vars.mid) st.setProperty('--gem-mid', vars.mid);
+    if (vars.sh) st.setProperty('--gem-sh', vars.sh);
+    if (vars.hiRgb) st.setProperty('--gem-hi-rgb', vars.hiRgb);
+    if (vars.midRgb) st.setProperty('--gem-mid-rgb', vars.midRgb);
+    if (vars.shRgb) st.setProperty('--gem-sh-rgb', vars.shRgb);
+    let savedMode = 'dark';
+    try { savedMode = localStorage.getItem('drdtt_ui_theme_mode') || 'dark'; } catch (_) {}
+    const mode = _applyUiThemeMode(vars.uiTheme || savedMode);
+    const hiRgb = _parseRgbTriplet(vars.hiRgb || _lastGemVars.hiRgb) || _hexToRgb(vars.hi || _lastGemVars.hi);
+    _applyAdaptiveAccents(mode, hiRgb);
+  }
+  try {
+    const _initMode = localStorage.getItem('drdtt_ui_theme_mode') || 'dark';
+    _applyUiThemeMode(_initMode);
+  } catch (_) {
+    _applyUiThemeMode('dark');
+  }
+  window.addEventListener('message', function (e) {
+    if (e.data && e.data.type === 'drdtt-gem-theme') {
+      applyGlassVars(e.data.vars);
+    }
+  });
+  try {
+    if (window.parent && window.parent !== window && window.parent.document) {
+      const pSt = getComputedStyle(window.parent.document.documentElement);
+      applyGlassVars({
+        hi: pSt.getPropertyValue('--gem-hi').trim(),
+        mid: pSt.getPropertyValue('--gem-mid').trim(),
+        sh: pSt.getPropertyValue('--gem-sh').trim(),
+        hiRgb: pSt.getPropertyValue('--gem-hi-rgb').trim(),
+        midRgb: pSt.getPropertyValue('--gem-mid-rgb').trim(),
+        shRgb: pSt.getPropertyValue('--gem-sh-rgb').trim(),
+      });
+    }
+  } catch (_) {}
+})();
+</script>
+
+<script id="drdtt-json-bridge">
+(function () {
+  window.addEventListener('message', function (e) {
+    if (!e.data || e.data.type !== 'drdtt-import-json') return;
+    const { appId, payload } = e.data;
+    try {
+      if (appId === 'iasupport') {
+        if (!Array.isArray(payload.patients) || !Number.isInteger(payload.year)) {
+          throw new Error('File JSON iASupport cần có trường "year" (số nguyên) và "patients" (mảng).');
+        }
+        localStorage.setItem('iasupportdrdtd_v1', JSON.stringify(payload));
+        window.parent.postMessage({ type: 'drdtt-json-result', appId, ok: true, msg: 'Đã nhập ' + payload.patients.length + ' hồ sơ bệnh nhân vào iASupport!' }, '*');
+        location.reload();
+      } else if (appId === 'todieutri') {
+        const d = payload.libraries || payload;
+        const groups = ['imaging', 'medications', 'symptoms', 'diagnosis', 'orders', 'notes'];
+        let existing = {};
+        try { existing = JSON.parse(localStorage.getItem('ttd_library_v4') || '{}'); } catch (_) {}
+        if (payload.group && Array.isArray(payload.data)) {
+          existing[payload.group] = payload.data;
+        } else {
+          for (const g of groups) {
+            if (Array.isArray(d[g])) existing[g] = d[g];
+          }
+        }
+        localStorage.setItem('ttd_library_v4', JSON.stringify(existing));
+        window.parent.postMessage({ type: 'drdtt-json-result', appId, ok: true, msg: 'Đã cập nhật thư viện từ khóa JSON cho Trích xuất tờ điều trị!' }, '*');
+        location.reload();
+      } else if (appId === 'mukbang') {
+        const rows = Array.isArray(payload) ? payload : (Array.isArray(payload.items) ? payload.items : null);
+        if (!rows) throw new Error('File JSON Mukbang cần có mảng "items" danh sách món ăn.');
+        localStorage.setItem('mukbang-local-menu-v1', JSON.stringify(rows));
+        window.parent.postMessage({ type: 'drdtt-json-result', appId, ok: true, msg: 'Đã nhập ' + rows.length + ' món ăn vào thực đơn Mukbang!' }, '*');
+        location.reload();
+      } else if (appId === 'iv-rate') {
+        if (typeof payload !== 'object' || payload === null) throw new Error('Dữ liệu JSON IV Rate không hợp lệ.');
+        localStorage.setItem('iv_rate_converter_v1', JSON.stringify(payload));
+        window.parent.postMessage({ type: 'drdtt-json-result', appId, ok: true, msg: 'Đã khôi phục cấu hình truyền dịch cho IV Rate Converter!' }, '*');
+        location.reload();
+      }
+    } catch (err) {
+      window.parent.postMessage({ type: 'drdtt-json-result', appId, ok: false, msg: err && err.message ? err.message : 'Tệp JSON không hợp lệ.' }, '*');
+    }
+  });
+})();
+</script>
+
+<script id="mobile-zoom-guard-js">
+(function () {
+  // Block iOS Safari gesture pinch-zoom
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (ev) {
+    document.addEventListener(ev, function (e) { e.preventDefault(); }, { passive: false });
+  });
+  // Block Ctrl+wheel zoom on touch/trackpad
+  document.addEventListener('wheel', function (e) {
+    if (e.ctrlKey) e.preventDefault();
+  }, { passive: false });
+  // Block multi-touch pinch zoom
+  document.addEventListener('touchmove', function (e) {
+    if (e.touches && e.touches.length > 1) e.preventDefault();
+  }, { passive: false });
+})();
+</script>
+</body>
+</html>

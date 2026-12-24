@@ -1,0 +1,2485 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0284c7">
+<meta name="description" content="Công cụ chuyển đổi nhanh tốc độ truyền dịch mL/giờ ↔ giọt/phút và tính thời gian truyền hết chai dịch.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Tính dịch truyền (Bơm tiêm điện) &amp; Chuyển đổi tốc độ</title>
+<style>
+  :root {
+    --bg: #f0f9ff;
+    --card: #ffffff;
+    --ink: #0f2942;
+    --muted: #4b677c;
+    --line: #bae0f0;
+    --primary: #0284c7;
+    --primary-dark: #0369a1;
+    --navy: #0b4f6c;
+    --cyan: #06b6d4;
+    --soft: #e0f2fe;
+    --soft-alt: #f0f9ff;
+    --shadow: 0 12px 30px rgba(2, 132, 199, 0.12);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: linear-gradient(180deg, #e6f6ff 0%, #f5fbff 48%, #eef8fc 100%);
+    color: var(--ink);
+    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+  }
+  .topbar {
+    background: linear-gradient(120deg, var(--navy) 0%, var(--primary) 62%, var(--cyan) 100%);
+    color: #ffffff;
+    padding: 16px 20px;
+    box-shadow: 0 6px 20px rgba(2, 132, 199, 0.2);
+  }
+  .topbar-inner {
+    max-width: 780px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .badge-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    background: rgba(255, 255, 255, 0.18);
+    border: 1.5px solid rgba(255, 255, 255, 0.55);
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .topbar h1 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+  }
+  .topbar p {
+    margin: 2px 0 0;
+    font-size: 12.5px;
+    opacity: 0.9;
+  }
+  .container {
+    width: 100%;
+    max-width: 780px;
+    margin: 20px auto 36px;
+    padding: 0 16px;
+    display: grid;
+    gap: 16px;
+  }
+  .card {
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    border-radius: 18px;
+    padding: 18px;
+    box-shadow: var(--shadow);
+  }
+  .mode-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    background: var(--soft-alt);
+    padding: 6px;
+    border-radius: 14px;
+    border: 1.5px solid #bae6fd;
+  }
+  .mode-btn {
+    border: 0;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font: inherit;
+    font-weight: 700;
+    font-size: 13.5px;
+    color: var(--primary-dark);
+    background: transparent;
+    cursor: pointer;
+    transition: 0.16s ease;
+  }
+  .mode-btn:hover {
+    background: rgba(2, 132, 199, 0.08);
+  }
+  .mode-btn.active {
+    background: linear-gradient(135deg, var(--primary), var(--cyan));
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+  }
+  .section-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 8px;
+  }
+  .drop-presets {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .preset-btn {
+    border: 1.5px solid #bae6fd;
+    background: var(--soft-alt);
+    color: var(--primary-dark);
+    border-radius: 999px;
+    padding: 6px 13px;
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .preset-btn:hover {
+    border-color: var(--primary);
+    background: var(--soft);
+  }
+  .preset-btn.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #ffffff;
+  }
+  .input-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .num-box {
+    flex: 1;
+    min-width: 0;
+    border: 1.5px solid #7dd3fc;
+    border-radius: 12px;
+    background: var(--soft-alt);
+    padding: 10px 14px;
+    font: inherit;
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    outline: none;
+    transition: 0.15s;
+  }
+  .num-box:focus {
+    background: #ffffff;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.22);
+  }
+  .unit-tag {
+    font-weight: 800;
+    font-size: 14px;
+    color: var(--primary-dark);
+    background: var(--soft);
+    border: 1.5px solid #bae6fd;
+    border-radius: 11px;
+    padding: 11px 14px;
+    white-space: nowrap;
+  }
+  .step-group {
+    display: flex;
+    gap: 6px;
+  }
+  .step-btn {
+    width: 42px;
+    height: 44px;
+    border-radius: 11px;
+    border: 1.5px solid #bae6fd;
+    background: var(--soft-alt);
+    color: var(--primary-dark);
+    font-size: 20px;
+    font-weight: 800;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .step-btn:hover {
+    background: var(--soft);
+    border-color: var(--primary);
+  }
+  .result-hero {
+    background: linear-gradient(135deg, #e0f7fa 0%, #e0f2fe 100%);
+    border: 1.5px solid #38bdf8;
+    border-radius: 16px;
+    padding: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .result-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--navy);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .result-main {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .result-number {
+    font-size: 36px;
+    font-weight: 900;
+    color: var(--primary-dark);
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+  .result-unit {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--navy);
+  }
+  .result-sub {
+    margin-top: 6px;
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .swap-circle {
+    width: 46px;
+    height: 46px;
+    border-radius: 999px;
+    border: 1.5px solid var(--primary);
+    background: #ffffff;
+    color: var(--primary);
+    font-size: 20px;
+    font-weight: 800;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.16);
+    transition: 0.15s;
+    flex-shrink: 0;
+  }
+  .swap-circle:hover {
+    background: var(--primary);
+    color: #ffffff;
+  }
+  .sub-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .metric-box {
+    background: #ffffff;
+    border: 1.5px solid #bae6fd;
+    border-radius: 12px;
+    padding: 11px 13px;
+  }
+  .metric-box small {
+    display: block;
+    font-size: 11.5px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .metric-box strong {
+    display: block;
+    margin-top: 4px;
+    font-size: 17px;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .bottle-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .bottle-input {
+    width: 100%;
+    min-width: 0;
+    border: 1.5px solid #7dd3fc;
+    border-radius: 9px;
+    background: var(--soft-alt);
+    padding: 6px 10px;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    outline: none;
+  }
+  .bottle-input:focus {
+    background: #ffffff;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.2);
+  }
+  .bottle-chips {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin-top: 7px;
+  }
+  .bchip {
+    border: 1px solid #bae6fd;
+    background: var(--soft-alt);
+    color: var(--primary-dark);
+    border-radius: 999px;
+    padding: 3px 8px;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .bchip:hover {
+    background: var(--soft);
+    border-color: var(--primary);
+  }
+  .bchip.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #ffffff;
+  }
+  .formula-box {
+    background: #f8fcff;
+    border: 1.5px solid #bae6fd;
+    border-radius: 14px;
+    padding: 14px 16px;
+    font-size: 13px;
+    color: var(--ink);
+  }
+  .formula-box h3 {
+    margin: 0 0 6px;
+    font-size: 14px;
+    color: var(--navy);
+  }
+  .formula-code {
+    background: #ffffff;
+    border: 1px solid #bae6fd;
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-weight: 700;
+    color: var(--primary-dark);
+    margin: 8px 0;
+    font-size: 13.5px;
+  }
+  .quick-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin-top: 8px;
+  }
+  .quick-table th, .quick-table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #e0f2fe;
+    text-align: left;
+    font-variant-numeric: tabular-nums;
+  }
+  .quick-table th {
+    background: var(--soft-alt);
+    color: var(--navy);
+    font-weight: 700;
+  }
+  .quick-table tr:last-child td {
+    border-bottom: 0;
+  }
+  .foot {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  @media (max-width: 480px) {
+    .sub-metrics { grid-template-columns: 1fr; }
+    .result-number { font-size: 30px; }
+    .num-box { font-size: 20px; }
+  }
+</style>
+<style id="ember-glass-theme">
+
+  :root {
+    --ember-void: #050302;
+    --ember-glass: rgba(12, 14, 20, 0.54);
+    --ember-glass-strong: rgba(12, 14, 20, 0.68);
+    --ember-glass-soft: rgba(var(--gem-hi-rgb, 224, 36, 60), 0.08);
+    --ember-glass-hover: rgba(var(--gem-mid-rgb, 155, 17, 30), 0.24);
+    --ember-border: rgba(var(--gem-hi-rgb, 224, 36, 60), 0.30);
+    --ember-border-bright: rgba(var(--gem-hi-rgb, 224, 36, 60), 0.58);
+    --ember-gold: var(--gem-hi, #E0243C);
+    --ember-orange: var(--gem-mid, #9B111E);
+    --ember-deep: var(--gem-sh, #4A040C);
+    --ember-ink: #f8fafc;
+    --ember-muted: rgba(241, 245, 249, 0.82);
+    --ember-dim: rgba(226, 232, 240, 0.64);
+    --ember-shadow: 0 12px 36px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(var(--gem-hi-rgb, 224, 36, 60), 0.16);
+  }
+  html, body {
+    background: transparent !important;
+    background-color: transparent !important;
+    color: var(--ember-ink) !important;
+    color-scheme: dark;
+  }
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
+  ::-webkit-scrollbar-track { background: rgba(var(--gem-sh-rgb, 10, 6, 10), 0.25); }
+  ::-webkit-scrollbar-thumb { background: rgba(var(--gem-hi-rgb, 224, 36, 60), 0.32); border-radius: 999px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(var(--gem-mid-rgb, 155, 17, 30), 0.62); }
+
+  :root {
+    --bg: transparent !important;
+    --card: rgba(var(--gem-sh-rgb, 16, 8, 12), 0.45) !important;
+    --ink: var(--ember-ink) !important;
+    --muted: rgba(255, 255, 255, 0.74) !important;
+    --line: rgba(var(--gem-hi-rgb, 224, 36, 60), 0.24) !important;
+    --primary: var(--gem-mid, #9B111E) !important;
+    --primary-dark: #f8fafc !important;
+    --navy: #f8fafc !important;
+    --cyan: #e2e8f0 !important;
+    --soft: rgba(var(--gem-mid-rgb, 155, 17, 30), 0.22) !important;
+    --soft-alt: rgba(var(--gem-sh-rgb, 12, 6, 10), 0.45) !important;
+    --shadow: var(--ember-shadow) !important;
+  }
+  .topbar {
+    background: linear-gradient(120deg, rgba(var(--gem-sh-rgb, 24, 8, 12), 0.58) 0%, rgba(var(--gem-sh-rgb, 74, 4, 12), 0.46) 60%, rgba(var(--gem-mid-rgb, 155, 17, 30), 0.36) 100%) !important;
+    backdrop-filter: blur(16px) saturate(150%) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(150%) !important;
+    border-bottom: 1px solid var(--ember-border) !important;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45) !important;
+  }
+  .badge-icon {
+    background: rgba(var(--gem-hi-rgb, 224, 36, 60), 0.2) !important;
+    border-color: var(--ember-border-bright) !important;
+  }
+  .card, .formula-box {
+    background: var(--ember-glass) !important;
+    backdrop-filter: blur(14px) saturate(145%) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(145%) !important;
+    border: 1px solid var(--ember-border) !important;
+    box-shadow: var(--ember-shadow) !important;
+    color: var(--ember-ink) !important;
+  }
+  .result-hero {
+    background: linear-gradient(145deg, rgba(var(--gem-sh-rgb, 74, 4, 12), 0.44), rgba(20, 10, 6, 0.56)) !important;
+    backdrop-filter: blur(16px) saturate(155%) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(155%) !important;
+    border: 1px solid rgba(var(--gem-hi-rgb, 224, 36, 60), 0.42) !important;
+    box-shadow: 0 12px 32px rgba(var(--gem-mid-rgb, 155, 17, 30), 0.22) !important;
+  }
+  .result-number {
+    color: #f8fafc !important;
+    text-shadow: 0 0 22px rgba(var(--gem-hi-rgb, 224, 36, 60), 0.35);
+  }
+  .metric-box, .formula-code {
+    background: rgba(var(--gem-sh-rgb, 10, 6, 10), 0.46) !important;
+    border: 1px solid rgba(var(--gem-hi-rgb, 224, 36, 60), 0.22) !important;
+    color: #ffedd5 !important;
+  }
+  .mode-switch {
+    background: rgba(var(--gem-sh-rgb, 10, 6, 10), 0.50) !important;
+    border-color: var(--ember-border) !important;
+  }
+  .mode-btn {
+    color: #f8fafc !important;
+  }
+  .mode-btn.active, .preset-btn.active, .bchip.active {
+    background: linear-gradient(135deg, var(--gem-mid, #9B111E), var(--gem-sh, #4A040C)) !important;
+    border-color: #f8fafc !important;
+    color: var(--ember-ink) !important;
+  }
+  .preset-btn, .bchip, .step-btn, .swap-circle {
+    background: rgba(255, 255, 255, 0.07) !important;
+    border: 1px solid rgba(var(--gem-hi-rgb, 224, 36, 60), 0.26) !important;
+    color: #f8fafc !important;
+  }
+  .preset-btn:hover, .bchip:hover, .step-btn:hover, .swap-circle:hover {
+    background: rgba(var(--gem-mid-rgb, 155, 17, 30), 0.26) !important;
+    border-color: var(--ember-gold) !important;
+    color: var(--ember-ink) !important;
+  }
+  .num-box, .bottle-input {
+    background: rgba(var(--gem-sh-rgb, 10, 6, 10), 0.50) !important;
+    border: 1px solid rgba(var(--gem-hi-rgb, 224, 36, 60), 0.30) !important;
+    color: var(--ember-ink) !important;
+  }
+  .unit-tag {
+    background: rgba(var(--gem-mid-rgb, 155, 17, 30), 0.20) !important;
+    border: 1px solid rgba(var(--gem-hi-rgb, 224, 36, 60), 0.32) !important;
+    color: #f8fafc !important;
+  }
+  .quick-table th {
+    background: rgba(var(--gem-mid-rgb, 155, 17, 30), 0.16) !important;
+    color: #f8fafc !important;
+  }
+  .quick-table td {
+    border-bottom-color: rgba(var(--gem-hi-rgb, 224, 36, 60), 0.14) !important;
+  }
+
+  /* Unified High-Contrast Typography + Subtle Character Edition Signature Accents */
+  body, p, span, div, label, li, td, th, input, textarea, select,
+  h1, h2, h3, h4, strong, b, small, .muted, .foot, .section-head h2, .result-title h3, .field-heading {
+    color: #f8fafc !important;
+  }
+  small, .muted, .foot, .brand span, header > small, .intro small, .dish small, .row small {
+    color: rgba(226, 232, 240, 0.82) !important;
+  }
+  input::placeholder, textarea::placeholder {
+    color: rgba(203, 213, 225, 0.58) !important;
+  }
+  /* Keep signature character edition color on borders, active tabs, primary buttons, badges & subtle edge glow */
+  .topbar, header {
+    border-bottom: 1px solid rgba(var(--gem-hi-rgb, 224, 36, 60), 0.45) !important;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.42), inset 0 -1px 0 rgba(var(--gem-hi-rgb, 224, 36, 60), 0.25) !important;
+  }
+  .panel, .card, .result-card, .quick-add-box, .library-table-wrap, .dropzone, .image-wrap, .box {
+    background: rgba(12, 14, 20, 0.54) !important;
+    border: 1px solid rgba(var(--gem-hi-rgb, 224, 36, 60), 0.34) !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(var(--gem-hi-rgb, 224, 36, 60), 0.22) !important;
+  }
+  .btn-primary, .lib-tab.active, .tab.active, .pill.active, .bchip.active, .preset-btn.active {
+    background: linear-gradient(145deg, rgba(var(--gem-hi-rgb, 224, 36, 60), 0.82), rgba(var(--gem-mid-rgb, 155, 17, 30), 0.88)) !important;
+    border: 1px solid rgba(255, 255, 255, 0.32) !important;
+    color: #ffffff !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  }
+  .step, .badge, .unit-tag, .bmi-pill {
+    background: rgba(var(--gem-mid-rgb, 155, 17, 30), 0.36) !important;
+    border: 1px solid rgba(var(--gem-hi-rgb, 224, 36, 60), 0.52) !important;
+    color: #f8fafc !important;
+  }
+  input:focus, textarea:focus, select:focus {
+    border-color: var(--gem-hi, #E0243C) !important;
+    box-shadow: 0 0 0 2px rgba(var(--gem-hi-rgb, 224, 36, 60), 0.26) !important;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(var(--gem-hi-rgb, 224, 36, 60), 0.45) !important;
+  }
+
+  /* Fix all remaining light/white surfaces so white text is always crisp & easy to read */
+  .num-box, .num-box:focus, .swap-circle, .metric-box, .bottle-input, .bottle-input:focus,
+  .formula-box, .formula-code, .quick-table, .quick-table th, .quick-table td,
+  .result-box, .card, .panel, .info-box, .preset-btn, .bchip, .step-btn {
+    background: rgba(14, 17, 24, 0.68) !important;
+    border-color: rgba(var(--gem-hi-rgb, 224, 36, 60), 0.30) !important;
+    color: #f8fafc !important;
+  }
+  .num-box:focus, .bottle-input:focus {
+    background: rgba(10, 12, 18, 0.88) !important;
+    border-color: var(--gem-hi, #E0243C) !important;
+    color: #ffffff !important;
+  }
+  .formula-code {
+    background: rgba(8, 10, 15, 0.82) !important;
+    color: #f8fafc !important;
+  }
+  .swap-circle:hover, .preset-btn:hover, .bchip:hover, .step-btn:hover {
+    background: rgba(var(--gem-mid-rgb, 155, 17, 30), 0.36) !important;
+    border-color: var(--gem-hi, #E0243C) !important;
+    color: #ffffff !important;
+  }
+  select option {
+    background: #111520 !important;
+    color: #f8fafc !important;
+  }
+
+  /* ===== STANDALONE INFUSION PUMP (Bơm tiêm điện / Truyền tĩnh mạch) ===== */
+  .inf-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .inf-section-title { font-size: 16px; font-weight: 800; color: var(--navy); margin: 0; }
+  .inf-badge-free {
+    font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+    background: var(--soft); color: var(--primary-dark); border: 1px solid var(--line);
+  }
+  .inf-wrap { display: grid; gap: 12px; }
+  .inf-top {
+    background: linear-gradient(125deg, #0b4f6c 0%, #0284c7 65%, #06b6d4 100%);
+    color: #fff; border-radius: 16px; padding: 14px 16px;
+    box-shadow: 0 8px 22px rgba(2, 132, 199, 0.22);
+  }
+  .inf-top-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .inf-top-title { font-size: 15px; font-weight: 800; letter-spacing: .2px; display: flex; align-items: center; gap: 8px; }
+  .inf-gear {
+    width: 34px; height: 34px; border-radius: 999px;
+    border: 1.5px solid rgba(255,255,255,.45); background: rgba(255,255,255,.16);
+    color: #fff; display: grid; place-items: center; cursor: pointer; font-size: 16px;
+  }
+  .inf-gear:hover { background: rgba(255,255,255,.28); }
+  .inf-wt-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .inf-wt-val { display: flex; align-items: baseline; gap: 8px; }
+  .inf-wt-input {
+    width: 108px; font-size: 28px; font-weight: 800; color: #fff;
+    background: rgba(255,255,255,.16); border: 1.5px dashed rgba(255,255,255,.65);
+    border-radius: 12px; padding: 4px 10px; outline: none; font-variant-numeric: tabular-nums;
+  }
+  .inf-wt-input:focus { background: rgba(255,255,255,.26); border-color: #fff; border-style: solid; }
+  .inf-step-btns { display: flex; gap: 8px; align-items: center; }
+  .inf-circle-btn {
+    width: 36px; height: 36px; border-radius: 999px;
+    border: 1.5px solid rgba(255,255,255,.45); background: rgba(255,255,255,.18);
+    color: #fff; font-size: 19px; font-weight: 700; display: grid; place-items: center; cursor: pointer;
+  }
+  .inf-circle-btn:hover { background: rgba(255,255,255,.32); }
+  .inf-card-btn {
+    width: 36px; height: 36px; border-radius: 999px;
+    border: 1.5px solid #bae6fd; background: #f0f9ff; color: #0369a1;
+    font-size: 19px; font-weight: 700; display: grid; place-items: center; cursor: pointer;
+  }
+  .inf-card-btn:hover { background: #e0f2fe; border-color: #0284c7; }
+  .inf-slider-box { margin-top: 10px; }
+  .inf-range { width: 100%; accent-color: #0284c7; cursor: pointer; height: 6px; border-radius: 999px; }
+  .inf-top .inf-range { accent-color: #ffffff; }
+  .inf-ticks { display: flex; justify-content: space-between; font-size: 11px; opacity: .88; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .inf-drug-tabs {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
+    margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.24);
+  }
+  .inf-dtab {
+    border: 1.5px solid rgba(255,255,255,.35); background: rgba(255,255,255,.12);
+    color: #fff; border-radius: 11px; padding: 8px 10px; text-align: center;
+    cursor: pointer; display: flex; flex-direction: column; gap: 2px; align-items: center;
+    font: inherit; font-weight: 800; font-size: 13px;
+  }
+  .inf-dtab:hover { background: rgba(255,255,255,.22); }
+  .inf-dtab.active { background: #ffffff; color: #0b4f6c; border-color: #ffffff; box-shadow: 0 4px 12px rgba(11,79,108,.22); }
+  .inf-dtab small { font-size: 11px; font-weight: 600; opacity: .88; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .inf-drug-name-bar {
+    display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+    background: var(--soft-alt); border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px;
+  }
+  .inf-drug-name-bar label { font-size: 12.5px; font-weight: 800; color: var(--navy); white-space: nowrap; }
+  .inf-drug-name-bar input {
+    flex: 1; min-width: 160px; border: 1.5px dashed #93c5fd; border-radius: 9px;
+    background: #fff; color: var(--ink); padding: 7px 10px; font: inherit; font-size: 13px; font-weight: 700; outline: none;
+  }
+  .inf-drug-name-bar input:focus { border-style: solid; border-color: var(--primary); }
+  .inf-card {
+    background: var(--card); border: 1.5px solid var(--line);
+    border-radius: 14px; padding: 14px 16px; box-shadow: 0 3px 10px rgba(2,132,199,.06);
+  }
+  .inf-card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .inf-card-label { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 800; color: var(--navy); }
+  .inf-icon { width: 28px; height: 28px; border-radius: 8px; background: var(--soft); color: var(--primary); display: grid; place-items: center; font-size: 15px; }
+  .inf-hint { font-size: 12px; color: var(--muted); }
+  .inf-mini-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .inf-pill-btn {
+    border: 1.5px solid var(--line); background: var(--soft-alt); color: var(--primary-dark);
+    border-radius: 999px; padding: 5px 11px; font: inherit; font-size: 12px; font-weight: 700;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+  }
+  .inf-pill-btn:hover { background: var(--soft); border-color: var(--primary); }
+  .inf-pill-btn.active { background: linear-gradient(135deg, #0284c7, #06b6d4); color: #fff; border-color: #0284c7; }
+  .inf-main-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .inf-val-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .inf-num-input {
+    width: 130px; font-size: 24px; font-weight: 800; color: var(--ink);
+    background: var(--soft-alt); border: 1.5px dashed #93c5fd; border-radius: 10px;
+    padding: 6px 12px; outline: none; font-variant-numeric: tabular-nums;
+  }
+  .inf-num-input:focus { background: #fff; border-style: solid; border-color: var(--primary); }
+  .inf-unit-select {
+    border: 1.5px solid #93c5fd; border-radius: 10px; background: var(--soft-alt);
+    color: var(--primary-dark); font: inherit; font-weight: 700; font-size: 13px; padding: 8px 10px; min-height: 42px;
+  }
+  .inf-readonly-box {
+    background: linear-gradient(135deg, #e0f7fa, #e0f2fe);
+    border: 1.5px solid #38bdf8; border-radius: 14px; padding: 14px 16px;
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  }
+  .inf-readonly-val { font-size: 28px; font-weight: 800; color: #0369a1; font-variant-numeric: tabular-nums; }
+  .inf-readonly-unit { font-size: 14px; font-weight: 700; color: #0b4f6c; }
+  .inf-swap-btn {
+    width: 44px; height: 44px; border-radius: 999px; border: 1.5px solid #0284c7;
+    background: #fff; color: #0284c7; font-size: 19px; font-weight: 800;
+    display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
+  }
+  .inf-swap-btn:hover { background: #0284c7; color: #fff; }
+  .inf-sub-row { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
+  .inf-presets { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .inf-preset-chip {
+    display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--line);
+    background: #f8fcff; color: var(--primary-dark); border-radius: 999px; padding: 4px 6px 4px 10px;
+    font-size: 12px; font-weight: 700;
+  }
+  .inf-preset-chip:hover { background: var(--soft); border-color: var(--primary); }
+  .inf-preset-apply { border: 0; background: transparent; color: inherit; font: inherit; padding: 1px 2px; cursor: pointer; }
+  .inf-preset-del {
+    width: 18px; height: 18px; border: 0; border-radius: 999px;
+    background: #fee2e2; color: #be123c; font-size: 12px; line-height: 1; font-weight: 800;
+    display: grid; place-items: center; cursor: pointer; padding: 0;
+  }
+  .inf-preset-del:hover { background: #fda4af; color: #881337; }
+  .inf-warn {
+    margin-top: 8px; padding: 8px 10px; border-radius: 10px;
+    background: rgba(239,68,68,.12); border: 1px solid rgba(239,68,68,.4);
+    color: #b91c1c; font-size: 12.5px; font-weight: 600;
+  }
+  .inf-divider {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 12px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .5px;
+    margin-top: 6px;
+  }
+  .inf-divider::before, .inf-divider::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+
+  .inf-modal-backdrop {
+    position: fixed; inset: 0; z-index: 999; background: rgba(2, 8, 20, 0.68);
+    backdrop-filter: blur(8px); display: grid; place-items: center; padding: 16px;
+  }
+  .inf-modal-backdrop.hidden { display: none; }
+  .inf-modal-box {
+    width: 100%; max-width: 520px; max-height: 86vh; overflow: auto;
+    background: var(--card); border: 1.5px solid var(--line); border-radius: 18px; padding: 18px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  }
+  .inf-modal-box h3 { margin: 0 0 12px; font-size: 16px; color: var(--navy); }
+  .inf-settings-grid { display: grid; gap: 8px; }
+  .inf-setting-item {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; font-size: 13px;
+  }
+  .inf-setting-item select {
+    border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; font: inherit;
+    background: var(--soft-alt); color: var(--ink);
+  }
+  .inf-modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+  .inf-btn-sm {
+    border: 1.5px solid var(--line); border-radius: 10px; padding: 7px 14px;
+    font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+    background: var(--soft-alt); color: var(--navy);
+  }
+  .inf-btn-sm.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .inf-btn-sm.danger { background: #fee2e2; border-color: #fca5a5; color: #b91c1c; padding: 4px 10px; font-size: 12px; }
+  .inf-toast {
+    position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%);
+    z-index: 1000; background: #0f172a; color: #f8fafc;
+    border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 999px;
+    padding: 9px 16px; font-size: 13px; font-weight: 600;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+  }
+  .inf-toast.hidden { display: none; }
+
+  /* ===== DARK GLASS THEME SYNC (uses host --gem-* vars, high-contrast readable) ===== */
+  .inf-section-title,
+  .inf-card-label,
+  .inf-drug-name-bar label,
+  .inf-modal-box h3 { color: #f8fafc !important; }
+  .inf-hint,
+  .inf-divider { color: rgba(248, 250, 252, 0.78) !important; }
+  .inf-divider::before,
+  .inf-divider::after { background: rgba(var(--gem-hi-rgb, 56, 189, 248), 0.32) !important; }
+  .inf-badge-free {
+    background: rgba(var(--gem-hi-rgb, 56, 189, 248), 0.22) !important;
+    color: #f8fafc !important;
+    border-color: rgba(var(--gem-hi-rgb, 56, 189, 248), 0.5) !important;
+  }
+  .inf-card,
+  .inf-drug-name-bar,
+  .inf-modal-box {
+    background: rgba(10, 14, 24, 0.72) !important;
+    border-color: rgba(var(--gem-hi-rgb, 56, 189, 248), 0.34) !important;
+    color: #f8fafc !important;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+  .inf-num-input,
+  .inf-drug-name-bar input,
+  .inf-unit-select,
+  .inf-setting-item select {
+    background: rgba(4, 8, 16, 0.72) !important;
+    color: #ffffff !important;
+    border-color: rgba(var(--gem-hi-rgb, 56, 189, 248), 0.48) !important;
+  }
+  .inf-num-input:focus,
+  .inf-drug-name-bar input:focus,
+  .inf-unit-select:focus,
+  .inf-setting-item select:focus {
+    background: rgba(4, 8, 16, 0.9) !important;
+    border-color: rgb(var(--gem-hi-rgb, 56, 189, 248)) !important;
+    box-shadow: 0 0 0 3px rgba(var(--gem-hi-rgb, 56, 189, 248), 0.24) !important;
+  }
+  .inf-unit-select option,
+  .inf-setting-item select option {
+    background: #0f172a !important;
+    color: #f8fafc !important;
+  }
+  .inf-icon,
+  .inf-card-btn,
+  .inf-pill-btn,
+  .inf-preset-chip,
+  .inf-btn-sm {
+    background: rgba(12, 18, 30, 0.78) !important;
+    color: #f8fafc !important;
+    border-color: rgba(var(--gem-hi-rgb, 56, 189, 248), 0.42) !important;
+  }
+  .inf-card-btn:hover,
+  .inf-pill-btn:hover,
+  .inf-preset-chip:hover,
+  .inf-btn-sm:hover {
+    background: rgba(var(--gem-hi-rgb, 56, 189, 248), 0.28) !important;
+    border-color: rgba(var(--gem-hi-rgb, 56, 189, 248), 0.75) !important;
+    color: #ffffff !important;
+  }
+  .inf-preset-apply {
+    color: #f8fafc !important;
+  }
+  .inf-preset-del {
+    background: rgba(244, 63, 94, 0.28) !important;
+    color: #fecdd3 !important;
+    border: 1px solid rgba(251, 113, 133, 0.45) !important;
+  }
+  .inf-preset-del:hover {
+    background: rgba(244, 63, 94, 0.52) !important;
+    color: #ffffff !important;
+  }
+  .inf-pill-btn.active {
+    background: linear-gradient(135deg, rgba(var(--gem-hi-rgb, 2, 132, 199), 0.85), rgba(var(--gem-mid-rgb, 6, 182, 212), 0.85)) !important;
+    color: #ffffff !important;
+    border-color: rgba(255, 255, 255, 0.55) !important;
+  }
+  .inf-dtab {
+    background: rgba(12, 18, 30, 0.55) !important;
+    color: #f8fafc !important;
+    border-color: rgba(255, 255, 255, 0.35) !important;
+  }
+  .inf-dtab:hover {
+    background: rgba(255, 255, 255, 0.2) !important;
+  }
+  .inf-dtab.active {
+    background: linear-gradient(135deg, rgba(var(--gem-hi-rgb, 245, 158, 11), 0.92), rgba(var(--gem-mid-rgb, 180, 83, 9), 0.92)) !important;
+    color: #ffffff !important;
+    border-color: rgba(255, 255, 255, 0.78) !important;
+    box-shadow: 0 4px 16px rgba(var(--gem-hi-rgb, 245, 158, 11), 0.38) !important;
+  }
+  .inf-dtab.active small { color: rgba(255, 255, 255, 0.92) !important; }
+  .inf-readonly-box {
+    background: linear-gradient(135deg, rgba(var(--gem-hi-rgb, 56, 189, 248), 0.26), rgba(8, 12, 22, 0.82)) !important;
+    border-color: rgba(var(--gem-hi-rgb, 56, 189, 248), 0.65) !important;
+    box-shadow: 0 6px 22px rgba(var(--gem-hi-rgb, 56, 189, 248), 0.18) !important;
+  }
+  .inf-readonly-val { color: #ffffff !important; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5); }
+  .inf-readonly-unit { color: rgba(248, 250, 252, 0.9) !important; }
+  .inf-swap-btn {
+    background: rgba(12, 18, 30, 0.88) !important;
+    color: #ffffff !important;
+    border-color: rgba(var(--gem-hi-rgb, 56, 189, 248), 0.75) !important;
+  }
+  .inf-swap-btn:hover {
+    background: rgba(var(--gem-hi-rgb, 56, 189, 248), 0.85) !important;
+    color: #ffffff !important;
+  }
+  .inf-setting-item {
+    background: rgba(12, 18, 30, 0.52) !important;
+    border-color: rgba(255, 255, 255, 0.16) !important;
+    color: #f8fafc !important;
+  }
+  .inf-btn-sm.primary {
+    background: rgba(var(--gem-hi-rgb, 2, 132, 199), 0.88) !important;
+    border-color: rgba(255, 255, 255, 0.4) !important;
+    color: #ffffff !important;
+  }
+  .inf-btn-sm.danger {
+    background: rgba(225, 29, 72, 0.28) !important;
+    border-color: rgba(251, 113, 133, 0.55) !important;
+    color: #fecdd3 !important;
+  }
+  .inf-warn {
+    background: rgba(127, 29, 29, 0.52) !important;
+    border-color: rgba(248, 113, 113, 0.65) !important;
+    color: #fecaca !important;
+  }
+  .inf-ticks { color: rgba(248, 250, 252, 0.8) !important; }
+</style>
+<style id="adaptive-calm-theme">
+  :root,
+  html[data-ui-theme="dark"] {
+    /* Phương án F — Dark Mode (Minimal Wire) */
+    --ui-mode-scheme: dark;
+    --ui-bg: #0b0d10;
+    --ui-panel: #0b0d10;
+    --ui-card: #111419;
+    --ui-input-bg: #0b0d10;
+    --ui-result-bg: #111419;
+    --ui-text: #e6edf3;
+    --ui-muted: #8b949e;
+    --ui-dim: #6e7681;
+    --ui-border: rgba(255, 255, 255, 0.11);
+    --ui-border-strong: rgba(255, 255, 255, 0.20);
+    --ui-track: rgba(255, 255, 255, 0.12);
+    --ui-x-bg: rgba(255, 255, 255, 0.06);
+    --ui-shadow: none;
+    --ui-radius-card: 10px;
+    --ui-accent: #7da9c9;
+    --ui-accent-text: #b7d2e6;
+    --ui-accent-bg: rgba(125, 169, 201, 0.12);
+    --ui-accent-border: rgba(125, 169, 201, 0.44);
+    --ui-on-accent: #0f172a;
+    --ui-hero-top-border: 1px solid var(--ui-border);
+    --ui-hero-left-border: 3px solid var(--ui-accent);
+  }
+
+  html[data-ui-theme="light"] {
+    /* Phương án C — Light (Clinical Light) */
+    --ui-mode-scheme: light;
+    --ui-bg: #f1f5f9;
+    --ui-panel: #f8fafc;
+    --ui-card: #ffffff;
+    --ui-input-bg: #f8fafc;
+    --ui-result-bg: #f1f5f9;
+    --ui-text: #0f172a;
+    --ui-muted: #475569;
+    --ui-dim: #64748b;
+    --ui-border: #e2e8f0;
+    --ui-border-strong: #cbd5e1;
+    --ui-track: #e2e8f0;
+    --ui-x-bg: #f1f5f9;
+    --ui-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    --ui-radius-card: 12px;
+    --ui-accent: #1d5d8c;
+    --ui-accent-text: #164b73;
+    --ui-accent-bg: rgba(29, 93, 140, 0.10);
+    --ui-accent-border: rgba(29, 93, 140, 0.36);
+    --ui-on-accent: #ffffff;
+    --ui-hero-top-border: 2px solid var(--ui-accent-border);
+    --ui-hero-left-border: 1px solid var(--ui-border);
+  }
+
+  html[data-ui-theme="slate"] {
+    /* Phương án G — Smoked Slate (Nord Soft) */
+    --ui-mode-scheme: dark;
+    --ui-bg: #242933;
+    --ui-panel: #2a303c;
+    --ui-card: #313846;
+    --ui-input-bg: #20252e;
+    --ui-result-bg: #282e39;
+    --ui-text: #dce3ee;
+    --ui-muted: #9aa7ba;
+    --ui-dim: #7b889c;
+    --ui-border: rgba(216, 222, 233, 0.11);
+    --ui-border-strong: rgba(216, 222, 233, 0.20);
+    --ui-track: rgba(216, 222, 233, 0.14);
+    --ui-x-bg: rgba(216, 222, 233, 0.09);
+    --ui-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+    --ui-radius-card: 12px;
+    --ui-accent: #88a4be;
+    --ui-accent-text: #c2d4e6;
+    --ui-accent-bg: rgba(136, 164, 190, 0.16);
+    --ui-accent-border: rgba(136, 164, 190, 0.45);
+    --ui-on-accent: #18202c;
+    --ui-hero-top-border: 2px solid var(--ui-accent-border);
+    --ui-hero-left-border: 1px solid var(--ui-border);
+  }
+
+  html[data-ui-theme="night"] {
+    /* Phương án D — Night Reading (Warm Charcoal) */
+    --ui-mode-scheme: dark;
+    --ui-bg: #151412;
+    --ui-panel: #1c1b18;
+    --ui-card: #23211e;
+    --ui-input-bg: #12110f;
+    --ui-result-bg: #1e1c19;
+    --ui-text: #ebe6de;
+    --ui-muted: #a8a095;
+    --ui-dim: #827a70;
+    --ui-border: rgba(255, 245, 230, 0.09);
+    --ui-border-strong: rgba(255, 245, 230, 0.16);
+    --ui-track: rgba(255, 245, 230, 0.11);
+    --ui-x-bg: rgba(255, 245, 230, 0.08);
+    --ui-shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
+    --ui-radius-card: 12px;
+    --ui-accent: #b89f78;
+    --ui-accent-text: #dfd0b8;
+    --ui-accent-bg: rgba(184, 159, 120, 0.14);
+    --ui-accent-border: rgba(184, 159, 120, 0.42);
+    --ui-on-accent: #1b1915;
+    --ui-hero-top-border: 2px solid var(--ui-accent-border);
+    --ui-hero-left-border: 1px solid var(--ui-border);
+  }
+
+  /* Legacy alias sync */
+  :root {
+    --ember-glass: var(--ui-bg) !important;
+    --ember-glass-strong: var(--ui-panel) !important;
+    --ember-glass-soft: var(--ui-card) !important;
+    --ember-border: var(--ui-border) !important;
+    --ember-border-bright: var(--ui-accent-border) !important;
+    --ember-ink: var(--ui-text) !important;
+    --ember-muted: var(--ui-muted) !important;
+    --ember-dim: var(--ui-dim) !important;
+    --ember-shadow: var(--ui-shadow) !important;
+  }
+
+  html, body {
+    background: var(--ui-bg) !important;
+    background-color: var(--ui-bg) !important;
+    color: var(--ui-text) !important;
+    color-scheme: var(--ui-mode-scheme);
+  }
+
+  /* Top bars */
+  .top, .topbar {
+    background: var(--ui-panel) !important;
+    border-bottom: 1px solid var(--ui-border) !important;
+    box-shadow: var(--ui-shadow) !important;
+    color: var(--ui-text) !important;
+  }
+
+  /* Calculator container (.calc) — NEVER paint .calc as a solid accent button! */
+  .calc, .panel, .side, .card, .main-card, .tool-card, .calc-card, .box, .section-card {
+    background: var(--ui-panel) !important;
+    border: 1px solid var(--ui-border) !important;
+    border-radius: 14px !important;
+    box-shadow: var(--ui-shadow) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    color: var(--ui-text) !important;
+  }
+
+  h1, h2, h3, h4, .section-head h2, .side h2, .card h2, .calc h3,
+  .inf-card-label, .inf-top-title, .field label, #beta .field label {
+    color: var(--ui-text) !important;
+    text-shadow: none !important;
+  }
+  p, small, .muted, .sub, .hint, .help, .foot, .inf-ticks, .section-head p, .subtitle {
+    color: var(--ui-muted) !important;
+  }
+
+  /* Infusion Pump Hero Header */
+  .inf-top {
+    background: var(--ui-card) !important;
+    border: 1px solid var(--ui-border) !important;
+    border-top: var(--ui-hero-top-border) !important;
+    border-left: var(--ui-hero-left-border) !important;
+    border-radius: var(--ui-radius-card) !important;
+    box-shadow: var(--ui-shadow) !important;
+    color: var(--ui-text) !important;
+  }
+  .inf-gear, .inf-circle-btn {
+    background: var(--ui-input-bg) !important;
+    border: 1px solid var(--ui-border-strong) !important;
+    color: var(--ui-text) !important;
+    box-shadow: none !important;
+  }
+  .inf-gear:hover, .inf-circle-btn:hover {
+    background: var(--ui-accent-bg) !important;
+    border-color: var(--ui-accent-border) !important;
+    color: var(--ui-accent-text) !important;
+  }
+
+  /* Drug tabs */
+  .inf-drug-tabs {
+    border-top: 1px solid var(--ui-border) !important;
+  }
+  .inf-dtab {
+    background: var(--ui-input-bg) !important;
+    border: 1px solid var(--ui-border) !important;
+    color: var(--ui-text) !important;
+    box-shadow: none !important;
+  }
+  .inf-dtab small {
+    color: var(--ui-muted) !important;
+    opacity: 1 !important;
+  }
+  .inf-dtab:hover {
+    background: var(--ui-accent-bg) !important;
+    border-color: var(--ui-accent-border) !important;
+  }
+  .inf-dtab.active {
+    background: var(--ui-accent-bg) !important;
+    border: 1px solid var(--ui-accent-border) !important;
+    color: var(--ui-accent-text) !important;
+    box-shadow: none !important;
+  }
+  .inf-dtab.active small {
+    color: var(--ui-accent-text) !important;
+    opacity: 0.86 !important;
+  }
+
+  /* Inner Infusion cards */
+  .inf-card, .inf-setting-item, .inf-drug-name-bar {
+    background: var(--ui-card) !important;
+    border: 1px solid var(--ui-border) !important;
+    border-radius: var(--ui-radius-card) !important;
+    box-shadow: var(--ui-shadow) !important;
+    color: var(--ui-text) !important;
+  }
+  .inf-icon {
+    background: var(--ui-accent-bg) !important;
+    color: var(--ui-accent-text) !important;
+    border: 1px solid var(--ui-border) !important;
+  }
+
+  /* Solid clean borders on ALL inputs/selects/textareas (beats legacy 1.5px dashed !important) */
+  html body input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  html body select,
+  html body textarea,
+  html body .inf-num-input,
+  html body .inf-unit-select,
+  html body .inf-wt-input,
+  html body .inf-drug-name-bar input,
+  html body .blib-toolbar input,
+  html body .blib-toolbar select {
+    background: var(--ui-input-bg) !important;
+    border: 1px solid var(--ui-border-strong) !important;
+    border-style: solid !important;
+    color: var(--ui-text) !important;
+    box-shadow: none !important;
+  }
+  html body input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
+  html body select:focus,
+  html body textarea:focus,
+  html body .inf-num-input:focus,
+  html body .inf-unit-select:focus,
+  html body .inf-wt-input:focus,
+  html body .inf-drug-name-bar input:focus,
+  html body .blib-toolbar input:focus,
+  html body .blib-toolbar select:focus {
+    background: var(--ui-input-bg) !important;
+    border-color: var(--ui-accent-border) !important;
+    box-shadow: 0 0 0 2px var(--ui-accent-bg) !important;
+    outline: none !important;
+  }
+
+  /* Sliders */
+  .inf-range, .inf-top .inf-range, input[type="range"] {
+    accent-color: var(--ui-accent) !important;
+  }
+
+  /* Quick templates ("Mẫu nhanh:") label & chips */
+  .inf-presets, .inf-presets > span, .inf-presets-label {
+    color: var(--ui-muted) !important;
+  }
+  .inf-preset-chip, .bchip, .inf-pill-btn, .inf-card-btn, .ghost, .secondary {
+    background: var(--ui-card) !important;
+    border: 1px solid var(--ui-border) !important;
+    color: var(--ui-text) !important;
+    box-shadow: none !important;
+  }
+  .inf-preset-chip:hover, .bchip:hover, .inf-pill-btn:hover, .inf-card-btn:hover {
+    background: var(--ui-accent-bg) !important;
+    border-color: var(--ui-accent-border) !important;
+  }
+  .inf-pill-btn.active, .bchip.active {
+    background: var(--ui-accent-bg) !important;
+    border-color: var(--ui-accent-border) !important;
+    color: var(--ui-accent-text) !important;
+  }
+  .inf-preset-del {
+    background: var(--ui-x-bg) !important;
+    color: var(--ui-muted) !important;
+    border: 1px solid transparent !important;
+  }
+  .inf-preset-del:hover {
+    background: rgba(244, 63, 94, 0.18) !important;
+    border-color: rgba(244, 63, 94, 0.42) !important;
+    color: #e11d48 !important;
+  }
+
+  /* Readonly result box & formula details */
+  .inf-readonly-box, .inf-out, .inf-result, .result-box, .formula-box, .result, .summary-box,
+  .inf-card details, details.inf-formula, .calc details {
+    background: var(--ui-result-bg) !important;
+    border: 1px solid var(--ui-border) !important;
+    border-left: 3px solid var(--ui-accent) !important;
+    border-radius: var(--ui-radius-card) !important;
+    box-shadow: none !important;
+    color: var(--ui-text) !important;
+  }
+  .calc details summary, details.inf-formula summary {
+    color: var(--ui-accent-text) !important;
+  }
+  .inf-readonly-val, .result-number {
+    color: var(--ui-accent-text) !important;
+    text-shadow: none !important;
+  }
+  .inf-readonly-unit {
+    color: var(--ui-muted) !important;
+  }
+  .inf-swap-btn {
+    background: var(--ui-input-bg) !important;
+    border: 1px solid var(--ui-border-strong) !important;
+    color: var(--ui-text) !important;
+    box-shadow: none !important;
+  }
+  .inf-swap-btn:hover {
+    background: var(--ui-accent-bg) !important;
+    border-color: var(--ui-accent-border) !important;
+    color: var(--ui-accent-text) !important;
+  }
+  .inf-sub-row {
+    border-top: 1px solid var(--ui-border) !important;
+  }
+
+  /* Navigation tabs & primary buttons (excluding .calc container!) */
+  .tab {
+    background: var(--ui-card) !important;
+    border: 1px solid var(--ui-border) !important;
+    color: var(--ui-muted) !important;
+    box-shadow: none !important;
+  }
+  .tab:hover {
+    background: var(--ui-accent-bg) !important;
+    border-color: var(--ui-accent-border) !important;
+    color: var(--ui-text) !important;
+  }
+  .tab.active, .btn.primary, .inf-btn-sm.primary {
+    background: var(--ui-accent-bg) !important;
+    border: 1px solid var(--ui-accent-border) !important;
+    color: var(--ui-accent-text) !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+  .tab[data-tab="beta"] {
+    background: transparent !important;
+    border: 1px solid var(--ui-border-strong) !important;
+    border-style: solid !important;
+    color: var(--ui-accent-text) !important;
+    box-shadow: none !important;
+  }
+  .tab[data-tab="beta"].active {
+    background: var(--ui-accent-bg) !important;
+    border: 1px solid var(--ui-accent-border) !important;
+    color: var(--ui-accent-text) !important;
+    box-shadow: none !important;
+  }
+
+  /* Beta Library 106 cards */
+  .beta-banner {
+    background: var(--ui-card) !important;
+    border: 1px solid var(--ui-border) !important;
+    border-left: 3px solid var(--ui-accent) !important;
+    box-shadow: none !important;
+    color: var(--ui-text) !important;
+  }
+  .beta-tag, .blib-badge.blib-b-beta {
+    background: var(--ui-accent-bg) !important;
+    border: 1px solid var(--ui-accent-border) !important;
+    color: var(--ui-accent-text) !important;
+  }
+  .blib-stats { color: var(--ui-muted) !important; }
+  .blib-dot.beta { background: var(--ui-accent) !important; }
+  .blib-card {
+    background: var(--ui-card) !important;
+    border: 1px solid var(--ui-border) !important;
+    border-radius: var(--ui-radius-card) !important;
+    color: var(--ui-text) !important;
+    box-shadow: var(--ui-shadow) !important;
+  }
+  .blib-card:hover {
+    background: var(--ui-result-bg) !important;
+    border-color: var(--ui-accent-border) !important;
+    transform: translateY(-1px);
+  }
+  .blib-stt { color: var(--ui-dim) !important; }
+  .blib-card-title { color: var(--ui-text) !important; }
+  .blib-card-desc { color: var(--ui-muted) !important; }
+  .blib-card-meta { border-top: 1px solid var(--ui-border) !important; color: var(--ui-dim) !important; }
+  .blib-grp { color: var(--ui-accent-text) !important; }
+  .blib-empty {
+    background: var(--ui-card) !important;
+    border: 1px solid var(--ui-border-strong) !important;
+    color: var(--ui-muted) !important;
+  }
+  .beta-kv {
+    background: var(--ui-card) !important;
+    border: 1px solid var(--ui-border) !important;
+    color: var(--ui-text) !important;
+  }
+  .beta-kv small { color: var(--ui-muted) !important; }
+  .beta-kv strong { color: var(--ui-accent-text) !important; }
+  .crcl-table th { color: var(--ui-accent-text) !important; border-bottom-color: var(--ui-border-strong) !important; }
+  .crcl-table td { color: var(--ui-text) !important; border-bottom-color: var(--ui-border) !important; }
+  .beta-interp {
+    background: var(--ui-card) !important;
+    border: 1px solid var(--ui-border) !important;
+    border-left: 4px solid #10b981 !important;
+    color: var(--ui-text) !important;
+  }
+  .beta-interp.info { border-left-color: #38bdf8 !important; }
+  .beta-interp.warn { border-left-color: #ef4444 !important; }
+  .beta-formula {
+    background: var(--ui-card) !important;
+    border: 1px solid var(--ui-border) !important;
+    border-left: 4px solid #d97706 !important;
+    color: var(--ui-text) !important;
+  }
+  html[data-ui-theme="light"] .beta-formula code {
+    background: rgba(217, 119, 6, 0.12) !important;
+    color: #92400e !important;
+    border-color: rgba(217, 119, 6, 0.30) !important;
+  }
+</style>
+<style id="mobile-width-lock-css">
+  /* Strictly lock horizontal width to phone screen & prevent zoom/pan overflow */
+  html, body {
+    max-width: 100% !important;
+    overflow-x: hidden !important;
+    touch-action: pan-y !important;
+    -webkit-text-size-adjust: 100% !important;
+    text-size-adjust: 100% !important;
+    overscroll-behavior-x: none;
+  }
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+  @media (max-width: 768px) {
+    html, body {
+      width: 100% !important;
+      max-width: 100vw !important;
+      overflow-x: hidden !important;
+    }
+    main, .wrap, .container, .app, .workspace, .split-top-row,
+    .panel, .panel-input, .panel-results, .panel-full,
+    .card, .calc, .box, .inf-top, .inf-card, .feature, .section,
+    .beta-banner, .blib-grid, .grid, .result-card, .result-card-wide {
+      max-width: 100% !important;
+      min-width: 0 !important;
+      overflow-wrap: break-word;
+    }
+    img, svg, canvas, video, iframe {
+      max-width: 100% !important;
+    }
+    table, .library-table-wrap, .crcl-table, .quick-table {
+      max-width: 100% !important;
+      overflow-x: auto !important;
+      -webkit-overflow-scrolling: touch;
+    }
+    /* Prevent iOS Safari auto-zoom when tapping inputs */
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    select,
+    textarea {
+      font-size: 16px !important;
+      max-width: 100% !important;
+    }
+    /* Clean wrapping for dense button/tab/toolbar rows */
+    .tabs, .inf-drug-tabs, .inf-presets, .lib-tabs, .actions-row,
+    .compact-actions, .blib-stage-bar, .hs-pill-group {
+      max-width: 100% !important;
+      flex-wrap: wrap !important;
+    }
+    .inf-num-input { width: min(120px, 44vw) !important; }
+    .inf-wt-input { width: min(96px, 36vw) !important; }
+    .wrap, .container, .workspace { padding-left: 10px !important; padding-right: 10px !important; }
+    .card, .calc, .panel { padding: 12px !important; }
+    .app-viewer-frame { width: 100% !important; max-width: 100vw !important; overflow-x: hidden !important; }
+    .app-viewer-bar { max-width: 100vw !important; overflow-x: hidden !important; }
+    .arcade-panel, .modal-backdrop > div {
+      width: calc(100vw - 16px) !important;
+      max-width: calc(100vw - 16px) !important;
+      padding: 14px !important;
+      border-radius: 18px !important;
+    }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="badge-icon">💧</div>
+      <div>
+        <h1>Tính dịch truyền &amp; Chuyển đổi tốc độ</h1>
+        <p>Bơm tiêm điện / Truyền tĩnh mạch (tính nhanh không cần hồ sơ BN) &amp; mL/giờ ↔ giọt/phút</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="infStandaloneSection">
+      <div class="inf-section-head">
+        <h2 class="inf-section-title">Tính dịch truyền (Bơm tiêm điện / Truyền tĩnh mạch)</h2>
+        <span class="inf-badge-free">Tính nhanh · Không cần hồ sơ BN</span>
+      </div>
+      <div id="infStandaloneContainer" class="inf-wrap"></div>
+    </section>
+
+    <div class="inf-divider">Chuyển đổi tốc độ truyền dịch (mL/giờ ↔ giọt/phút)</div>
+    <section class="card" style="display:grid;gap:16px">
+      <div class="mode-switch" role="tablist" aria-label="Chiều chuyển đổi">
+        <button type="button" class="mode-btn active" id="modeMlToDrop" role="tab" aria-selected="true">mL/giờ → giọt/phút</button>
+        <button type="button" class="mode-btn" id="modeDropToMl" role="tab" aria-selected="false">giọt/phút → mL/giờ</button>
+      </div>
+
+      <div>
+        <div class="section-label">
+          <span>Hệ số giọt của dây truyền (giọt/mL)</span>
+          <span style="font-size:12px;color:var(--muted);font-weight:600">Thường dùng: 20 giọt/mL</span>
+        </div>
+        <div class="drop-presets" id="dropPresets">
+          <button type="button" class="preset-btn active" data-df="20">20 giọt/mL (Dây thường)</button>
+          <button type="button" class="preset-btn" data-df="60">60 giọt/mL (Dây vi giọt / nhi)</button>
+          <button type="button" class="preset-btn" data-df="15">15 giọt/mL (Dây truyền máu)</button>
+          <button type="button" class="preset-btn" data-df="10">10 giọt/mL</button>
+        </div>
+        <div class="input-row">
+          <input type="number" id="dropFactorInput" class="num-box" min="1" step="1" value="20" aria-label="Hệ số giọt (giọt/mL)">
+          <span class="unit-tag">giọt/mL</span>
+          <div class="step-group">
+            <button type="button" class="step-btn" id="dfMinus" aria-label="Giảm hệ số giọt">−</button>
+            <button type="button" class="step-btn" id="dfPlus" aria-label="Tăng hệ số giọt">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-label">
+          <span id="inputFieldLabel">Tốc độ dịch truyền (mL/giờ)</span>
+          <button type="button" class="preset-btn" id="resetBtn" style="padding:4px 10px;font-size:11.5px">Đặt lại</button>
+        </div>
+        <div class="input-row">
+          <input type="number" id="mainInput" class="num-box" min="0" step="1" value="60" aria-label="Giá trị đầu vào">
+          <span class="unit-tag" id="inputUnitTag">mL/giờ</span>
+          <div class="step-group">
+            <button type="button" class="step-btn" id="valMinus" aria-label="Giảm giá trị">−</button>
+            <button type="button" class="step-btn" id="valPlus" aria-label="Tăng giá trị">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="result-hero">
+        <div>
+          <div class="result-title" id="resultTitle">Tốc độ giọt tương ứng</div>
+          <div class="result-main">
+            <span class="result-number" id="resultNumber">20,0</span>
+            <span class="result-unit" id="resultUnit">giọt/phút</span>
+          </div>
+          <div class="result-sub" id="resultDetail">Làm tròn thực hành: 20 giọt/phút (≈ 1 giọt mỗi 3,0 giây)</div>
+        </div>
+        <button type="button" class="swap-circle" id="swapBtn" title="Đảo chiều chuyển đổi" aria-label="Đảo chiều chuyển đổi">⇅</button>
+      </div>
+
+      <div class="sub-metrics">
+        <div class="metric-box">
+          <small>Thể tích chai dịch truyền (mL)</small>
+          <div class="bottle-row">
+            <input type="number" id="bottleVolInput" class="bottle-input" min="1" step="10" value="500" aria-label="Thể tích chai dịch truyền (mL)">
+            <span style="font-size:12.5px;font-weight:800;color:var(--primary-dark)">mL</span>
+          </div>
+          <div class="bottle-chips" id="bottlePresets">
+            <button type="button" class="bchip" data-bvol="50">50</button>
+            <button type="button" class="bchip" data-bvol="100">100</button>
+            <button type="button" class="bchip" data-bvol="200">200</button>
+            <button type="button" class="bchip" data-bvol="250">250</button>
+            <button type="button" class="bchip active" data-bvol="500">500</button>
+            <button type="button" class="bchip" data-bvol="1000">1000</button>
+          </div>
+        </div>
+        <div class="metric-box" style="display:flex;flex-direction:column;justify-content:center">
+          <small id="bottleTimeLabel">Thời gian truyền hết chai 500 mL</small>
+          <strong id="bottleTimeVal">8 giờ 20 phút</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="formula-box">
+      <h3>Công thức quy đổi</h3>
+      <div class="formula-code" id="formulaText">Số giọt/phút = (Tốc độ mL/giờ × Hệ số giọt) ÷ 60</div>
+      <p style="margin:6px 0 0;color:var(--muted);font-size:12.5px">
+        Để đổi từ <strong>mL/giờ</strong> sang <strong>giọt/phút</strong>, lấy tốc độ (mL/giờ) nhân với hệ số giọt của dây truyền (giọt/mL) rồi chia cho 60. Ngược lại, lấy số giọt/phút nhân 60 rồi chia cho hệ số giọt để ra mL/giờ.
+      </p>
+    </section>
+
+    <section class="card" style="padding:14px 16px">
+      <div class="section-label" style="margin-bottom:4px">
+        <span>Bảng tra nhanh (<span id="tableDfLabel">20</span> giọt/mL · Chai <span id="tableBottleLabel">500</span> mL)</span>
+      </div>
+      <table class="quick-table">
+        <thead>
+          <tr>
+            <th>Tốc độ (mL/giờ)</th>
+            <th>Tốc độ (giọt/phút)</th>
+            <th id="tableBottleColHead">Hết chai 500 mL</th>
+          </tr>
+        </thead>
+        <tbody id="quickTableBody"></tbody>
+      </table>
+    </section>
+
+    <div class="foot">Công cụ chuyển đổi tốc độ truyền dịch · Hỗ trợ tham khảo lâm sàng</div>
+  </main>
+
+<script>
+(() => {
+  'use strict';
+  const STORAGE_KEY = 'iv_rate_converter_v1';
+  let state = {
+    mode: 'ml_to_drop',
+    dropFactor: 20,
+    mlPerHour: 60,
+    dropsPerMin: 20,
+    bottleVol: 500
+  };
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (saved && typeof saved === 'object') {
+      if (saved.mode === 'ml_to_drop' || saved.mode === 'drop_to_ml') state.mode = saved.mode;
+      if (Number(saved.dropFactor) > 0) state.dropFactor = Number(saved.dropFactor);
+      if (Number(saved.mlPerHour) >= 0) state.mlPerHour = Number(saved.mlPerHour);
+      if (Number(saved.dropsPerMin) >= 0) state.dropsPerMin = Number(saved.dropsPerMin);
+      if (Number(saved.bottleVol) > 0) state.bottleVol = Number(saved.bottleVol);
+    }
+  } catch (_) {}
+
+  const $ = id => document.getElementById(id);
+  const fmt = (n, d = 1) => Number.isFinite(n)
+    ? n.toLocaleString('vi-VN', { minimumFractionDigits: 0, maximumFractionDigits: d })
+    : '—';
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+  }
+
+  function formatDuration(hours) {
+    if (!Number.isFinite(hours) || hours <= 0) return '—';
+    const totalMins = Math.round(hours * 60);
+    const h = Math.floor(totalMins / 60);
+    const m = totalMins % 60;
+    if (h === 0) return `${m} phút`;
+    if (m === 0) return `${h} giờ`;
+    return `${h} giờ ${m} phút`;
+  }
+
+  function render() {
+    const df = Number(state.dropFactor);
+    const validDf = Number.isFinite(df) && df > 0;
+
+    $('modeMlToDrop').classList.toggle('active', state.mode === 'ml_to_drop');
+    $('modeMlToDrop').setAttribute('aria-selected', state.mode === 'ml_to_drop' ? 'true' : 'false');
+    $('modeDropToMl').classList.toggle('active', state.mode === 'drop_to_ml');
+    $('modeDropToMl').setAttribute('aria-selected', state.mode === 'drop_to_ml' ? 'true' : 'false');
+
+    document.querySelectorAll('#dropPresets .preset-btn').forEach(btn => {
+      btn.classList.toggle('active', Number(btn.dataset.df) === df);
+    });
+
+    if (document.activeElement !== $('dropFactorInput')) {
+      $('dropFactorInput').value = validDf ? df : '';
+    }
+
+    let mlh = 0;
+    let dpm = 0;
+
+    if (state.mode === 'ml_to_drop') {
+      $('inputFieldLabel').textContent = 'Tốc độ dịch truyền (mL/giờ)';
+      $('inputUnitTag').textContent = 'mL/giờ';
+      $('mainInput').step = '1';
+      if (document.activeElement !== $('mainInput')) {
+        $('mainInput').value = state.mlPerHour;
+      }
+      mlh = Math.max(0, Number(state.mlPerHour) || 0);
+      dpm = validDf ? (mlh * df) / 60 : NaN;
+
+      $('resultTitle').textContent = 'Tốc độ giọt tương ứng';
+      $('resultNumber').textContent = fmt(dpm, 1);
+      $('resultUnit').textContent = 'giọt/phút';
+      $('formulaText').textContent = 'Số giọt/phút = (Tốc độ mL/giờ × Hệ số giọt) ÷ 60';
+
+      if (Number.isFinite(dpm) && dpm > 0) {
+        const secPerDrop = 60 / dpm;
+        $('resultDetail').textContent = `Làm tròn thực hành: ${Math.round(dpm)} giọt/phút (≈ 1 giọt mỗi ${fmt(secPerDrop, 1)} giây)`;
+      } else {
+        $('resultDetail').textContent = validDf ? 'Nhập tốc độ mL/giờ lớn hơn 0 để tính.' : 'Nhập hệ số giọt hợp lệ (> 0).';
+      }
+    } else {
+      $('inputFieldLabel').textContent = 'Tốc độ giọt (giọt/phút)';
+      $('inputUnitTag').textContent = 'giọt/phút';
+      $('mainInput').step = '1';
+      if (document.activeElement !== $('mainInput')) {
+        $('mainInput').value = state.dropsPerMin;
+      }
+      dpm = Math.max(0, Number(state.dropsPerMin) || 0);
+      mlh = validDf ? (dpm * 60) / df : NaN;
+
+      $('resultTitle').textContent = 'Tốc độ thể tích tương ứng';
+      $('resultNumber').textContent = fmt(mlh, 1);
+      $('resultUnit').textContent = 'mL/giờ';
+      $('formulaText').textContent = 'Tốc độ mL/giờ = (Số giọt/phút × 60) ÷ Hệ số giọt';
+
+      if (Number.isFinite(mlh) && mlh > 0) {
+        const secPerDrop = dpm > 0 ? 60 / dpm : 0;
+        $('resultDetail').textContent = `Khoảng cách giọt: ≈ 1 giọt mỗi ${fmt(secPerDrop, 1)} giây`;
+      } else {
+        $('resultDetail').textContent = validDf ? 'Nhập số giọt/phút lớn hơn 0 để tính.' : 'Nhập hệ số giọt hợp lệ (> 0).';
+      }
+    }
+
+    const bvol = Number(state.bottleVol);
+    const validBvol = Number.isFinite(bvol) && bvol > 0;
+    const bvolLabel = validBvol ? fmt(bvol, 0) : '?';
+
+    if (document.activeElement !== $('bottleVolInput')) {
+      $('bottleVolInput').value = validBvol ? bvol : '';
+    }
+    document.querySelectorAll('#bottlePresets .bchip').forEach(btn => {
+      btn.classList.toggle('active', Number(btn.dataset.bvol) === bvol);
+    });
+
+    $('bottleTimeLabel').textContent = `Thời gian truyền hết chai ${bvolLabel} mL`;
+    $('bottleTimeVal').textContent = (validBvol && Number.isFinite(mlh) && mlh > 0)
+      ? formatDuration(bvol / mlh)
+      : '—';
+
+    $('tableDfLabel').textContent = validDf ? fmt(df, 0) : '—';
+    $('tableBottleLabel').textContent = bvolLabel;
+    $('tableBottleColHead').textContent = `Hết chai ${bvolLabel} mL`;
+    const sampleRates = [20, 30, 40, 50, 60, 80, 100, 125, 150, 200];
+    $('quickTableBody').innerHTML = sampleRates.map(r => {
+      const drops = validDf ? (r * df) / 60 : NaN;
+      const dur = validBvol ? formatDuration(bvol / r) : '—';
+      return `<tr>
+        <td><strong>${r} mL/giờ</strong></td>
+        <td>${Number.isFinite(drops) ? `${fmt(drops, 1)} giọt/phút (${Math.round(drops)} giọt)` : '—'}</td>
+        <td>${dur}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  $('modeMlToDrop').addEventListener('click', () => {
+    if (state.mode === 'drop_to_ml' && state.dropFactor > 0) {
+      state.mlPerHour = Math.round(((state.dropsPerMin * 60) / state.dropFactor) * 10) / 10;
+    }
+    state.mode = 'ml_to_drop';
+    saveState();
+    render();
+  });
+
+  $('modeDropToMl').addEventListener('click', () => {
+    if (state.mode === 'ml_to_drop' && state.dropFactor > 0) {
+      state.dropsPerMin = Math.round(((state.mlPerHour * state.dropFactor) / 60) * 10) / 10;
+    }
+    state.mode = 'drop_to_ml';
+    saveState();
+    render();
+  });
+
+  $('swapBtn').addEventListener('click', () => {
+    if (state.mode === 'ml_to_drop') {
+      if (state.dropFactor > 0) {
+        state.dropsPerMin = Math.round(((state.mlPerHour * state.dropFactor) / 60) * 10) / 10;
+      }
+      state.mode = 'drop_to_ml';
+    } else {
+      if (state.dropFactor > 0) {
+        state.mlPerHour = Math.round(((state.dropsPerMin * 60) / state.dropFactor) * 10) / 10;
+      }
+      state.mode = 'ml_to_drop';
+    }
+    saveState();
+    render();
+  });
+
+  document.querySelectorAll('#dropPresets .preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.dropFactor = Number(btn.dataset.df);
+      saveState();
+      render();
+    });
+  });
+
+  $('dropFactorInput').addEventListener('input', () => {
+    const v = parseFloat($('dropFactorInput').value);
+    state.dropFactor = Number.isFinite(v) ? v : 0;
+    saveState();
+    render();
+  });
+
+  $('dfMinus').addEventListener('click', () => {
+    state.dropFactor = Math.max(1, (Number(state.dropFactor) || 20) - 1);
+    saveState();
+    render();
+  });
+
+  $('dfPlus').addEventListener('click', () => {
+    state.dropFactor = (Number(state.dropFactor) || 20) + 1;
+    saveState();
+    render();
+  });
+
+  $('mainInput').addEventListener('input', () => {
+    const v = parseFloat($('mainInput').value);
+    const clean = Number.isFinite(v) && v >= 0 ? v : 0;
+    if (state.mode === 'ml_to_drop') state.mlPerHour = clean;
+    else state.dropsPerMin = clean;
+    saveState();
+    render();
+  });
+
+  $('valMinus').addEventListener('click', () => {
+    if (state.mode === 'ml_to_drop') {
+      state.mlPerHour = Math.max(0, Math.round(((Number(state.mlPerHour) || 0) - 5) * 10) / 10);
+    } else {
+      state.dropsPerMin = Math.max(0, Math.round(((Number(state.dropsPerMin) || 0) - 1) * 10) / 10);
+    }
+    saveState();
+    render();
+  });
+
+  $('valPlus').addEventListener('click', () => {
+    if (state.mode === 'ml_to_drop') {
+      state.mlPerHour = Math.round(((Number(state.mlPerHour) || 0) + 5) * 10) / 10;
+    } else {
+      state.dropsPerMin = Math.round(((Number(state.dropsPerMin) || 0) + 1) * 10) / 10;
+    }
+    saveState();
+    render();
+  });
+
+  $('bottleVolInput').addEventListener('input', () => {
+    const v = parseFloat($('bottleVolInput').value);
+    state.bottleVol = Number.isFinite(v) && v > 0 ? v : 0;
+    saveState();
+    render();
+  });
+
+  document.querySelectorAll('#bottlePresets .bchip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.bottleVol = Number(btn.dataset.bvol);
+      saveState();
+      render();
+    });
+  });
+
+  $('resetBtn').addEventListener('click', () => {
+    state.dropFactor = 20;
+    state.mlPerHour = 60;
+    state.dropsPerMin = 20;
+    state.bottleVol = 500;
+    saveState();
+    render();
+  });
+
+  render();
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+  }
+})();
+</script>
+
+<script id="furry-gaze-bridge">
+(function () {
+  if (window.parent === window) return;
+  let lastSent = 0;
+  function sendPointer(x, y, active) {
+    const now = performance.now();
+    if (active && now - lastSent < 16) return;
+    lastSent = now;
+    try {
+      window.parent.postMessage({
+        type: 'furry-gaze-pointer',
+        clientX: x,
+        clientY: y,
+        active: active
+      }, '*');
+    } catch (_) {}
+  }
+  window.addEventListener('mousemove', function (e) { sendPointer(e.clientX, e.clientY, true); }, { passive: true });
+  window.addEventListener('pointermove', function (e) { sendPointer(e.clientX, e.clientY, true); }, { passive: true });
+  window.addEventListener('touchstart', function (e) {
+    if (e.touches && e.touches[0]) sendPointer(e.touches[0].clientX, e.touches[0].clientY, true);
+  }, { passive: true });
+  window.addEventListener('touchmove', function (e) {
+    if (e.touches && e.touches[0]) sendPointer(e.touches[0].clientX, e.touches[0].clientY, true);
+  }, { passive: true });
+  document.addEventListener('mouseleave', function () { sendPointer(0, 0, false); }, { passive: true });
+})();
+</script>
+
+<script id="studio-glass-sync">
+(function () {
+  function _parseRgbTriplet(str) {
+    if (!str) return null;
+    const parts = String(str).split(',').map(x => parseFloat(x.trim()));
+    if (parts.length === 3 && parts.every(n => !isNaN(n))) {
+      return { r: Math.max(0, Math.min(255, parts[0])), g: Math.max(0, Math.min(255, parts[1])), b: Math.max(0, Math.min(255, parts[2])) };
+    }
+    return null;
+  }
+  function _hexToRgb(hex) {
+    if (!hex) return null;
+    let h = String(hex).trim().replace(/^#/, '');
+    if (h.length === 3) h = h.split('').map(c => c + c).join('');
+    if (!/^[0-9a-f]{6}$/i.test(h)) return null;
+    return { r: parseInt(h.slice(0,2), 16), g: parseInt(h.slice(2,4), 16), b: parseInt(h.slice(4,6), 16) };
+  }
+  function _mixRgb(a, b, t) {
+    return `rgb(${Math.round(a.r*t + b.r*(1-t))}, ${Math.round(a.g*t + b.g*(1-t))}, ${Math.round(a.b*t + b.b*(1-t))})`;
+  }
+  function _desatRgb(rgb, amount, target) {
+    return {
+      r: Math.round(rgb.r*(1-amount) + target.r*amount),
+      g: Math.round(rgb.g*(1-amount) + target.g*amount),
+      b: Math.round(rgb.b*(1-amount) + target.b*amount)
+    };
+  }
+  function _applyUiThemeMode(mode) {
+    const valid = ['light', 'dark', 'slate', 'night'];
+    const m = valid.includes(mode) ? mode : 'dark';
+    document.documentElement.setAttribute('data-ui-theme', m);
+    return m;
+  }
+  let _lastGemVars = null;
+  function _applyAdaptiveAccents(mode, hiRgb) {
+    if (!hiRgb) return;
+    const st = document.documentElement.style;
+    const cfg = {
+      light: { light: true,  desat: 0.15, bgA: 0.10, bdA: 0.38 },
+      dark:  { light: false, desat: 0.30, bgA: 0.12, bdA: 0.44 },
+      slate: { light: false, desat: 0.45, bgA: 0.16, bdA: 0.45 },
+      night: { light: false, desat: 0.42, bgA: 0.14, bdA: 0.42 }
+    }[mode] || { light: false, desat: 0.30, bgA: 0.12, bdA: 0.44 };
+
+    let acc, accText;
+    if (cfg.light) {
+      const d = _desatRgb(hiRgb, cfg.desat, { r: 100, g: 116, b: 139 });
+      acc = { r: Math.round(d.r*0.64), g: Math.round(d.g*0.64), b: Math.round(d.b*0.64) };
+      accText = { r: Math.round(hiRgb.r*0.60), g: Math.round(hiRgb.g*0.60), b: Math.round(hiRgb.b*0.60) };
+    } else {
+      acc = _desatRgb(hiRgb, cfg.desat, { r: 186, g: 196, b: 208 });
+      accText = _desatRgb(hiRgb, cfg.desat * 0.7, { r: 226, g: 232, b: 240 });
+    }
+    st.setProperty('--ui-accent', `rgb(${acc.r}, ${acc.g}, ${acc.b})`);
+    st.setProperty('--ui-accent-text', `rgb(${accText.r}, ${accText.g}, ${accText.b})`);
+    st.setProperty('--ui-accent-bg', `rgba(${acc.r}, ${acc.g}, ${acc.b}, ${cfg.bgA})`);
+    st.setProperty('--ui-accent-border', `rgba(${acc.r}, ${acc.g}, ${acc.b}, ${cfg.bdA})`);
+    if (mode === 'slate') {
+      st.setProperty('--ui-bg', _mixRgb(hiRgb, { r: 36, g: 41, b: 51 }, 0.03));
+      st.setProperty('--ui-panel', _mixRgb(hiRgb, { r: 42, g: 48, b: 60 }, 0.03));
+      st.setProperty('--ui-card', _mixRgb(hiRgb, { r: 49, g: 56, b: 70 }, 0.04));
+    } else if (mode === 'night') {
+      st.setProperty('--ui-bg', _mixRgb(hiRgb, { r: 21, g: 20, b: 18 }, 0.03));
+      st.setProperty('--ui-panel', _mixRgb(hiRgb, { r: 28, g: 27, b: 24 }, 0.03));
+      st.setProperty('--ui-card', _mixRgb(hiRgb, { r: 35, g: 33, b: 30 }, 0.02));
+    } else if (mode === 'light') {
+      st.setProperty('--ui-bg', _mixRgb(hiRgb, { r: 241, g: 245, b: 249 }, 0.02));
+      st.setProperty('--ui-panel', _mixRgb(hiRgb, { r: 248, g: 250, b: 252 }, 0.01));
+      st.setProperty('--ui-card', '#ffffff');
+    } else {
+      st.setProperty('--ui-bg', '#0b0d10');
+      st.setProperty('--ui-panel', '#0b0d10');
+      st.setProperty('--ui-card', '#111419');
+    }
+  }
+  function applyGlassVars(vars) {
+    if (!vars) return;
+    _lastGemVars = Object.assign({}, _lastGemVars || {}, vars);
+    const st = document.documentElement.style;
+    if (vars.hi) st.setProperty('--gem-hi', vars.hi);
+    if (vars.mid) st.setProperty('--gem-mid', vars.mid);
+    if (vars.sh) st.setProperty('--gem-sh', vars.sh);
+    if (vars.hiRgb) st.setProperty('--gem-hi-rgb', vars.hiRgb);
+    if (vars.midRgb) st.setProperty('--gem-mid-rgb', vars.midRgb);
+    if (vars.shRgb) st.setProperty('--gem-sh-rgb', vars.shRgb);
+    let savedMode = 'dark';
+    try { savedMode = localStorage.getItem('drdtt_ui_theme_mode') || 'dark'; } catch (_) {}
+    const mode = _applyUiThemeMode(vars.uiTheme || savedMode);
+    const hiRgb = _parseRgbTriplet(vars.hiRgb || _lastGemVars.hiRgb) || _hexToRgb(vars.hi || _lastGemVars.hi);
+    _applyAdaptiveAccents(mode, hiRgb);
+  }
+  try {
+    const _initMode = localStorage.getItem('drdtt_ui_theme_mode') || 'dark';
+    _applyUiThemeMode(_initMode);
+  } catch (_) {
+    _applyUiThemeMode('dark');
+  }
+  window.addEventListener('message', function (e) {
+    if (e.data && e.data.type === 'drdtt-gem-theme') {
+      applyGlassVars(e.data.vars);
+    }
+  });
+  try {
+    if (window.parent && window.parent !== window && window.parent.document) {
+      const pSt = getComputedStyle(window.parent.document.documentElement);
+      applyGlassVars({
+        hi: pSt.getPropertyValue('--gem-hi').trim(),
+        mid: pSt.getPropertyValue('--gem-mid').trim(),
+        sh: pSt.getPropertyValue('--gem-sh').trim(),
+        hiRgb: pSt.getPropertyValue('--gem-hi-rgb').trim(),
+        midRgb: pSt.getPropertyValue('--gem-mid-rgb').trim(),
+        shRgb: pSt.getPropertyValue('--gem-sh-rgb').trim(),
+      });
+    }
+  } catch (_) {}
+})();
+</script>
+
+
+<script id="drdtt-json-bridge">
+(function () {
+  window.addEventListener('message', function (e) {
+    if (!e.data || e.data.type !== 'drdtt-import-json') return;
+    const { appId, payload } = e.data;
+    try {
+      if (appId === 'iasupport') {
+        if (!Array.isArray(payload.patients) || !Number.isInteger(payload.year)) {
+          throw new Error('File JSON iASupport cần có trường "year" (số nguyên) và "patients" (mảng).');
+        }
+        localStorage.setItem('iasupportdrdtd_v1', JSON.stringify(payload));
+        window.parent.postMessage({ type: 'drdtt-json-result', appId, ok: true, msg: 'Đã nhập ' + payload.patients.length + ' hồ sơ bệnh nhân vào iASupport!' }, '*');
+        location.reload();
+      } else if (appId === 'todieutri') {
+        const d = payload.libraries || payload;
+        const groups = ['symptoms', 'diagnosis', 'orders', 'medications', 'notes'];
+        let existing = {};
+        try { existing = JSON.parse(localStorage.getItem('ttd_library_v4') || '{}'); } catch (_) {}
+        if (payload.group && Array.isArray(payload.data)) {
+          existing[payload.group] = payload.data;
+        } else {
+          for (const g of groups) {
+            if (Array.isArray(d[g])) existing[g] = d[g];
+          }
+        }
+        localStorage.setItem('ttd_library_v4', JSON.stringify(existing));
+        window.parent.postMessage({ type: 'drdtt-json-result', appId, ok: true, msg: 'Đã cập nhật thư viện từ khóa JSON cho Trích xuất tờ điều trị!' }, '*');
+        location.reload();
+      } else if (appId === 'mukbang') {
+        const rows = Array.isArray(payload) ? payload : (Array.isArray(payload.items) ? payload.items : null);
+        if (!rows) throw new Error('File JSON Mukbang cần có mảng "items" danh sách món ăn.');
+        localStorage.setItem('mukbang-local-menu-v1', JSON.stringify(rows));
+        window.parent.postMessage({ type: 'drdtt-json-result', appId, ok: true, msg: 'Đã nhập ' + rows.length + ' món ăn vào thực đơn Mukbang!' }, '*');
+        location.reload();
+      } else if (appId === 'iv-rate') {
+        if (typeof payload !== 'object' || payload === null) throw new Error('Dữ liệu JSON IV Rate không hợp lệ.');
+        localStorage.setItem('iv_rate_converter_v1', JSON.stringify(payload));
+        window.parent.postMessage({ type: 'drdtt-json-result', appId, ok: true, msg: 'Đã khôi phục cấu hình truyền dịch cho IV Rate Converter!' }, '*');
+        location.reload();
+      }
+    } catch (err) {
+      window.parent.postMessage({ type: 'drdtt-json-result', appId, ok: false, msg: err && err.message ? err.message : 'Tệp JSON không hợp lệ.' }, '*');
+    }
+  });
+})();
+</script>
+
+
+  <div id="infModal" class="inf-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="infModalTitle">
+    <div class="inf-modal-box">
+      <h3 id="infModalTitle">Cài đặt Tính dịch truyền</h3>
+      <div id="infModalBody"></div>
+      <div class="inf-modal-actions">
+        <button type="button" class="inf-btn-sm" id="infModalCancel">Đóng</button>
+        <button type="button" class="inf-btn-sm primary" id="infModalOk">Lưu cài đặt</button>
+      </div>
+    </div>
+  </div>
+  <div id="infToast" class="inf-toast hidden" role="status" aria-live="polite"></div>
+
+<script id="iv-rate-infusion-pump">
+(function () {
+  const IV_KEY = 'iv_rate_converter_v1';
+  const IA_KEY = 'iasupportdrdtd_v1';
+  const box = document.getElementById('infStandaloneContainer');
+  if (!box) return;
+
+  const DEFAULT_MEDS = [
+    { name: 'Noradrenalin 4mg/50mL', dilutionMg: 4, dilutionVol: 50, doseUnit: 'mcg/kg/min', dose: 0.1 },
+    { name: 'Adrenalin 4mg/50mL', dilutionMg: 4, dilutionVol: 50, doseUnit: 'mcg/kg/min', dose: 0.05 },
+    { name: 'Dopamin 200mg/50mL', dilutionMg: 200, dilutionVol: 50, doseUnit: 'mcg/kg/min', dose: 5 },
+    { name: 'Dobutamin 250mg/50mL', dilutionMg: 250, dilutionVol: 50, doseUnit: 'mcg/kg/min', dose: 5 },
+    { name: 'Nicardipin 10mg/50mL', dilutionMg: 10, dilutionVol: 50, doseUnit: 'mg/hr', dose: 2 },
+    { name: 'Midazolam 50mg/50mL', dilutionMg: 50, dilutionVol: 50, doseUnit: 'mg/hr', dose: 2 },
+    { name: 'Fentanyl 0.5mg/50mL', dilutionMg: 0.5, dilutionVol: 50, doseUnit: 'mcg/hr', dose: 50 },
+    { name: 'Insulin 50UI/50mL', dilutionMg: 50, dilutionVol: 50, doseUnit: 'mg/hr', dose: 2 }
+  ];
+
+  const defaultSettings = () => ({
+    showWeightSlider: true, weightPreset: 'adult',
+    showDilutionSlider: true, dilutionMax: 50,
+    showRateSlider: true, rateMax: 100,
+    showDoseSlider: true, doseMax: 50
+  });
+
+  const defaultInfusion = () => ({
+    weight: 50,
+    activeDrug: 0,
+    mode: 'dose_to_rate',
+    rangeMode: false,
+    drugs: [
+      { name: 'Thuốc 1', dilutionMg: 10, dilutionVol: 50, dose: 8, doseMax: 18.3, doseUnit: 'mg/hr', rate: 40 },
+      { name: 'Thuốc 2', dilutionMg: 4, dilutionVol: 50, dose: 0.1, doseMax: 0.3, doseUnit: 'mcg/kg/min', rate: 3.75 },
+      { name: 'Thuốc 3', dilutionMg: 50, dilutionVol: 50, dose: 5, doseMax: 10, doseUnit: 'mcg/kg/min', rate: 15 }
+    ]
+  });
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmt = (n, d = 2) => Number.isFinite(n) ? Number(n).toLocaleString('vi-VN', { maximumFractionDigits: d }) : '—';
+  const normKey = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim().replace(/\s+/g, ' ');
+
+  let toastTimer = null;
+  function toast(msg) {
+    const el = $('infToast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+  }
+
+  function readJSON(k) {
+    try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; }
+  }
+  function writeJSON(k, v) {
+    try { localStorage.setItem(k, JSON.stringify(v)); } catch {}
+  }
+
+  function loadState() {
+    const ivData = readJSON(IV_KEY) || {};
+    const inf = (ivData.infusionPump && Array.isArray(ivData.infusionPump.drugs) && ivData.infusionPump.drugs.length >= 3)
+      ? ivData.infusionPump
+      : defaultInfusion();
+    const settings = { ...defaultSettings(), ...(ivData.infusionSettings || {}) };
+    return { inf, settings };
+  }
+
+  function saveLocalState(st) {
+    const ivData = readJSON(IV_KEY) || {};
+    ivData.infusionPump = st.inf;
+    ivData.infusionSettings = st.settings;
+    writeJSON(IV_KEY, ivData);
+  }
+
+  function getSharedMeds() {
+    const ia = readJSON(IA_KEY);
+    if (ia && Array.isArray(ia.savedMedicines)) return ia.savedMedicines;
+    const ivData = readJSON(IV_KEY);
+    if (ivData && Array.isArray(ivData.savedMedicines)) return ivData.savedMedicines;
+    return DEFAULT_MEDS.map(m => ({ ...m }));
+  }
+
+  function getSharedDeleted() {
+    const ia = readJSON(IA_KEY);
+    if (ia && ia.deletedMedicines && typeof ia.deletedMedicines === 'object') return { ...ia.deletedMedicines };
+    const ivData = readJSON(IV_KEY);
+    if (ivData && ivData.deletedMedicines && typeof ivData.deletedMedicines === 'object') return { ...ivData.deletedMedicines };
+    return {};
+  }
+
+  function saveSharedMeds(meds, deletedMap) {
+    const ia = readJSON(IA_KEY);
+    if (ia && typeof ia === 'object') {
+      ia.savedMedicines = meds;
+      ia.deletedMedicines = deletedMap;
+      writeJSON(IA_KEY, ia);
+    }
+    const ivData = readJSON(IV_KEY) || {};
+    ivData.savedMedicines = meds;
+    ivData.deletedMedicines = deletedMap;
+    writeJSON(IV_KEY, ivData);
+  }
+
+  function doseToRate(dose, unit, weight, conc) {
+    if (!(conc > 0) || !(dose >= 0)) return 0;
+    const w = Number(weight);
+    if (unit === 'mcg/kg/min') return w > 0 ? (dose * w * 60) / (conc * 1000) : 0;
+    if (unit === 'mcg/kg/hr')  return w > 0 ? (dose * w) / (conc * 1000) : 0;
+    if (unit === 'mcg/min')    return (dose * 60) / (conc * 1000);
+    if (unit === 'mcg/hr')     return dose / (conc * 1000);
+    if (unit === 'mg/hr')      return dose / conc;
+    if (unit === 'mg/kg/hr')   return w > 0 ? (dose * w) / conc : 0;
+    return 0;
+  }
+
+  function rateToDose(rate, unit, weight, conc) {
+    if (!(conc > 0) || !(rate >= 0)) return 0;
+    const w = Number(weight);
+    if (unit === 'mcg/kg/min') return w > 0 ? (rate * conc * 1000) / (w * 60) : 0;
+    if (unit === 'mcg/kg/hr')  return w > 0 ? (rate * conc * 1000) / w : 0;
+    if (unit === 'mcg/min')    return (rate * conc * 1000) / 60;
+    if (unit === 'mcg/hr')     return rate * conc * 1000;
+    if (unit === 'mg/hr')      return rate * conc;
+    if (unit === 'mg/kg/hr')   return w > 0 ? (rate * conc) / w : 0;
+    return 0;
+  }
+
+  const st = loadState();
+  let pendingModalOk = null;
+
+  function openModal(title, html, onOk, hideOk = false) {
+    $('infModalTitle').textContent = title;
+    $('infModalBody').innerHTML = html;
+    $('infModalOk').style.display = hideOk ? 'none' : '';
+    pendingModalOk = onOk || null;
+    $('infModal').classList.remove('hidden');
+  }
+  function closeModal() {
+    $('infModal').classList.add('hidden');
+    pendingModalOk = null;
+  }
+  $('infModalCancel').onclick = closeModal;
+  $('infModalOk').onclick = () => { const fn = pendingModalOk; closeModal(); if (fn) fn(); };
+  $('infModal').addEventListener('click', e => { if (e.target === $('infModal')) closeModal(); });
+
+  function openSettingsModal() {
+    const s = st.settings;
+    const meds = getSharedMeds();
+    const html = `
+      <div class="inf-settings-grid">
+        <div class="inf-setting-item"><strong>Cân nặng: Hiện thanh trượt</strong><input type="checkbox" id="ivCfgWtSlider" ${s.showWeightSlider ? 'checked' : ''}></div>
+        <div class="inf-setting-item"><strong>Khoảng thanh trượt cân nặng</strong><select id="ivCfgWtPreset"><option value="adult"${s.weightPreset === 'adult' ? ' selected' : ''}>Người lớn (30 – 130 kg)</option><option value="pediatric"${s.weightPreset === 'pediatric' ? ' selected' : ''}>Trẻ em (1 – 40 kg)</option><option value="all"${s.weightPreset === 'all' ? ' selected' : ''}>Mở rộng (1 – 200 kg)</option></select></div>
+        <div class="inf-setting-item"><strong>Pha thuốc (Dilution): Hiện thanh trượt</strong><input type="checkbox" id="ivCfgDilSlider" ${s.showDilutionSlider ? 'checked' : ''}></div>
+        <div class="inf-setting-item"><strong>Giới hạn trên Pha thuốc (mg)</strong><select id="ivCfgDilMax"><option value="50"${s.dilutionMax == 50 ? ' selected' : ''}>0 – 50</option><option value="250"${s.dilutionMax == 250 ? ' selected' : ''}>0 – 250</option><option value="500"${s.dilutionMax == 500 ? ' selected' : ''}>0 – 500</option><option value="1000"${s.dilutionMax == 1000 ? ' selected' : ''}>0 – 1000</option></select></div>
+        <div class="inf-setting-item"><strong>Liều (Dose): Hiện thanh trượt</strong><input type="checkbox" id="ivCfgDoseSlider" ${s.showDoseSlider ? 'checked' : ''}></div>
+        <div class="inf-setting-item"><strong>Giới hạn trên Liều</strong><select id="ivCfgDoseMax"><option value="10"${s.doseMax == 10 ? ' selected' : ''}>0 – 10</option><option value="50"${s.doseMax == 50 ? ' selected' : ''}>0 – 50</option><option value="100"${s.doseMax == 100 ? ' selected' : ''}>0 – 100</option><option value="500"${s.doseMax == 500 ? ' selected' : ''}>0 – 500</option></select></div>
+        <div class="inf-setting-item"><strong>Tốc độ (Rate): Hiện thanh trượt</strong><input type="checkbox" id="ivCfgRateSlider" ${s.showRateSlider ? 'checked' : ''}></div>
+        <div class="inf-setting-item"><strong>Giới hạn trên Tốc độ (mL/giờ)</strong><select id="ivCfgRateMax"><option value="50"${s.rateMax == 50 ? ' selected' : ''}>0 – 50 mL/giờ</option><option value="100"${s.rateMax == 100 ? ' selected' : ''}>0 – 100 mL/giờ</option><option value="250"${s.rateMax == 250 ? ' selected' : ''}>0 – 250 mL/giờ</option><option value="500"${s.rateMax == 500 ? ' selected' : ''}>0 – 500 mL/giờ</option></select></div>
+      </div>
+      <div style="margin-top:12px;border-top:1px solid rgba(148,163,184,.3);padding-top:10px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap">
+          <strong style="font-size:13px">Mẫu thuốc nhanh dùng chung (${meds.length})</strong>
+          <button type="button" class="inf-btn-sm" id="ivCfgResetMeds">Khôi phục mặc định</button>
+        </div>
+        <div id="ivCfgMedsList" style="display:grid;gap:6px;max-height:170px;overflow:auto">
+          ${meds.length ? meds.map((m, mi) => `<div class="inf-setting-item"><span><strong>${esc(m.name)}</strong> <small class="inf-hint">(${fmt(m.dilutionMg, 1)} mg/${m.dilutionVol} mL · ${m.dose} ${m.doseUnit})</small></span><button type="button" class="inf-btn-sm danger" data-iv-cfg-del="${mi}">Xóa</button></div>`).join('') : '<div class="inf-hint">Chưa có mẫu thuốc nào.</div>'}
+        </div>
+      </div>`;
+    openModal('Cài đặt Tính dịch truyền', html, () => {
+      s.showWeightSlider = $('ivCfgWtSlider').checked;
+      s.weightPreset = $('ivCfgWtPreset').value;
+      s.showDilutionSlider = $('ivCfgDilSlider').checked;
+      s.dilutionMax = Number($('ivCfgDilMax').value) || 50;
+      s.showDoseSlider = $('ivCfgDoseSlider').checked;
+      s.doseMax = Number($('ivCfgDoseMax').value) || 50;
+      s.showRateSlider = $('ivCfgRateSlider').checked;
+      s.rateMax = Number($('ivCfgRateMax').value) || 100;
+      saveLocalState(st);
+      render();
+      toast('Đã lưu cài đặt Tính dịch truyền.');
+    });
+
+    $('ivCfgMedsList')?.querySelectorAll('[data-iv-cfg-del]').forEach(btn => {
+      btn.onclick = () => {
+        const mi = Number(btn.dataset.ivCfgDel);
+        const list = [...getSharedMeds()];
+        const removed = list.splice(mi, 1)[0];
+        if (!removed) return;
+        const delMap = getSharedDeleted();
+        delMap[normKey(removed.name)] = Date.now();
+        saveSharedMeds(list, delMap);
+        render();
+        openSettingsModal();
+        toast('Đã xóa mẫu thuốc: ' + removed.name + ' (đã đánh dấu đồng bộ xóa Drive)');
+      };
+    });
+    const resetBtn = $('ivCfgResetMeds');
+    if (resetBtn) {
+      resetBtn.onclick = () => {
+        saveSharedMeds(DEFAULT_MEDS.map(m => ({ ...m })), {});
+        render();
+        openSettingsModal();
+        toast('Đã khôi phục danh sách mẫu thuốc mặc định.');
+      };
+    }
+  }
+
+  function render() {
+    const inf = st.inf;
+    const cfg = st.settings;
+    const idx = inf.activeDrug || 0;
+    const d = inf.drugs[idx];
+    const w = Number(inf.weight);
+    const hasWeight = Number.isFinite(w) && w > 0;
+    const displayWeight = hasWeight ? w : 50;
+    const wtRange = cfg.weightPreset === 'pediatric'
+      ? { min: 1, mid: 20, max: 40 }
+      : cfg.weightPreset === 'all'
+        ? { min: 1, mid: 100, max: 200 }
+        : { min: 30, mid: 80, max: 130 };
+
+    const conc = (Number(d.dilutionMg) > 0 && Number(d.dilutionVol) > 0) ? Number(d.dilutionMg) / Number(d.dilutionVol) : 0;
+    const needsWeight = (d.doseUnit === 'mcg/kg/min' || d.doseUnit === 'mcg/kg/hr' || d.doseUnit === 'mg/kg/hr');
+    const wtWarn = (needsWeight && !hasWeight)
+      ? '<div class="inf-warn">Đơn vị liều hiện tại cần nhập cân nặng (kg) ở phía trên.</div>'
+      : '';
+
+    let rateSingle = 0, rateMax = 0, doseFromRate = 0;
+    if (inf.mode === 'dose_to_rate') {
+      rateSingle = doseToRate(Number(d.dose), d.doseUnit, w, conc);
+      rateMax = doseToRate(Number(d.doseMax), d.doseUnit, w, conc);
+    } else {
+      doseFromRate = rateToDose(Number(d.rate), d.doseUnit, w, conc);
+    }
+
+    const volOptions = [10, 20, 40, 50, 100, 250, 500]
+      .map(v => `<option value="${v}"${Number(d.dilutionVol) === v ? ' selected' : ''}>mg/${v} mL</option>`).join('');
+    const doseUnits = [
+      ['mcg/kg/min', 'μg/kg/phút'],
+      ['mcg/kg/hr', 'μg/kg/giờ'],
+      ['mcg/min', 'μg/phút'],
+      ['mcg/hr', 'μg/giờ'],
+      ['mg/hr', 'mg/giờ'],
+      ['mg/kg/hr', 'mg/kg/giờ']
+    ].map(([u, lbl]) => `<option value="${u}"${d.doseUnit === u ? ' selected' : ''}>${lbl}</option>`).join('');
+
+    const tabsHtml = inf.drugs.map((dr, i) => {
+      const title = dr.name && dr.name.trim() ? dr.name.trim() : `Thuốc ${i + 1}`;
+      return `<button type="button" class="inf-dtab${i === idx ? ' active' : ''}" data-iv-tab="${i}"><span>${esc(title)}</span><small>${fmt(dr.dilutionMg, 1)} mg/${dr.dilutionVol}mL</small></button>`;
+    }).join('');
+
+    const meds = getSharedMeds();
+    const presetsHtml = meds.map((m, mi) =>
+      `<span class="inf-preset-chip"><button type="button" class="inf-preset-apply" data-iv-preset="${mi}">${esc(m.name)}</button><button type="button" class="inf-preset-del" data-iv-del="${mi}" title="Xóa mẫu ${esc(m.name)}" aria-label="Xóa mẫu ${esc(m.name)}">×</button></span>`
+    ).join('');
+
+    const dilutionCard = `
+      <div class="inf-card">
+        <div class="inf-card-head">
+          <div class="inf-card-label"><span class="inf-icon">⚗️</span><span>Pha thuốc (Dilution)</span></div>
+          <span class="inf-hint">Nồng độ: <strong>${conc > 0 ? fmt(conc, 3) : '—'} mg/mL</strong> (${conc > 0 ? fmt(conc * 1000, 1) : '—'} μg/mL)</span>
+        </div>
+        <div class="inf-main-row">
+          <div class="inf-val-group">
+            <input type="number" class="inf-num-input" id="ivDilMg" min="0.01" step="0.5" value="${d.dilutionMg}">
+            <select class="inf-unit-select" id="ivDilVol">${volOptions}</select>
+          </div>
+          <div class="inf-step-btns">
+            <button type="button" class="inf-card-btn" id="ivDilMinus" aria-label="Giảm lượng thuốc">−</button>
+            <button type="button" class="inf-card-btn" id="ivDilPlus" aria-label="Tăng lượng thuốc">+</button>
+          </div>
+        </div>
+        ${cfg.showDilutionSlider ? `<div class="inf-slider-box"><input type="range" class="inf-range" id="ivDilRange" min="0" max="${cfg.dilutionMax}" step="0.5" value="${Math.min(cfg.dilutionMax, Math.max(0, Number(d.dilutionMg) || 0))}"><div class="inf-ticks"><span>0</span><span>${cfg.dilutionMax / 2}</span><span>${cfg.dilutionMax}</span></div></div>` : ''}
+      </div>`;
+
+    const doseInputCard = `
+      <div class="inf-card">
+        <div class="inf-card-head">
+          <div class="inf-card-label"><span class="inf-icon">💉</span><span>Liều dùng (Dose)</span></div>
+          <div class="inf-mini-actions">
+            <button type="button" class="inf-pill-btn${inf.rangeMode ? ' active' : ''}" id="ivRangeToggle" title="Bật/tắt khoảng liều">⇥ Khoảng liều</button>
+            <button type="button" class="inf-pill-btn" id="ivSaveMedBtn" title="Lưu thành mẫu nhanh (đồng bộ với iASupport &amp; Drive)">💾 Lưu thuốc</button>
+          </div>
+        </div>
+        <div class="inf-main-row">
+          <div class="inf-val-group">
+            <input type="number" class="inf-num-input" id="ivDoseVal" min="0" step="0.05" value="${d.dose}">
+            <select class="inf-unit-select" id="ivDoseUnit">${doseUnits}</select>
+          </div>
+          <div class="inf-step-btns">
+            <button type="button" class="inf-card-btn" id="ivDoseMinus" aria-label="Giảm liều">−</button>
+            <button type="button" class="inf-card-btn" id="ivDosePlus" aria-label="Tăng liều">+</button>
+          </div>
+        </div>
+        ${inf.rangeMode ? `
+        <div class="inf-sub-row">
+          <div class="inf-main-row">
+            <div class="inf-val-group">
+              <span class="inf-hint" style="font-weight:700">Liều tối đa (Max):</span>
+              <input type="number" class="inf-num-input" id="ivDoseMaxVal" min="0" step="0.05" value="${d.doseMax}">
+            </div>
+            <div class="inf-step-btns">
+              <button type="button" class="inf-card-btn" id="ivDoseMaxMinus" aria-label="Giảm liều tối đa">−</button>
+              <button type="button" class="inf-card-btn" id="ivDoseMaxPlus" aria-label="Tăng liều tối đa">+</button>
+            </div>
+          </div>
+        </div>` : ''}
+        ${cfg.showDoseSlider ? `<div class="inf-slider-box"><input type="range" class="inf-range" id="ivDoseRange" min="0" max="${cfg.doseMax}" step="0.05" value="${Math.min(cfg.doseMax, Math.max(0, Number(d.dose) || 0))}"><div class="inf-ticks"><span>0</span><span>${cfg.doseMax / 2}</span><span>${cfg.doseMax}</span></div></div>` : ''}
+      </div>`;
+
+    const rateInputCard = `
+      <div class="inf-card">
+        <div class="inf-card-head">
+          <div class="inf-card-label"><span class="inf-icon">⏱️</span><span>Tốc độ truyền (Rate)</span></div>
+          <span class="inf-hint">Nhập tốc độ bơm tiêm điện để quy đổi ngược ra liều</span>
+        </div>
+        <div class="inf-main-row">
+          <div class="inf-val-group">
+            <input type="number" class="inf-num-input" id="ivRateVal" min="0" step="0.1" value="${d.rate}">
+            <span class="inf-readonly-unit">mL/giờ</span>
+          </div>
+          <div class="inf-step-btns">
+            <button type="button" class="inf-card-btn" id="ivRateMinus" aria-label="Giảm tốc độ">−</button>
+            <button type="button" class="inf-card-btn" id="ivRatePlus" aria-label="Tăng tốc độ">+</button>
+          </div>
+        </div>
+        ${cfg.showRateSlider ? `<div class="inf-slider-box"><input type="range" class="inf-range" id="ivRateRange" min="0" max="${cfg.rateMax}" step="0.1" value="${Math.min(cfg.rateMax, Math.max(0, Number(d.rate) || 0))}"><div class="inf-ticks"><span>0</span><span>${cfg.rateMax / 2}</span><span>${cfg.rateMax}</span></div></div>` : ''}
+      </div>`;
+
+    const rateOutText = inf.rangeMode ? `${fmt(Math.min(rateSingle, rateMax), 1)} – ${fmt(Math.max(rateSingle, rateMax), 1)}` : fmt(rateSingle, 1);
+    const rateOutputCard = `
+      <div class="inf-readonly-box">
+        <div>
+          <div class="inf-card-label" style="margin-bottom:4px"><span class="inf-icon">⏱️</span><span>Tốc độ truyền (Rate)</span></div>
+          <div><span class="inf-readonly-val">${rateOutText}</span> <span class="inf-readonly-unit">mL/giờ</span></div>
+          ${wtWarn}
+        </div>
+        <button type="button" class="inf-swap-btn" id="ivSwapModeBtn" title="Đảo chiều: Tính liều từ tốc độ mL/giờ">⇅</button>
+      </div>`;
+
+    const doseOutputCard = `
+      <div class="inf-readonly-box">
+        <div>
+          <div class="inf-card-label" style="margin-bottom:4px"><span class="inf-icon">💉</span><span>Liều dùng tương ứng (Dose)</span></div>
+          <div class="inf-val-group">
+            <span class="inf-readonly-val">${fmt(doseFromRate, 2)}</span>
+            <select class="inf-unit-select" id="ivDoseUnit">${doseUnits}</select>
+          </div>
+          ${wtWarn}
+        </div>
+        <button type="button" class="inf-swap-btn" id="ivSwapModeBtn" title="Đảo chiều: Tính tốc độ mL/giờ từ liều">⇅</button>
+      </div>`;
+
+    box.innerHTML = `
+      <div class="inf-top">
+        <div class="inf-top-bar">
+          <div class="inf-top-title"><span>Infusion Pump · Tính dịch truyền</span></div>
+          <button type="button" class="inf-gear" id="ivSettingsBtn" title="Cài đặt thanh trượt &amp; mẫu thuốc">⚙</button>
+        </div>
+        <div style="font-size:12.5px;color:rgba(255,255,255,.9);margin-bottom:4px">Cân nặng bệnh nhân (tính nhanh, không lưu hồ sơ):</div>
+        <div class="inf-wt-row">
+          <div class="inf-wt-val">
+            <input type="number" class="inf-wt-input" id="ivWeightInput" min="0.1" step="0.5" value="${hasWeight ? w : ''}" placeholder="kg">
+            <span style="font-size:16px;font-weight:700">kg</span>
+          </div>
+          <div class="inf-step-btns">
+            <button type="button" class="inf-circle-btn" id="ivWtMinus" aria-label="Giảm cân nặng">−</button>
+            <button type="button" class="inf-circle-btn" id="ivWtPlus" aria-label="Tăng cân nặng">+</button>
+          </div>
+        </div>
+        ${cfg.showWeightSlider ? `<div class="inf-slider-box"><input type="range" class="inf-range" id="ivWtRange" min="${wtRange.min}" max="${wtRange.max}" step="0.5" value="${Math.min(wtRange.max, Math.max(wtRange.min, displayWeight))}"><div class="inf-ticks"><span>${wtRange.min}</span><span>${wtRange.mid}</span><span>${wtRange.max}</span></div></div>` : ''}
+        <div class="inf-drug-tabs">${tabsHtml}</div>
+      </div>
+
+      <div class="inf-drug-name-bar">
+        <label for="ivDrugNameInput">Tên thuốc ${idx + 1}:</label>
+        <input type="text" id="ivDrugNameInput" value="${esc(d.name || '')}" placeholder="Nhập tên thuốc (VD: Noradrenalin, Dopamin...)">
+      </div>
+      ${presetsHtml ? `<div class="inf-presets"><span class="inf-hint" style="font-weight:700">Mẫu nhanh:</span>${presetsHtml}</div>` : ''}
+
+      ${dilutionCard}
+      ${inf.mode === 'dose_to_rate' ? (doseInputCard + rateOutputCard) : (rateInputCard + doseOutputCard)}
+    `;
+
+    $('ivSettingsBtn').onclick = openSettingsModal;
+    box.querySelectorAll('[data-iv-tab]').forEach(btn => {
+      btn.onclick = () => { inf.activeDrug = Number(btn.dataset.ivTab); saveLocalState(st); render(); };
+    });
+    const nameInp = $('ivDrugNameInput');
+    nameInp.addEventListener('change', () => { d.name = nameInp.value.trim(); saveLocalState(st); render(); });
+
+    box.querySelectorAll('[data-iv-preset]').forEach(btn => {
+      btn.onclick = () => {
+        const m = getSharedMeds()[Number(btn.dataset.ivPreset)];
+        if (!m) return;
+        d.name = m.name.replace(/\s+\d+(?:\.\d+)?(?:mg|UI)\/\d+mL$/i, '');
+        d.dilutionMg = m.dilutionMg;
+        d.dilutionVol = m.dilutionVol;
+        d.doseUnit = m.doseUnit;
+        d.dose = m.dose;
+        saveLocalState(st);
+        render();
+        toast('Đã áp dụng mẫu: ' + m.name);
+      };
+    });
+
+    box.querySelectorAll('[data-iv-del]').forEach(delBtn => {
+      delBtn.onclick = e => {
+        e.stopPropagation();
+        const mi = Number(delBtn.dataset.ivDel);
+        const list = [...getSharedMeds()];
+        const m = list[mi];
+        if (!m) return;
+        openModal('Xóa mẫu thuốc?', `<p style="margin:0;font-size:14px">Xóa mẫu <strong>${esc(m.name)}</strong> khỏi danh sách mẫu nhanh? (Dấu xóa sẽ được đồng bộ sang iASupport &amp; Google Drive.)</p>`, () => {
+          list.splice(mi, 1);
+          const delMap = getSharedDeleted();
+          delMap[normKey(m.name)] = Date.now();
+          saveSharedMeds(list, delMap);
+          render();
+          toast('Đã xóa mẫu thuốc: ' + m.name);
+        });
+      };
+    });
+
+    const updateWeight = nw => {
+      inf.weight = Math.max(0.1, Math.round(nw * 10) / 10);
+      saveLocalState(st);
+      render();
+    };
+    $('ivWeightInput').addEventListener('change', () => {
+      const v = Number($('ivWeightInput').value);
+      if (v > 0) updateWeight(v);
+      else { inf.weight = ''; saveLocalState(st); render(); }
+    });
+    $('ivWtMinus').onclick = () => updateWeight((hasWeight ? w : 50) - 1);
+    $('ivWtPlus').onclick = () => updateWeight((hasWeight ? w : 50) + 1);
+    $('ivWtRange')?.addEventListener('input', e => updateWeight(Number(e.target.value)));
+
+    const updateDil = v => { d.dilutionMg = Math.max(0.01, Math.round(v * 100) / 100); saveLocalState(st); render(); };
+    $('ivDilMg').addEventListener('change', () => updateDil(Number($('ivDilMg').value) || 0.01));
+    $('ivDilVol').addEventListener('change', () => { d.dilutionVol = Number($('ivDilVol').value) || 50; saveLocalState(st); render(); });
+    $('ivDilMinus').onclick = () => updateDil((Number(d.dilutionMg) || 0) - 1);
+    $('ivDilPlus').onclick = () => updateDil((Number(d.dilutionMg) || 0) + 1);
+    $('ivDilRange')?.addEventListener('input', e => updateDil(Number(e.target.value)));
+
+    $('ivDoseUnit').addEventListener('change', () => { d.doseUnit = $('ivDoseUnit').value; saveLocalState(st); render(); });
+    $('ivSwapModeBtn').onclick = () => {
+      if (inf.mode === 'dose_to_rate') {
+        d.rate = Math.round(doseToRate(Number(d.dose), d.doseUnit, w, conc) * 10) / 10;
+        inf.mode = 'rate_to_dose';
+      } else {
+        d.dose = Math.round(rateToDose(Number(d.rate), d.doseUnit, w, conc) * 100) / 100;
+        inf.mode = 'dose_to_rate';
+      }
+      saveLocalState(st);
+      render();
+    };
+
+    if (inf.mode === 'dose_to_rate') {
+      const updateDose = v => { d.dose = Math.max(0, Math.round(v * 100) / 100); saveLocalState(st); render(); };
+      $('ivDoseVal').addEventListener('change', () => updateDose(Number($('ivDoseVal').value) || 0));
+      $('ivDoseMinus').onclick = () => updateDose((Number(d.dose) || 0) - 0.05);
+      $('ivDosePlus').onclick = () => updateDose((Number(d.dose) || 0) + 0.05);
+      $('ivDoseRange')?.addEventListener('input', e => updateDose(Number(e.target.value)));
+      $('ivRangeToggle').onclick = () => { inf.rangeMode = !inf.rangeMode; saveLocalState(st); render(); };
+      if (inf.rangeMode) {
+        const updateMax = v => { d.doseMax = Math.max(0, Math.round(v * 100) / 100); saveLocalState(st); render(); };
+        $('ivDoseMaxVal').addEventListener('change', () => updateMax(Number($('ivDoseMaxVal').value) || 0));
+        $('ivDoseMaxMinus').onclick = () => updateMax((Number(d.doseMax) || 0) - 0.05);
+        $('ivDoseMaxPlus').onclick = () => updateMax((Number(d.doseMax) || 0) + 0.05);
+      }
+      $('ivSaveMedBtn').onclick = () => {
+        const label = (d.name && d.name.trim() ? d.name.trim() : `Thuốc ${idx + 1}`) + ` ${fmt(d.dilutionMg, 1)}mg/${d.dilutionVol}mL`;
+        const list = [...getSharedMeds()];
+        const existingIdx = list.findIndex(x => normKey(x.name) === normKey(label));
+        const entry = { name: label, dilutionMg: Number(d.dilutionMg) || 10, dilutionVol: Number(d.dilutionVol) || 50, doseUnit: d.doseUnit, dose: Number(d.dose) || 0, updatedAt: Date.now() };
+        if (existingIdx >= 0) list[existingIdx] = entry;
+        else list.unshift(entry);
+        const delMap = getSharedDeleted();
+        delete delMap[normKey(label)];
+        saveSharedMeds(list, delMap);
+        render();
+        toast('Đã lưu mẫu thuốc: ' + label + ' (dùng chung & đồng bộ Drive)');
+      };
+    } else {
+      const updateRate = v => { d.rate = Math.max(0, Math.round(v * 10) / 10); saveLocalState(st); render(); };
+      $('ivRateVal').addEventListener('change', () => updateRate(Number($('ivRateVal').value) || 0));
+      $('ivRateMinus').onclick = () => updateRate((Number(d.rate) || 0) - 0.1);
+      $('ivRatePlus').onclick = () => updateRate((Number(d.rate) || 0) + 0.1);
+      $('ivRateRange')?.addEventListener('input', e => updateRate(Number(e.target.value)));
+    }
+  }
+
+  render();
+})();
+</script>
+<script id="mobile-zoom-guard-js">
+(function () {
+  // Block iOS Safari gesture pinch-zoom
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (ev) {
+    document.addEventListener(ev, function (e) { e.preventDefault(); }, { passive: false });
+  });
+  // Block Ctrl+wheel zoom on touch/trackpad
+  document.addEventListener('wheel', function (e) {
+    if (e.ctrlKey) e.preventDefault();
+  }, { passive: false });
+  // Block multi-touch pinch zoom
+  document.addEventListener('touchmove', function (e) {
+    if (e.touches && e.touches.length > 1) e.preventDefault();
+  }, { passive: false });
+})();
+</script>
+</body>
+</html>

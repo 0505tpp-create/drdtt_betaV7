@@ -1,0 +1,1343 @@
+<!DOCTYPE html><html><head>
+<link rel="icon" type="image/svg+xml" href="../../../../../icon.svg">
+<link rel="shortcut icon" type="image/svg+xml" href="../../../../../icon.svg">
+<link rel="apple-touch-icon" href="../../../../../icon.svg"><meta charset="utf-8"><meta name="download_date" content="2026-12-22T14:46:53.216Z"/>
+
+<!-- KHONG dung viewport-fit=cover. Ca nen tang (hub + 3 trang tinh + 6 app
+     tinh toan) deu khong dung, va thanh nav dung chung cong
+     env(safe-area-inset-bottom) vao padding day. Tren iOS, env() CHI khac 0
+     khi trang khai cover — nen rieng trang nay nav cao 116px trong khi moi
+     trang khac 82px: nav bi doi len 34px va che mat cuoi noi dung, vi
+     body{padding-bottom:92px} nho hon 116px. Do ngay 05/09/2026. -->
+<!-- 22/09/2026: thu cover (patch-header-7) roi GO (patch-header-9) — iOS mo tu
+     man hinh chinh thi co cover nav day bi day len, hien dai trang ben duoi.
+     Vung gio/pin nay do thanh trang thai MAU DAC lo (status-bar-style=black). -->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TĂNG KALI MÁU: Chẩn đoán &amp; Xử trí</title>
+<meta name="description" content="Tăng Kali máu là tình trạng cấp cứu nội khoa thường gặp, bài viết giúp hiểu sâu và nhớ cách xử trí tăng kali máu theo phác đồ Bộ Y Tế">
+<link rel="canonical" href=".">
+<!-- Thẻ xem trước khi dán link (Facebook/Zalo). PHẢI dựng sẵn ở máy chủ
+     theo TỪNG BÀI — bot của Facebook/Zalo không chạy JavaScript, nếu để
+     JS điền thì mọi link chia sẻ sẽ hiện chung một ảnh/tiêu đề. -->
+<meta property="og:type" content="article">
+<meta property="og:title" content="TĂNG KALI MÁU: Chẩn đoán &amp; Xử trí">
+<meta property="og:description" content="Tăng Kali máu là tình trạng cấp cứu nội khoa thường gặp, bài viết giúp hiểu sâu và nhớ cách xử trí tăng kali máu theo phác đồ Bộ Y Tế">
+<meta property="og:image" content="https://vdoctor.icu/article/img/covers/mu71rcpk-b33ea142.webp">
+<meta property="og:url" content="https://vdoctor.icu/article/bai/tang-kali-mau-chan-doan-xu-tri">
+
+<meta property="og:locale" content="vi_VN">
+<meta name="twitter:card" content="summary_large_image">
+<!-- O trong cho phan <head> rieng cua tung trang: the og:article,
+     va khoi JSON-LD. KHONG bi esc() — xem page() trong
+     worker-article-src.js va ly do o day. -->
+<meta property="article:published_time" content="2026-09-18T14:31:33.529Z"><meta property="article:modified_time" content="2026-09-21T08:29:03.593Z"><meta property="article:section" content="Hồi sức cấp cứu">
+<style>
+/* ── BẢNG MÀU ─────────────────────────────────────────────────────────
+   Giao diện SÁNG là mặc định (nền trắng, chữ đen). Giao diện tối bật
+   trong Cài đặt, đánh dấu bằng thuộc tính data-toi trên thẻ <html> và
+   nhớ trong localStorage.
+   Màu xanh dùng bản ĐẬM (#1D4ED8) chứ không phải xanh nhạt: trên nền
+   trắng, xanh nhạt đọc rất mờ. */
+:root{
+  --bg:#fff; --panel:#F7F9FC; --top:#132A52; --line:#E4E9F2;
+  --ink:#0F172A; --sub:#475569; --dim:#7A8AA0;
+  --accent:#1D4ED8; --accent-str:#1E40AF; --chip:#DBEAFE; --chip-line:#BFD3F5;
+  --chip-ink:#1D4ED8;
+  --red:#DC2626; --green:#15803D;
+  --card-hover:#F1F5FB;
+  /* Khối trích dẫn "> …" trong bài: nền vàng, viền cam, chữ đỏ — đây là
+     khối LƯU Ý QUAN TRỌNG trong bài y khoa nên cố ý làm nổi bật, khác hẳn
+     đoạn văn thường. */
+  --quote-bg:#FFF8E1; --quote-line:#F59E0B; --quote-ink:#B4232B;
+  --code-bg:#F1F5F9; --code-ink:#B4232B;
+  --anh-trong:linear-gradient(135deg,#DBEAFE,#BFD3F5);
+}
+html[data-toi="1"]{
+  --bg:#000; --panel:#0B1220; --top:#132A52; --line:#1A2740;
+  --ink:#fff; --sub:#9FB2CE; --dim:#67809F;
+  --accent:#7FA6E8; --accent-str:#4F8BE8; --chip:#1D3E77; --chip-line:#2C4E86;
+  --chip-ink:#CFE0FF;
+  --red:#EF4444; --green:#4ADE80;
+  --card-hover:#0A1020;
+  --quote-bg:#2A1F07; --quote-line:#D97706; --quote-ink:#FCD9A6;
+  --code-bg:#141F33; --code-ink:#DDE6F2;
+  --anh-trong:linear-gradient(135deg,#1E3A8A,#2C5FA8);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);}
+body{color:var(--ink);line-height:1.6;-webkit-text-size-adjust:100%;
+     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;}
+a{color:inherit;text-decoration:none;}
+img{max-width:100%;display:block;}
+
+/* ── Thanh đầu ── */
+/* ── ĐẦU TRANG ───────────────────────────────────────────────────────
+   Thẻ bo góc, chép đúng từng con số từ .app-header của vdoctor-hub.html.
+   Bên trong CHỈ có logo + slogan + vai trò + nút cài đặt — ba nút tác
+   nghiệp đã tách xuống hàng tab riêng bên dưới, vì nhét chung làm logo
+   bị bóp lại và sai tỉ lệ (04/09/2026). */
+.topwrap{
+  /* position:relative để bảng cài đặt neo vào ĐÂY, không neo vào .top.
+     .top có overflow:hidden (chép từ hub) — bảng thả xuống nằm ngoài
+     khung .top nên bị cắt sạch: nút bấm có ăn, bảng có mở, mà không
+     nhìn thấy gì. Đúng lỗi ngày 04/09/2026. */
+  position:relative;
+  max-width:1000px;margin:0 auto;width:100%;
+  /* Khong can gia tri nen: .top ben trong da co margin-top rieng, cong
+     them 14px o day lam the header thap hon hub dung 14px. */
+  padding:calc(env(safe-area-inset-top,0px)) 14px 0;
+}
+.top{
+  background:linear-gradient(135deg,#0F172A,#1E3A8A);
+  color:#fff;padding:16px 18px;border-radius:14px;margin-top:14px;
+  display:flex;align-items:center;gap:14px;
+  position:relative;
+  box-shadow:0 2px 8px rgba(0,0,0,.18);
+  flex-wrap:nowrap;min-width:0;overflow:hidden;
+}
+.top .icon{flex-shrink:0;width:44px;height:44px;}
+.top .icon img{width:100%;height:100%;object-fit:cover;display:block;border-radius:10px;}
+.brandwrap{flex:1;min-width:0;}
+.wordmark-logo{height:clamp(20px,6.2vw,30px);width:auto;display:block;max-width:100%;}
+.slogan{
+  font-size:clamp(0.7rem,2vw,0.8rem);opacity:.85;margin:3px 0 0;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;
+}
+/* Góc phải: nhãn vai trò + nút bánh răng */
+.top-phai{display:flex;align-items:center;gap:8px;flex:none;}
+.vaitro{
+  font-size:9.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;
+  padding:3px 9px;border-radius:999px;white-space:nowrap;
+  background:rgba(255,255,255,.16);color:#fff;
+}
+.vaitro.admin{background:rgba(239,68,68,.24);color:#FFC9C9;}
+.vaitro.bientap{background:rgba(34,197,94,.22);color:#A7F3C4;}
+.vaitro.tacgia{background:rgba(96,165,250,.24);color:#CFE0FF;}
+.nut-caidat{
+  width:30px;height:30px;flex:none;border:0;cursor:pointer;
+  border-radius:999px;background:rgba(255,255,255,.14);color:#fff;
+  display:flex;align-items:center;justify-content:center;padding:0;
+}
+.nut-caidat:hover{background:rgba(255,255,255,.24);}
+.nut-caidat svg{width:16px;height:16px;display:block;}
+
+/* Bảng cài đặt — thả xuống ngay dưới nút bánh răng */
+.caidat{
+  position:absolute;top:calc(100% - 4px);right:14px;z-index:40;
+  min-width:238px;background:var(--bg);color:var(--ink);
+  border:1px solid var(--line);border-radius:12px;padding:6px;
+  box-shadow:0 14px 40px rgba(16,24,40,.22);display:none;
+}
+.caidat.mo{display:block;}
+.caidat-hang{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 10px;border-radius:9px;font-size:13px;font-weight:650;
+}
+.caidat-hang:hover{background:var(--panel);}
+.caidat-hang span{flex:1;}
+.caidat-ghi{
+  font-size:11px;color:var(--dim);padding:2px 10px 8px;line-height:1.45;
+}
+/* Công tắc bật/tắt */
+.congtac{
+  width:38px;height:22px;flex:none;border-radius:999px;border:0;padding:0;
+  background:var(--line);position:relative;cursor:pointer;transition:background .16s;
+}
+.congtac::after{
+  content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;
+  border-radius:50%;background:#fff;transition:transform .16s;
+  box-shadow:0 1px 3px rgba(0,0,0,.3);
+}
+.congtac[aria-checked="true"]{background:var(--accent);}
+.congtac[aria-checked="true"]::after{transform:translateX(16px);}
+
+/* ── Hàng tab tác nghiệp (dưới banner) ────────────────────────────── */
+.tacnghiep{
+  max-width:1000px;margin:0 auto;width:100%;
+  padding:10px 14px 0;display:flex;gap:7px;flex-wrap:wrap;
+}
+.tacnghiep a{
+  font-size:12px;font-weight:750;color:var(--accent);
+  border:1px solid var(--chip-line);background:var(--panel);
+  padding:6px 13px;border-radius:999px;white-space:nowrap;
+}
+.tacnghiep a:hover{background:var(--chip);}
+.tacnghiep a.dang{background:var(--chip);color:var(--chip-ink);}
+.back{font-size:13px;color:var(--accent);font-weight:750;flex:none;}
+@media(max-width:520px){ .tool{font-size:12px;padding:4px 8px;} .top-in{gap:8px;} }
+
+/* ── Bộ lọc chuyên khoa ── */
+/* ── Thanh công cụ của bài đọc ── */
+/* Dinh len dau khi cuon (17/09/2026). Doc bai tren dien thoai ma muon
+   luu hay chia se thi truoc day phai cuon nguoc len dau bai.
+   NEN DUC la bat buoc: position:sticky khong tu co nen, thieu no thi chu
+   trong bai chay xuyen qua ba cai nut. */
+.baibar{
+  max-width:760px;margin:0 auto;width:100%;
+  display:flex;align-items:center;gap:8px;
+  padding:10px 16px;
+  position:sticky;top:0;z-index:30;
+  background:var(--bg);
+  border-bottom:1px solid transparent;
+  transition:border-color .18s ease, box-shadow .18s ease;
+}
+/* Vien va bong CHI hien khi dang dinh — de sang suot thi luc chua cuon no
+   la mot duong ke vo duyen giua trang. Lop nay do JS bat vao. */
+.baibar.dinh{
+  border-bottom-color:var(--line);
+  box-shadow:0 2px 10px rgba(15,23,42,.06);
+}
+.baibar .sp{flex:1;}
+.bb{
+  display:inline-flex;align-items:center;gap:5px;
+  font:inherit;font-size:12.5px;font-weight:750;
+  color:var(--accent);background:var(--panel);
+  border:1px solid var(--chip-line);border-radius:999px;
+  padding:6px 13px;cursor:pointer;white-space:nowrap;
+}
+.bb:hover{background:var(--chip);}
+.bb svg{width:14px;height:14px;flex:none;}
+.bb.dangluu{background:var(--chip);color:var(--chip-ink);}
+.bb.dangluu svg{fill:currentColor;}
+
+.chip-ico{width:12px;height:12px;margin-right:4px;vertical-align:-2px;}
+.chip-dem{
+  display:none;margin-left:5px;font-size:10.5px;font-weight:800;
+  background:var(--accent);color:#fff;border-radius:999px;padding:0 5px;
+}
+.chip-dem.co{display:inline-block;}
+
+.chips{max-width:760px;margin:0 auto;display:flex;gap:8px;padding:12px 16px;
+       overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+.chips::-webkit-scrollbar{display:none}
+.chip{border:1px solid var(--chip-line);color:var(--accent);font-size:13px;
+      padding:6px 14px;border-radius:999px;white-space:nowrap;flex-shrink:0;}
+.chip.on{background:var(--chip);color:var(--chip-ink);border-color:var(--chip-line);font-weight:800;}
+
+/* ── Danh sách bài ── */
+.feed{max-width:760px;margin:0 auto;}
+/* ── Bài TRANG NHẤT ─────────────────────────────────────────────────
+   Định dạng riêng, khác hẳn các bài còn lại: ảnh to nằm TRÊN, tiêu đề
+   lớn — giống cách trang báo dựng tin chủ đạo. */
+.card.lead{display:block;padding:14px 16px 18px;border-bottom:1px solid var(--line);}
+/* Khung giữ tỉ lệ 16:9 bằng padding — KHÔNG dùng aspect-ratio.
+   Safari cũ (iOS 14 trở xuống) không hiểu aspect-ratio; khi đó ảnh rơi về
+   chiều cao tự nhiên, nên một tấm ảnh DỌC bị kéo cao gấp ba lần ô định
+   dùng. Đó chính là lỗi "ảnh nhỏ sai tỉ lệ" ngày 04/09/2026.
+   Cách padding-top này chạy đúng ở mọi trình duyệt. */
+.cover-16x9{
+  position:relative;width:100%;padding-top:56.25%;
+  border-radius:12px;overflow:hidden;margin:0 0 12px;
+  background:var(--anh-trong);
+}
+/* Độ ưu tiên phải CAO HƠN ".card .cover" (2 lớp), nếu không ảnh bài
+   trang nhất bị ép về 104x78 nằm lọt thỏm góc trên trái của khung 16:9 —
+   đúng thứ thấy trong ảnh chụp 04/09/2026. Dùng ".card .cover-16x9 img"
+   (3 lớp) để chắc chắn thắng. */
+.cover-16x9 img,
+.card .cover-16x9 img{
+  position:absolute;inset:0;width:100%;height:100%;
+  border-radius:0;margin:0;
+  object-fit:cover;display:block;
+}
+.card.lead h2{font-size:22px;line-height:1.28;margin:0 0 8px;}
+.card.lead p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+
+/* ── Các bài còn lại: ảnh minh hoạ BÊN TRÁI ────────────────────────── */
+.card{
+  display:flex;flex-direction:row-reverse;align-items:center;gap:12px;
+  padding:14px 16px;border-bottom:1px solid var(--line);
+}
+.card:active{background:var(--card-hover);}
+.card-body{flex:1;min-width:0;}
+/* Ảnh nhỏ: đặt CẢ chiều rộng LẪN chiều cao bằng px. Chiều cao cố định
+   thì không trình duyệt nào suy ra sai được, kể cả nơi thiếu
+   aspect-ratio. 104x78 = đúng tỉ lệ 4:3. */
+.card .cover{
+  width:104px;height:78px;flex:none;object-fit:cover;border-radius:9px;
+  margin:0;display:block;align-self:center;
+  background:var(--anh-trong);
+}
+.kicker{color:var(--accent);font-size:12px;font-weight:800;letter-spacing:.03em;
+        text-transform:uppercase;margin-bottom:5px;}
+.card h2{color:var(--ink);font-size:16px;font-weight:800;line-height:1.3;margin:0 0 5px;
+         display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+.card p{color:var(--sub);font-size:13px;line-height:1.5;margin:0;
+        display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.card.lead p{font-size:14px;line-height:1.55;}
+.meta{color:var(--dim);font-size:11.5px;margin-top:7px;}
+.card.lead .meta{font-size:12px;margin-top:10px;}
+.pin{display:inline-block;background:#3A2A0A;color:#F5C464;font-size:10.5px;font-weight:800;
+     padding:3px 8px;border-radius:999px;margin-right:7px;vertical-align:1px;}
+
+/* ── Trang đọc bài ── */
+/* Bảng trong bài (bộ dựng markdown sinh ra .tbl-wrap > table).
+   Bọc trong khung cuộn ngang riêng: bảng rộng thì CHÍNH NÓ cuộn, cả
+   trang không bao giờ bị đẩy ngang. */
+/* KHONG cuon ngang nua (Sep chot 23/09/2026): JS thu nho ca bang cho vua
+   khung doc, chu nho di thi bam "Xem toan man hinh". overflow:hidden de
+   phan thua cua ban chua kip thu nho khong day trang ra. */
+.tbl-wrap{overflow:hidden;margin:18px 0;
+          border:1px solid var(--line);border-radius:10px;}
+/* Rong theo NOI DUNG, khong bop vao be ngang man hinh: tren dien thoai
+   bang bi bop lam cot dau con ~60px va chu vo vun (anh Sep 23/09/2026). */
+.tbl-wrap table{border-collapse:collapse;width:max-content;min-width:100%;font-size:13.5px;
+                transform-origin:left top;}
+.tbl-wrap th,.tbl-wrap td{padding:9px 11px;text-align:left;vertical-align:top;
+                          border-bottom:1px solid var(--line);
+                          /* .body dat overflow-wrap:anywhere cho duong dan dai;
+                             trong bang thi luat do cat chu giua tu. Tra ve ngat
+                             theo TU o day. */
+                          overflow-wrap:normal;word-break:normal;hyphens:none;
+                          min-width:96px;max-width:min(62vw,280px);}
+.tbl-wrap th{background:var(--panel);color:var(--ink);font-weight:800;
+             font-size:11.5px;text-transform:uppercase;letter-spacing:.03em;}
+.tbl-wrap td{color:var(--sub);}
+.tbl-wrap tr:last-child td{border-bottom:0;}
+/* Hang ngay duoi bang: da thu nho bao nhieu + nut mo toan man hinh. */
+.tbl-duoi{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-12px 0 18px;}
+.tbl-duoi .tbl-ghi{font-size:12px;color:var(--dim);}
+.tbl-to{appearance:none;-webkit-appearance:none;border:1px solid var(--line);
+        background:var(--panel);color:var(--ink);font:inherit;font-size:12.5px;font-weight:750;
+        padding:6px 12px;border-radius:999px;cursor:pointer;
+        display:inline-flex;align-items:center;gap:6px;}
+.tbl-to:active{transform:scale(.97);}
+/* Lop phu doc bang o co that. Nen DAC chu khong mo: doc bang can nhin ro,
+   khong phai ngam trang phia sau. */
+.tbl-ov{position:fixed;inset:0;z-index:9995;display:none;flex-direction:column;
+        background:var(--bg);}
+.tbl-ov.mo{display:flex;}
+.tbl-ov-thanh{flex:none;display:flex;align-items:center;gap:10px;
+              padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;
+              border-bottom:1px solid var(--line);background:var(--panel);}
+.tbl-ov-thanh b{flex:1;min-width:0;font-size:14px;color:var(--ink);font-weight:800;
+                overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.tbl-ov-x{appearance:none;-webkit-appearance:none;border:0;background:none;color:var(--ink);
+          font:inherit;font-size:24px;line-height:1;padding:2px 10px;cursor:pointer;}
+.tbl-ov-cuon{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;
+             padding:14px calc(14px + env(safe-area-inset-right,0px))
+                     calc(18px + env(safe-area-inset-bottom,0px))
+                     calc(14px + env(safe-area-inset-left,0px));}
+.tbl-ov-cuon table{border-collapse:collapse;width:max-content;font-size:14px;}
+/* Hep hon trong bai: o day co ca man hinh theo chieu doc de o dai ra,
+   doi lai mot man nhin duoc nhieu cot hon. */
+.tbl-ov-cuon th,.tbl-ov-cuon td{padding:10px 12px;text-align:left;vertical-align:top;
+                                border-bottom:1px solid var(--line);
+                                overflow-wrap:normal;word-break:normal;hyphens:none;
+                                min-width:92px;max-width:min(52vw,260px);}
+.tbl-ov-cuon th{background:var(--panel);color:var(--ink);font-weight:800;font-size:12px;
+                text-transform:uppercase;letter-spacing:.03em;position:sticky;top:0;z-index:1;}
+.tbl-ov-cuon td{color:var(--sub);}
+/* Dong chan: chinh cai thieu o ban truoc — khong noi ra thi khong ai biet
+   la vuot ngang duoc, dung cai loi da de ra ca viec nay. */
+.tbl-ov-chan{flex:none;display:flex;align-items:center;gap:8px;
+             padding:9px 14px calc(9px + env(safe-area-inset-bottom,0px));
+             border-top:1px solid var(--line);background:var(--panel);
+             font-size:12px;color:var(--dim);}
+body.khoa-cuon{overflow:hidden;}
+
+.article{max-width:720px;margin:0 auto;padding:22px 18px 70px;}
+.article .kicker{margin-bottom:10px}
+.article h1{font-size:27px;line-height:1.25;font-weight:850;margin:0 0 14px;letter-spacing:-.015em;}
+.byline{color:var(--dim);font-size:13px;padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:22px;}
+.hero{border-radius:13px;margin-bottom:24px;}
+.body{font-size:16.5px;line-height:1.78;color:var(--sub);
+  /* Nội dung bài là markdown thô: đường dẫn tham khảo dài, tên thuốc ghép,
+     dòng lệnh — chuỗi nào không có chỗ ngắt cũng nong cả trang rộng ra, và
+     trang rộng hơn màn hình thì iPhone cho thu nhỏ, để lộ khoảng trắng bên
+     phải. `anywhere` chứ không phải `break-word`: break-word chỉ ngắt khi
+     chuỗi đứng một mình trên dòng, còn đường dẫn nằm sau chữ "Nguồn:" thì
+     vẫn tràn. Xem patch-tran-ngang.py. */
+  overflow-wrap:anywhere;}
+/* Khối mã và mã nội dòng: cho cuộn ngang TRONG khung của nó. Ngắt giữa
+   dòng lệnh thì đọc sai lệnh, nên ở đây cuộn mới đúng, không phải ngắt. */
+.body pre{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;
+  overflow-wrap:normal;word-break:normal;}
+/* Khoi ma: mot khung rieng, cuon ngang trong khung. Khong dung style cua
+   ma noi dong (nen bo, bo goc nho) — long nhau se ra hai lop nen. */
+.body pre{background:var(--code-bg);border-radius:10px;padding:13px 15px;margin:0 0 17px;}
+.body pre code{white-space:pre;background:none;padding:0;border-radius:0;
+  font-size:13.5px;line-height:1.6;}
+.body code{overflow-wrap:anywhere;}
+/* Ảnh trong bài không bao giờ được rộng hơn khung. */
+.body img{max-width:100%;height:auto;}
+.body h2{color:var(--ink);font-size:20px;line-height:1.35;margin:32px 0 12px;font-weight:800;}
+.body h3{color:var(--ink);font-size:17px;margin:26px 0 10px;font-weight:750;}
+.body h4{color:var(--ink);font-size:15.5px;margin:22px 0 8px;font-weight:750;}
+.body p{margin:0 0 17px;}
+.body ul,.body ol{margin:0 0 17px;padding-left:24px;}
+.body li{margin-bottom:8px;}
+.body strong{color:var(--ink);font-weight:750;}
+.body a{color:var(--accent);text-decoration:underline;text-underline-offset:2px;}
+/* Màu ghim cứng ở đây từng làm khối này thành hộp xanh đen chữ nhạt
+   ngay giữa trang nền trắng (04/09/2026). Nay theo bảng màu. */
+.body blockquote{margin:0 0 17px;padding:13px 17px;
+                 border-left:4px solid var(--quote-line);
+                 background:var(--quote-bg);border-radius:0 10px 10px 0;
+                 color:var(--quote-ink);font-weight:600;}
+.body blockquote strong{color:var(--quote-ink);}
+.body blockquote em{color:var(--quote-ink);}
+.body blockquote a{color:var(--quote-ink);}
+.body code{background:var(--code-bg);color:var(--code-ink);padding:2px 7px;border-radius:5px;font-size:14.5px;
+           font-family:ui-monospace,SFMono-Regular,Menlo,monospace;}
+.body img{border-radius:11px;margin:0 0 17px;}
+/* Ảnh trong thân bài (16/09/2026). Không khống chế thì một ảnh chụp màn
+   hình dọc cao 3000px chiếm trọn mấy màn hình cuộn và đẩy bài viết ra xa.
+   Rộng tối đa bằng cột chữ, CAO tối đa 60% màn hình — max-width và
+   max-height cùng lúc, còn width/height để auto, nên trình duyệt thu nhỏ
+   mà vẫn giữ đúng tỉ lệ. Căn giữa vì ảnh hẹp hơn cột chữ mà dính lề trái
+   trông như bị lệch. */
+/* ── Ảnh trong bài có gắn link ─────────────────────────────────────
+   Ảnh bấm được mà trông y hệt ảnh thường thì không ai bấm. Một huy hiệu
+   mắt xích ở góc, và ảnh hơi tối đi khi rê chuột. */
+.body figure.anh-bai a{position:relative;display:block;}
+.body .anh-link{position:absolute;top:9px;right:9px;display:flex;
+  align-items:center;justify-content:center;width:27px;height:27px;
+  border-radius:50%;background:rgba(15,23,42,.62);color:#fff;}
+.body .anh-link svg{width:14px;height:14px;}
+.body figure.anh-bai a:hover .anh-link{background:#1f6feb;}
+.body figure.anh-bai a:hover img{filter:brightness(.94);}
+
+.body figure.anh-bai{margin:0 0 20px;}
+.body figure.anh-bai img{display:block;margin:0 auto;max-width:100%;
+  max-height:60vh;width:auto;height:auto;border-radius:11px;background:var(--code-bg);}
+.body figure.anh-bai figcaption{margin-top:7px;font-size:13px;line-height:1.5;
+  text-align:center;color:var(--sub);opacity:.85;}
+.body hr{border:0;border-top:1px solid var(--line);margin:28px 0;}
+
+/* ── Chia sẻ ── */
+.share{display:flex;gap:9px;margin-top:34px;padding-top:22px;border-top:1px solid var(--line);flex-wrap:wrap;}
+.sbtn{font:inherit;font-size:13.5px;font-weight:700;padding:10px 17px;border-radius:10px;
+      border:1px solid var(--chip-line);background:transparent;color:var(--accent);cursor:pointer;}
+.sbtn.copied{background:var(--panel);border-color:var(--green);color:var(--green);}
+
+/* ── Trạng thái rỗng / lỗi ── */
+.empty{max-width:760px;margin:0 auto;padding:60px 24px;text-align:center;color:var(--sub);}
+.empty .big{font-size:40px;margin-bottom:14px;}
+.empty h2{color:var(--ink);font-size:18px;margin:0 0 8px;}
+.empty p{font-size:14px;margin:0 0 18px;}
+.empty a{color:var(--accent);font-weight:700;}
+
+/* ── Nút xoá + lượt đọc trên danh sách (CHỈ admin thấy) ───────────── */
+.the-boc{position:relative;}
+/* Nút × nằm NGANG HÀNG với thẻ <a>, không phải bên trong nó — <button>
+   lồng trong <a> là HTML sai và cú bấm thành nhập nhằng. */
+.the-xoa{position:absolute;top:10px;right:10px;z-index:2;
+  width:30px;height:30px;border-radius:50%;cursor:pointer;
+  border:1px solid rgba(220,38,38,.35);background:rgba(255,255,255,.94);
+  color:#DC2626;font:inherit;font-size:17px;font-weight:800;line-height:1;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 2px 8px rgba(15,23,42,.13);}
+.the-xoa:hover{background:#DC2626;color:#fff;border-color:#DC2626;}
+.the-luot{position:absolute;bottom:10px;right:10px;z-index:2;
+  display:inline-flex;align-items:center;gap:4px;
+  padding:3px 8px;border-radius:999px;font-size:11.5px;font-weight:700;
+  background:rgba(255,255,255,.94);border:1px solid var(--line);color:var(--dim);
+  box-shadow:0 2px 8px rgba(15,23,42,.1);}
+.the-luot svg{width:13px;height:13px;}
+
+/* Hộp xác nhận xoá — cùng kiểu với hộp ở "Bài viết của tôi". */
+.xov{position:fixed;inset:0;z-index:9990;display:none;align-items:center;
+  justify-content:center;background:rgba(15,23,42,.5);padding:18px;}
+.xov.mo{display:flex;}
+.xhop{background:var(--card,#fff);color:var(--ink);border-radius:16px;padding:20px;
+  width:min(400px,100%);box-shadow:0 22px 60px rgba(16,24,40,.28);}
+.xhop h2{margin:0 0 8px;font-size:17px;}
+.xhop p{margin:0;color:var(--dim);font-size:14px;line-height:1.55;}
+.xnut{display:flex;gap:9px;justify-content:flex-end;margin-top:16px;}
+.xbtn{font:inherit;font-size:14px;font-weight:700;padding:10px 16px;border-radius:10px;
+  cursor:pointer;border:1px solid var(--line);background:var(--card,#fff);color:var(--ink);}
+.xbtn.nguy{background:#DC2626;border-color:#DC2626;color:#fff;}
+.xbtn.nguy:hover{filter:brightness(1.07);}
+.xmsg{margin-top:10px;font-size:13px;color:var(--dim);}
+
+/* ── Trang hồ sơ bút danh ─────────────────────────────────────────── */
+.tg{max-width:760px;margin:0 auto;padding:18px 16px 6px;display:flex;gap:14px;
+    align-items:flex-start;}
+.tg-anh{width:64px;height:64px;border-radius:50%;object-fit:cover;flex:none;
+    background:var(--line);}
+.tg-chu{display:flex;align-items:center;justify-content:center;font-size:26px;
+    font-weight:800;color:var(--dim);}
+.tg-noi{flex:1;min-width:0;}
+.tg-noi h1{font-size:22px;margin:2px 0 4px;line-height:1.25;}
+.tg-noi p{margin:0 0 6px;color:var(--dim);font-size:14px;line-height:1.55;}
+.tg-link-hang{font-size:13px;line-height:1.5;}
+.tg-nhan{color:var(--dim);font-weight:650;}
+.tg-link{font-size:13px;font-weight:650;word-break:break-all;}
+.tg-tua{max-width:760px;margin:0 auto;padding:16px 16px 0;font-size:15px;
+    line-height:1.5;color:var(--dim);}
+.tg-tua b{color:var(--ink,inherit);font-weight:800;}
+.tg-so{margin-top:6px;font-size:12.5px;color:var(--dim);}
+.tg-sua{flex:none;font-size:13px;font-weight:650;}
+/* Tên dưới bài: là link nhưng nằm giữa dòng ngày tháng, nên giữ nguyên
+   màu chữ của dòng đó và chỉ gạch chân mờ — không hoá xanh lè giữa câu. */
+.but-ten{color:inherit;text-decoration:underline;text-decoration-color:var(--line);
+    text-underline-offset:2px;}
+/* Anh dai dien nho trong dong tac gia. inline-flex + vertical-align:middle
+   de no nam giua dong chu chu khong doi duong co so xuong. */
+.but-anh{width:20px;height:20px;border-radius:50%;object-fit:cover;
+    display:inline-flex;align-items:center;justify-content:center;
+    vertical-align:-5px;margin-right:5px;background:var(--line);flex:none;
+    font-size:11px;font-weight:800;}
+/* Vong tron chu cai trong dong tac gia nho hon nhieu so voi o trang ho so —
+   dat lai co chu, khong thi chu tran ra ngoai vong tron. */
+.but-anh.tg-chu{font-size:11px;}
+.but-ten:hover{text-decoration-color:currentColor;}
+
+.foot{max-width:760px;margin:0 auto;padding:30px 16px calc(40px + env(safe-area-inset-bottom,0));
+      color:var(--dim);font-size:12px;text-align:center;border-top:1px solid var(--line);}
+@media(min-width:700px){ .card h2{font-size:18px} .card.lead h2{font-size:26px}
+  .card .cover{width:132px;height:99px} .article h1{font-size:33px} }
+
+/* ── MỤC LỤC + LÊN ĐẦU TRANG (23/09/2026) ────────────────────────────
+   Hai nút tròn xếp dọc ở góc phải dưới, nằm TRÊN thanh nav (nav cao 82px +
+   vạch home). Nút lên đầu chỉ hiện sau khi cuộn. Bảng mục lục trượt từ đáy.
+   Màu lấy từ biến của app nên giao diện tối tự đúng. */
+.vd-noi{position:fixed;right:14px;z-index:40;display:flex;flex-direction:column;gap:10px;
+  bottom:calc(20px + env(safe-area-inset-bottom,0px));}
+.vd-noi button{width:46px;height:46px;border-radius:50%;border:1px solid var(--chip-line);
+  background:var(--panel);color:var(--accent);display:flex;align-items:center;justify-content:center;
+  padding:0;cursor:pointer;box-shadow:0 6px 18px rgba(15,23,42,.18);}
+.vd-noi button svg{width:21px;height:21px;display:block;}
+.vd-noi .vd-ml{background:var(--accent);color:#fff;border-color:var(--accent);}
+/* Nút lên đầu: ẩn hẳn khi chưa cuộn — dùng visibility để không bắt chạm. */
+.vd-len{opacity:0;visibility:hidden;transform:translateY(8px);
+  transition:opacity .18s ease, transform .18s ease, visibility .18s;}
+.vd-len.hien{opacity:1;visibility:visible;transform:none;}
+@media (prefers-reduced-motion:reduce){ .vd-len{transition:none;} }
+
+.vd-ov{position:fixed;inset:0;z-index:9991;display:none;background:rgba(15,23,42,.45);}
+.vd-ov.mo{display:block;}
+.vd-sheet{position:absolute;left:0;right:0;bottom:0;max-height:76vh;display:flex;flex-direction:column;
+  background:var(--bg);color:var(--ink);border-radius:18px 18px 0 0;
+  box-shadow:0 -10px 40px rgba(15,23,42,.28);
+  padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));}
+.vd-sheet-dau{padding:14px 18px 10px;border-bottom:1px solid var(--line);flex:none;}
+.vd-tay{width:42px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 12px;}
+.vd-sheet-dau b{font-size:16px;font-weight:800;display:block;}
+.vd-sheet-dau span{font-size:12.5px;color:var(--dim);}
+.vd-tien{height:4px;border-radius:2px;background:var(--line);margin-top:10px;overflow:hidden;}
+.vd-tien i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s ease;}
+.vd-ds{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 8px 14px;}
+.vd-ds a{display:block;padding:11px 12px;border-radius:10px;color:var(--sub);
+  font-size:14.5px;line-height:1.45;text-decoration:none;}
+.vd-ds a.c3{padding-left:30px;font-size:13.5px;color:var(--dim);}
+.vd-ds a.c4{padding-left:48px;font-size:13px;color:var(--dim);}
+.vd-ds a.dang{background:var(--chip);color:var(--chip-ink);font-weight:750;}
+.vd-ds a:active{background:var(--panel);}
+/* Hộp mục lục nằm NGAY TRONG bài, sau đoạn intro. */
+.vd-hop{border:1px solid var(--line);background:var(--panel);border-radius:14px;
+  padding:12px 14px;margin:6px 0 24px;}
+.vd-hop-dau{display:flex;align-items:center;gap:10px;}
+.vd-hop-dau b{font-size:15px;font-weight:800;color:var(--ink);flex:1;}
+.vd-hop-nut{border:0;background:none;font:inherit;font-size:12.5px;font-weight:750;
+  color:var(--accent);cursor:pointer;padding:4px 6px;margin:-4px -6px;}
+.vd-hop ol{list-style:none;margin:10px 0 0;padding:0;}
+.vd-hop.gon ol{display:none;}
+.vd-hop li{margin:0;}
+.vd-hop a{display:flex;gap:8px;padding:7px 4px;color:var(--sub);font-size:14.5px;
+  line-height:1.45;text-decoration:none;}
+.vd-hop a .so{color:var(--accent);font-weight:750;flex:none;}
+.vd-hop li.c3 a{padding-left:20px;font-size:13.5px;color:var(--dim);}
+.vd-hop li.c4 a{padding-left:38px;font-size:13px;color:var(--dim);}
+/* Nhảy tới một mục: chừa chỗ cho header dính + thanh công cụ của bài. */
+.body h2,.body h3,.body h4{scroll-margin-top:56px;}   /* 56 + scroll-padding 62 = 118 */
+@media (min-width:1024px){ .body h2,.body h3,.body h4{scroll-margin-top:76px;} }
+
+/* ── HEADER MOBILE MOT TANG (22/09/2026) ─────────────────────────────
+   Cung dang voi hub (vdoctor-top-snippet.html): thanh 54px dinh dau man
+   hinh, logo + Hỗ trợ LS ben trai, vai tro + banh rang ben phai. Dat O
+   CUOI khoi style vi @media phai dung SAU luat no de len (so tay, muc loi
+   da gap). Chi duoi 1024px va khong co lop pc: PC giu nguyen tung pixel. */
+.tin-tieude{display:none;}
+@media (max-width:1023.98px){
+  html:not(.pc){scroll-padding-top:16px;}
+  html:not(.pc) .topwrap{padding-top:calc(54px + env(safe-area-inset-top,0px));}
+  html:not(.pc) .top{
+    position:fixed;top:0;left:0;right:0;z-index:60;
+    margin:0;border-radius:0;gap:10px;
+    height:calc(54px + env(safe-area-inset-top,0px));
+    /* Tai tho cong vao padding TREN, khong phai duoi. */
+    padding:env(safe-area-inset-top,0px) 12px 0 10px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06),0 2px 10px rgba(15,23,42,.18);
+    /* Dai che: nen chuyen sang ::before keo len 100px (xem
+       vdoctor-top-snippet.html). overflow phai mo, khong thi ::before bi cat. */
+    background:none;overflow:visible;
+  }
+  html:not(.pc) .top::before{content:"";position:absolute;left:0;right:0;top:-100px;bottom:0;
+    z-index:-1;background:linear-gradient(135deg,#0F172A,#1E3A8A);pointer-events:none;}
+  /* Xem ghi chu "NEN DAI GIO/PIN" trong vdoctor-top-snippet.html. */
+  html:not(.pc){background:var(--bg);}
+  html:not(.pc) body{min-height:100vh;min-height:100dvh;}
+  html:not(.pc) .top .icon{width:32px;height:32px;}
+  html:not(.pc) .top .icon img{border-radius:8px;}
+  html:not(.pc) .top .wordmark-logo{height:19px;width:auto;}
+  html:not(.pc) .top .slogan{display:none;}
+  /* Bang cai dat neo theo .topwrap; .top da fixed nen bang cung phai fixed,
+     khong thi no rot xuong duoi hang nut tac nghiep. */
+  html:not(.pc) .caidat{position:fixed;top:calc(50px + env(safe-area-inset-top,0px));right:10px;}
+  /* Thanh Luu/Chia se dinh NGAY DUOI header. JS doc lai gia tri nay. */
+  html:not(.pc) .baibar{top:0;}
+  html:not(.pc) .tin-tieude{display:block;max-width:760px;margin:0 auto;
+    padding:14px 16px 0;font-size:19px;font-weight:800;line-height:1.3;color:var(--ink);}
+}
+</style>
+</head>
+<body>
+<div class="baibar" id="baiBar" data-slug="tang-kali-mau-chan-doan-xu-tri" data-title="TĂNG KALI MÁU: Chẩn đoán &amp; Xử trí" data-sum="Tăng Kali máu là tình trạng cấp cứu nội khoa thường gặp, bài viết giúp hiểu sâu và nhớ cách xử trí tăng kali máu theo phác đồ Bộ Y Tế" data-spec="Hồi sức cấp cứu" data-date="18/9/2026" data-author="Vdoctor Team" data-cover="/article/img/covers/mu71rcpk-b33ea142.webp" data-href="/article/bai/tang-kali-mau-chan-doan-xu-tri"><a class="bb" href="../../tangkali.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"></path></svg>Quay lại</a></div><article class="article"><h1>TĂNG KALI MÁU: Chẩn đoán &amp; Xử trí</h1><div class="body"><h2>1. Đại cương</h2>
+<p>Tăng kali máu là tình trạng kali huyết thanh tăng trên giới hạn bình thường, thường trên 5,0 mmol/L. Đây là rối loạn điện giải quan trọng vì có thể gây rối loạn dẫn truyền, loạn nhịp thất và ngừng tuần hoàn.</p>
+<p>Mức độ nguy hiểm không chỉ phụ thuộc vào con số kali mà còn liên quan đến tốc độ tăng, biến đổi ECG, triệu chứng thần kinh cơ, chức năng thận và khả năng đào thải kali.</p>
+<p>Có thể định hướng mức độ nặng tăng kali máu như sau:</p>
+<p></p><figure class="anh-bai"><img src="https://vdoctor.icu/article/img/bai/mua0cxe1-58d003b9.webp" alt="Phân độ mức độ nặng tăng kali máu" loading="lazy" decoding="async"><figcaption>Phân độ mức độ nặng tăng kali máu</figcaption></figure><p></p>
+<blockquote><strong>Lưu ý</strong>: Khuyến cáo VUNA–VNACCEMT 2026 xếp K ≥6,5 mmol/L và/hoặc có biến đổi ECG nặng vào nhóm tăng kali máu nặng. Trong khi đó, hướng dẫn Bộ Y tế đặc biệt nhấn mạnh tính tối khẩn khi K &gt;7.0 mmol/L hoặc xuất hiện rối loạn dẫn truyền nặng.</blockquote>
+<h2>2. Triệu chứng</h2>
+<p>Tăng kali máu có thể hoàn toàn không có triệu chứng. Khi biểu hiện, hai nhóm triệu chứng quan trọng nhất là thần kinh cơ và tim mạch.</p>
+<p>Biểu hiện thần kinh cơ gồm: dị cảm, tê bì, yếu cơ, giảm phản xạ, yếu chi tiến triển và liệt mềm. Yếu cơ tăng dần trong bối cảnh tăng kali cần được xem là dấu hiệu nặng.</p>
+<p>Biểu hiện tim mạch có thể gồm: nhịp chậm, đánh trống ngực, tụt huyết áp, block dẫn truyền, nhịp nhanh thất, rung thất và ngừng tuần hoàn.</p>
+<p>ECG có thể xuất hiện sóng T cao nhọn, PR kéo dài, sóng P dẹt hoặc mất, QRS giãn rộng và cuối cùng là dạng sóng hình sin. </p><figure class="anh-bai"><img src="https://vdoctor.icu/article/img/bai/muazhdrb-470ccad7.webp" alt="" loading="lazy" decoding="async"></figure><p></p>
+<p>ECG cần được thực hiện sớm nhưng <strong>ECG bình thường không loại trừ tăng kali máu nặng</strong>.</p>
+<blockquote>Mức Kali máu tăng nhanh hoặc có độc tính tim vẫn cần xử trí tích cực dù giá trị tuyệt đối chưa quá cao.</blockquote>
+<h2>3. Chẩn đoán</h2>
+<p>Khi phát hiện tăng kali, cần đánh giá đồng thời mức độ nặng và nguyên nhân.</p>
+<p>Các thăm dò chính gồm:</p>
+<ul>
+<li>Kali máu và so sánh với kết quả trước nếu có.</li>
+<li>ECG 12 chuyển đạo.</li>
+<li>Creatinine, mức lọc cầu thận và lượng nước tiểu.</li>
+<li>Glucose, bicarbonate, khí máu khi cần.</li>
+<li>Đánh giá huyết động, triệu chứng thần kinh cơ và tình trạng quá tải dịch.</li>
+</ul>
+<p>Cần nghĩ đến giả tăng kali khi mẫu tan máu, lấy máu khó, garô kéo dài, xử lý mẫu chậm, tăng tiểu cầu hoặc tăng bạch cầu rất cao.</p>
+<blockquote><strong>Cảnh báo:</strong> Nếu có biến đổi ECG nặng, loạn nhịp hoặc huyết động không ổn định, điều trị phải được tiến hành ngay. Việc lấy lại mẫu để xác nhận tăng kali được thực hiện song song, không trì hoãn xử trí.</blockquote>
+<h2>4. Hướng dẫn điều trị theo mức độ tăng kali máu</h2>
+<p>Điều trị tăng kali máu cần dựa đồng thời vào <strong>mức kali, ECG, tốc độ tăng kali và khả năng đào thải kali của người bệnh</strong>. Ở mức trung bình và nặng, xử trí tập trung vào ba mục tiêu: <strong>bảo vệ cơ tim khi có chỉ định, chuyển kali tạm thời vào tế bào và loại kali thực sự khỏi cơ thể</strong>.</p>
+<h3>4.1. Tăng kali máu mức độ nặng</h3>
+<p><strong>Trọng tâm:</strong> xử trí đồng thời nguy cơ độc tính tim và hạ kali, đồng thời đánh giá sớm khả năng loại kali khỏi cơ thể, đặc biệt ở người bệnh suy thận, thiểu niệu hoặc vô niệu.</p>
+<h3>A. Ổn định màng tế bào cơ tim</h3>
+<p>Theo dõi ECG liên tục và thiết lập đường truyền tĩnh mạch. Calci được sử dụng khi có biến đổi ECG phù hợp tăng kali, loạn nhịp hoặc rối loạn dẫn truyền đe dọa; có thể cân nhắc sử dụng sớm khi <strong>K ≥6,5 mmol/L</strong> trong lúc chưa kịp thực hiện ECG.</p>
+<p><strong>Calci gluconat 10% tĩnh mạch</strong></p>
+<p><strong>Cách 1</strong></p>
+<ul>
+<li><strong>Calci gluconat 10% ống 10 mL (1 g) x 01 ống</strong>, tiêm tĩnh mạch chậm trong <strong>2–3 phút</strong>.</li>
+</ul>
+<p><em>(Nguồn: QĐ 2388/BYT (2024))</em></p>
+<p><strong>Cách 2</strong></p>
+<ul>
+<li><strong>Calci gluconat 10% ống 10 mL x 03 ống (3 g)</strong>, tiêm tĩnh mạch chậm trong <strong>10 phút</strong>.</li>
+<li>Có thể lặp lại sau <strong>5 phút</strong> nếu ECG chưa cải thiện.</li>
+</ul>
+<p><em>(Nguồn: Khuyến cáo VUNA + VNACCEMT 2026)</em></p>
+<p><strong>Nếu chỉ có Calci clorid</strong></p>
+<ul>
+<li><strong>Calci clorid 10% ống 5 mL x 02 ống</strong>, tiêm tĩnh mạch chậm trong <strong>3–5 phút qua tĩnh mạch lớn</strong>, ưu tiên khi đe dọa ngừng tim.</li>
+<li>Có thể lặp lại sau 5 phút nếu ECG chưa cải thiện.</li>
+</ul>
+<p><em>(Nguồn: Khuyến cáo VUNA + VNACCEMT 2026)</em></p>
+<blockquote><strong>Lưu ý:</strong> Calci không làm giảm kali máu. Calci clorid có nguy cơ tổn thương mô khi thoát mạch nên ưu tiên tĩnh mạch lớn hoặc catheter trung tâm.</blockquote>
+<h3>B. Chuyển kali vào tế bào</h3>
+<p><strong>Insulin nhanh phối hợp Glucose</strong></p>
+<p><strong>Cách 1</strong></p>
+<ul>
+<li><strong>Insulin nhanh 10–15 IU</strong> pha vào <strong>Glucose 10% 500 mL</strong>, truyền IV trong <strong>15–30 phút</strong>.</li>
+</ul>
+<p><em>(Nguồn: QĐ 2388/BYT (2024))</em></p>
+<p><strong>Cách 2 – ưu tiên khi quá tải dịch hoặc phù phổi</strong></p>
+<ul>
+<li><strong>Insulin nhanh 10 IU</strong> + <strong>Glucose 50% 50 mL</strong> hoặc <strong>Glucose 20% 125 mL</strong>, truyền IV trong <strong>15–30 phút</strong>.</li>
+</ul>
+<p><em>(Nguồn: Khuyến cáo VUNA + VNACCEMT 2026)</em></p>
+<ul>
+<li>Khi nồng độ glucose máu &gt; 11,1 mmol/L, có thể sử dụng insulin mà không cần bổ sung glucose.</li>
+<li>Nếu đường máu trước điều trị &lt; 7,0 mmol/L: Sau liều glucose ban đầu, cần truyền glucose 10% 50 ml/giờ trong 5 giờ (25 g).</li>
+</ul>
+<p>Theo dõi glucose mao mạch sát, đặc biệt trong <strong>6 giờ đầu</strong>. Insulin chỉ chuyển kali tạm thời vào tế bào nên kali có thể tái tăng nếu chưa được loại khỏi cơ thể.</p>
+<p><strong>Salbutamol khí dung</strong></p>
+<ul>
+<li><strong>Salbutamol 5 mg/mL x 4 mL</strong>, tổng liều <strong>20 mg</strong>, khí dung trong khoảng 10 phút.</li>
+<li>Có thể dùng <strong>4 nang 5 mg/2,5 mL</strong> nếu sử dụng dạng nang.</li>
+<li>Phối hợp với insulin-glucose ở tăng kali trung bình và nặng, <strong>không dùng thay thế insulin-glucose</strong>.</li>
+</ul>
+<p><strong>Natri bicarbonat: không còn dùng thường quy</strong></p>
+<ul>
+<li><strong>Natri bicarbonat 1,4% 300 mL</strong>, tương đương khoảng 50 mmol.</li>
+<li>Hoặc <strong>Natri bicarbonat 8,4% 10 mL x 05 ống</strong>, pha loãng trước truyền.</li>
+<li>Chỉ sử dụng khi có toan chuyển hóa cần chỉ định kiềm hóa, không xem đây là thuốc hạ kali thường quy.</li>
+</ul>
+<p><em>(Nguồn: QĐ 2388/BYT (2024); Khuyến cáo VUNA + VNACCEMT 2026)</em></p>
+<h3>C. Loại kali khỏi cơ thể</h3>
+<p>Các biện pháp chuyển kali vào tế bào chỉ có tác dụng trong vài giờ. Vì vậy, tăng kali nặng phải đồng thời xác định biện pháp <strong>loại kali thực sự khỏi cơ thể</strong>.</p>
+<p><strong>Lợi tiểu quai</strong></p>
+<ul>
+<li><strong>Furosemid 20 mg/2 mL x 02–03 ống</strong>, tổng <strong>40–60 mg IV</strong>.</li>
+<li>Chỉ sử dụng khi còn bài niệu; không có hiệu quả ở người bệnh vô niệu.</li>
+<li>Hữu ích hơn khi tăng kali kèm quá tải dịch.</li>
+</ul>
+<p><em>(Nguồn: QĐ 2388/BYT (2024))</em></p>
+<p><strong>Thuốc gắn kali đường tiêu hóa</strong></p>
+<ul>
+<li>Có thể sử dụng resin trao đổi ion hoặc polymer gắn kali thế hệ mới tùy thuốc sẵn có và phác đồ của cơ sở.</li>
+<li>Khởi phát tác dụng chậm hơn các biện pháp chuyển kali vào tế bào, không dùng đơn độc khi đã có độc tính tim.</li>
+</ul>
+<p><em>(Nguồn: QĐ 2388/BYT (2024); Khuyến cáo VUNA + VNACCEMT 2026)</em></p>
+<p><strong>Lọc máu</strong></p>
+<ul>
+<li><strong>Thận nhân tạo ngắt quãng:</strong> loại kali nhanh nhất, ưu tiên khi huyết động cho phép.</li>
+<li><strong>Lọc máu liên tục:</strong> phù hợp khi người bệnh không ổn định huyết động hoặc cần kiểm soát kali kéo dài.</li>
+<li>Cần hội chẩn Thận/Hồi sức sớm khi tăng kali nặng kèm ECG bất thường, vô niệu/thiểu niệu, kali tiếp tục tăng hoặc tái tăng, phù phổi hoặc toan chuyển hóa nặng.</li>
+<li>Trong khi chuẩn bị lọc máu vẫn tiếp tục bảo vệ tim và chuyển kali vào tế bào khi có chỉ định.</li>
+</ul>
+<p><em>(Nguồn: QĐ 2388/BYT (2024))</em></p>
+<hr>
+<h3>4.2. Tăng kali máu mức độ trung bình</h3>
+<p><strong>Trọng tâm:</strong> chủ động hạ kali và theo dõi xu hướng kali/ECG để phát hiện sớm trường hợp đang tiến triển sang mức nặng.</p>
+<ul>
+<li>Làm ECG 12 chuyển đạo, cân nhắc monitor tùy tình trạng.</li>
+<li>Ngừng nguồn kali và rà soát thuốc làm tăng kali.</li>
+<li><strong>Insulin-glucose:</strong> sử dụng một trong hai cách đã nêu ở phần tăng kali máu nặng.</li>
+<li><strong>Salbutamol khí dung 20 mg:</strong> có thể phối hợp với insulin-glucose.</li>
+<li>Nếu còn bài niệu: cân nhắc <strong>Furosemid 40–60 mg IV</strong>.</li>
+<li>Cân nhắc thuốc gắn kali để tăng loại kali khỏi cơ thể.</li>
+</ul>
+<blockquote>Nếu <strong>kali tăng nhanh, xuất hiện biến đổi ECG giai đoạn nặng hoặc kali không giảm/tái tăng sau xử trí</strong>, chuyển sang phác đồ <strong>tăng kali máu mức độ nặng</strong> và đánh giá sớm chỉ định lọc máu.</blockquote>
+<p><em>(Nguồn: QĐ 2388/BYT (2024); Khuyến cáo VUNA + VNACCEMT 2026)</em></p>
+<h3>LƯU ĐỒ XỬ TRÍ TĂNG KALI MÁU</h3>
+<p></p><figure class="anh-bai"><img src="https://vdoctor.icu/article/img/bai/muayv80c-9d16c6a8.webp" alt="Lưu đồ xử trí tăng kali máu cấp tính" loading="lazy" decoding="async"><figcaption>Lưu đồ xử trí tăng kali máu cấp tính</figcaption></figure><p></p>
+<h3>4.3. Tăng kali máu mức độ nhẹ</h3>
+<p><strong>Trọng tâm:</strong> xác định và loại bỏ nguyên nhân làm kali tăng, tránh tiến triển sang mức trung bình hoặc nặng. Không mặc định sử dụng Calci hoặc insulin-glucose ở người bệnh ổn định.</p>
+<p><strong>Kali 5,0–5,4 mmol/L</strong></p>
+<ul>
+<li>Tìm và xử trí nguyên nhân.</li>
+<li>Ngừng nguồn bổ sung hoặc dịch truyền chứa kali không cần thiết.</li>
+<li>Điều chỉnh chế độ ăn khi lượng kali đưa vào cao.</li>
+<li>Đánh giá chức năng thận và lượng nước tiểu.</li>
+<li>Rà soát ACEI, ARB, thuốc kháng aldosterone, NSAID, trimethoprim và các thuốc có khả năng làm tăng kali.</li>
+</ul>
+<p><strong>Kali 5,5–5,9 mmol/L</strong></p>
+<p>Ngoài các biện pháp trên, cân nhắc sớm thuốc gắn kali, đặc biệt khi:</p>
+<ul>
+<li>Có bệnh thận mạn.</li>
+<li>Cần duy trì thuốc ức chế hệ renin–angiotensin–aldosterone.</li>
+<li>Tăng kali tái diễn hoặc khả năng tiếp cận lọc máu hạn chế.</li>
+</ul>
+<p>Theo dõi lại kali để đánh giá xu hướng. Nếu kali tiếp tục tăng hoặc xuất hiện biến đổi ECG, chuyển sang nhánh xử trí mức cao hơn.</p>
+<h2>5. Theo dõi sau xử trí</h2>
+<p>Sau điều trị, kali có thể tái tăng vì insulin và salbutamol chỉ làm kali chuyển tạm thời vào nội bào.</p>
+<p>Cần theo dõi:</p>
+<ul>
+<li>ECG liên tục ở người bệnh nặng hoặc có biến đổi ECG.</li>
+<li>Kali máu sau điều trị và lặp lại theo diễn biến, có thể tham khảo các mốc 1, 2, 4, 6 và 24 giờ.</li>
+<li>Glucose trong ít nhất 6 giờ sau insulin.</li>
+<li>Creatinine, lượng nước tiểu và cân bằng dịch.</li>
+</ul>
+<h2>6. Tìm nguyên nhân</h2>
+<p>Tiếp cận nguyên nhân theo các nhóm chính:</p>
+<ul>
+<li>Giả tăng kali do vấn đề lấy và xử lý mẫu.</li>
+<li>Giảm đào thải qua thận: suy thận cấp, bệnh thận mạn, vô niệu, giảm aldosterone.</li>
+<li>Dịch chuyển kali ra ngoại bào: toan chuyển hóa, thiếu insulin, tăng áp lực thẩm thấu.</li>
+<li>Phá hủy tế bào: tiêu cơ vân, bỏng, ly giải khối u, tan máu.</li>
+<li>Thuốc: ACEI, ARB, kháng aldosterone, NSAID, trimethoprim, tacrolimus, cyclosporine.</li>
+<li>Kali ngoại sinh: KCl, dịch truyền chứa kali, muối thay thế, chế độ ăn rất giàu kali.</li>
+</ul>
+<h2>7. Trường hợp đặc biệt</h2>
+<h3>7.1. Người bệnh đang lọc máu chu kỳ hoặc lọc màng bụng, vô niệu</h3>
+<ul>
+<li>Kali ≥7,0 mmol/L hoặc có biến đổi ECG cần ưu tiên lọc máu cấp cứu, đồng thời dùng Calci tĩnh mạch trong thời gian chuẩn bị lọc.</li>
+<li>Thận nhân tạo ngắt quãng loại kali nhanh hơn lọc màng bụng và phù hợp hơn trong tình trạng đe dọa tính mạng.</li>
+<li>Dịch lọc có kali rất thấp chỉ nên sử dụng thận trọng và trong thời gian ngắn vì kali giảm quá nhanh có thể làm tăng nguy cơ loạn nhịp sau lọc.</li>
+</ul>
+<h3>7.2. Tổn thương thận cấp</h3>
+<ul>
+<li>Theo dõi ECG liên tục và xử trí ngay nếu có biến đổi điện tim hoặc kali tăng nhanh.</li>
+<li>Dùng insulin phối hợp glucose là biện pháp chuyển kali vào tế bào chủ đạo; có thể phối hợp salbutamol, bicarbonat chỉ khi có toan chuyển hóa.</li>
+<li>Lọc máu ngắt quãng được ưu tiên khi cần loại kali nhanh và huyết động cho phép; lọc máu liên tục phù hợp hơn khi người bệnh không ổn định huyết động.</li>
+</ul>
+<h3>7.3. Suy thượng thận</h3>
+<ul>
+<li>Nghĩ đến suy thượng thận khi tăng kali đi kèm hạ natri, tụt huyết áp, mất nước hoặc không giải thích được bằng suy thận và thuốc.</li>
+<li>Xử trí tăng kali cấp khi có chỉ định, đồng thời điều trị suy thượng thận để phục hồi khả năng thải kali qua thận.</li>
+</ul>
+<h3>7.4. Ngộ độc digitalis</h3>
+<ul>
+<li><strong>Digitalis (digoxin)</strong> là thuốc trợ tim, thường dùng trong suy tim, rung nhĩ, có tác dụng ức chế bơm Na⁺/K⁺-ATPase ở màng tế bào. Hậu quả là Kali không được đưa vào trong tế bào, gây tăng kali máu, Na⁺ nội bào tăng, Ca2+ nội bào tăng. Tăng kali máu trong ngộ độc digitalis do rối loạn phân bố kali, cần điều trị đặc hiệu <strong>Digoxin-specific antibody fragments (Digoxin immune Fab).</strong></li>
+<li>Đang dùng Digoxin nếu có biến đổi điện tim: ưu tiên cân nhắc sử dụng <strong>Magie Sulfat</strong>.</li>
+</ul>
+<blockquote>Nếu không có Magie Sulfat: vẫn có thể chỉ định Calci tĩnh mạch (nguy cơ do tăng kali cao hơn nguy cơ tương tác Calci - Digoxin) nhưng cần truyền thuốc tốc độ chậm và theo dõi sát.</blockquote>
+<ul>
+<li>Các biện pháp chuyển kali vào tế bào vẫn được sử dụng khi cần, đồng thời phải xử trí nguyên nhân ngộ độc.</li>
+</ul>
+<h3>7.5. Ngừng tuần hoàn nghi do tăng kali</h3>
+<ul>
+<li>Tiến hành hồi sinh tim phổi đồng thời với điều trị tăng kali, không chờ kết quả sinh hóa nếu bối cảnh và ECG gợi ý mạnh.</li>
+<li><strong>Calci clorid 10% 10 mL tiêm tĩnh mạch trong 3–5 phút</strong> được ưu tiên trong tình trạng đe dọa ngừng tim hoặc ngừng tuần hoàn.</li>
+<li>Tiếp tục insulin phối hợp glucose và chuẩn bị biện pháp loại kali sau khi tuần hoàn được kiểm soát.</li>
+</ul>
+<h3>7.6. Sốc</h3>
+<ul>
+<li>Điều trị sốc, toan chuyển hóa, giảm tưới máu thận và tăng kali phải được tiến hành song song vì các yếu tố này có thể tạo vòng xoắn làm kali tiếp tục tăng.</li>
+<li>Nếu cần điều trị thay thế thận nhưng huyết động không ổn định, ưu tiên phương thức lọc máu liên tục.</li>
+</ul>
+<h3>7.7. Tiêu cơ vân, ly giải khối u và phá hủy mô</h3>
+<ul>
+<li>Kali tiếp tục được giải phóng, nguy cơ tái tăng sau điều trị ban đầu.</li>
+<li>Phải xử trí nguyên nhân song song với hạ kali đồng thời đánh giá sớm nhu cầu điều trị thay thế thận.</li>
+</ul>
+<h3>7.8. Nhiễm toan ceton do đái tháo đường và tăng áp lực thẩm thấu</h3>
+<p>*Kali huyết thanh có thể tăng dù tổng lượng kali cơ thể đang thiếu.</p>
+<ul>
+<li>Điều trị nguyên nhân bằng dịch và Insulin.</li>
+<li>Theo dõi kali rất sát vì kali có thể giảm nhanh khi Insulin bắt đầu tác dụng.</li>
+</ul>
+<blockquote>Đái tháo đường type 2 với tình trạng đề kháng insulin: vẫn xử trí theo phác đồ. Không tự động tăng liều insulin. Kháng insulin đối với thu nhận glucose không đồng nghĩa giảm đáp ứng vận chuyển K⁺; insulin vẫn kích hoạt Na⁺/K⁺-ATPase.</blockquote>
+<h2>8. Ghi nhớ</h2>
+<ul>
+<li>Không đánh giá mức độ nguy hiểm chỉ dựa trên một con số kali.</li>
+<li>ECG bình thường không loại trừ tăng kali nặng.</li>
+<li>Calci bảo vệ tim nhưng không hạ kali.</li>
+<li>Insulin và salbutamol chỉ hạ kali tạm thời.</li>
+<li>Muốn kiểm soát bền vững phải loại kali khỏi cơ thể.</li>
+<li>Vô niệu, tăng kali kháng trị hoặc tái tăng cần nghĩ đến lọc máu sớm.</li>
+<li>Sau khi ổn định giai đoạn cấp, luôn phải tìm và điều trị nguyên nhân.</li>
+</ul>
+<h2>Tài liệu tham khảo</h2>
+<ol>
+<li><a href="https://drive.google.com/file/d/106i2qAajDAESVdk3CEQguCqz5xEA1Ia5/view" rel="noopener nofollow" target="_blank">Hội Hồi sức Cấp cứu và Chống độc Việt Nam, Hội Tiết niệu – Thận học Việt Nam. Khuyến cáo chẩn đoán và điều trị tăng kali máu. 2026.</a></li>
+<li><a href="https://thuvienphapluat.vn/van-ban/The-thao-Y-te/Quyet-dinh-2388-QD-BYT-2024-Tai-lieu-Huong-dan-chan-doan-dieu-tri-benh-than-man-621522.aspx" rel="noopener nofollow" target="_blank">Bộ Y tế. Quyết định 2388/QĐ-BYT năm 2024. Hướng dẫn chẩn đoán và điều trị bệnh thận mạn.</a></li>
+<li><a href="https://thuvienphapluat.vn/van-ban/The-thao-Y-te/Quyet-dinh-1493-QD-BYT-2015-Huong-dan-chan-doan-va-xu-tri-hoi-suc-tich-cuc-276663.aspx" rel="noopener nofollow" target="_blank">Bộ Y tế. Quyết định 1493/QĐ-BYT năm 2015. Hướng dẫn chẩn đoán và xử trí hồi sức tích cực.</a></li>
+<li><a href="https://thuvienphapluat.vn/van-ban/the-thao-y-te/quyet-dinh-3931-qd-byt-tai-lieu-chuyen-mon-huong-dan-chan-doan-dieu-tri-benh-ve-than-tiet-nieu-2015-292501.aspx" rel="noopener nofollow" target="_blank">Bộ Y tế. Quyết định 3931/QĐ-BYT năm 2015. Hướng dẫn chẩn đoán và điều trị một số bệnh về thận – tiết niệu.</a></li>
+<li><a href="https://www.ukkidney.org/health-professionals/guidelines/treatment-acute-hyperkalaemia-adults-0" rel="noopener nofollow" target="_blank">UK Kidney Association. Management of Hyperkalaemia in Adults. 2023.</a></li>
+<li><a href="https://kdigo.org/wp-content/uploads/2018/04/KDIGO-Acute-Hyperkalemia-conf-report-FINAL.pdf" rel="noopener nofollow" target="_blank">KDIGO. Acute Hyperkalemia in the Emergency Department. 2020.</a></li>
+<li><a href="https://www.erc.edu/media/wwufbysp/gl2025-06-spec-circ-e.pdf" rel="noopener nofollow" target="_blank">European Resuscitation Council Guidelines 2025. Special Circumstances: Hyperkalaemia.</a></li>
+</ol></div></article>
+<script>
+/* ═══ ANH DAI DIEN HONG THI DUNG DE O VO (17/09/2026) ═════════════════
+   Anh dai dien but danh co the tro ra ngoai, ma nhieu noi (Facebook,
+   Google) CHAN nhung anh tu ten mien khac — duong dan dung van khong tai
+   duoc, va minh khong sua duoc chuyen do tu phia minh.
+
+   Thu minh sua duoc la dung de no TRONG NHU HONG: roi ve vong tron chu
+   cai dau, dung thu dang hien khi chua co anh nao.
+
+   Bat o PHA BAT (tham so thu ba = true): su kien `error` cua <img> KHONG
+   noi bot len, nen bat kieu thuong o document la khong bao gio nhan.    */
+document.addEventListener('error', function(e){
+  var t = e.target;
+  if(!t || t.tagName !== 'IMG') return;
+  if(t.classList.contains('tg-anh')){
+    var ten = (t.getAttribute('alt') || '?').trim();
+    var o = document.createElement('div');
+    o.className = 'tg-anh tg-chu';
+    o.textContent = (ten.charAt(0) || '?').toUpperCase();
+    if(t.parentNode) t.parentNode.replaceChild(o, t);
+    return;
+  }
+  // O xem truoc trong man sua ho so: chi an di, kem mot dong bao ben canh.
+  if(t.classList.contains('bd-xem')){
+    t.style.display = 'none';
+    var hop = t.parentNode && t.parentNode.querySelector('.bd-msg');
+    if(hop && !hop.textContent) hop.textContent = 'Không tải được ảnh từ đường dẫn này.';
+  }
+}, true);
+</script>
+<script>
+(function(){
+  var b = document.getElementById('shareBtn');
+  if(!b) return;
+  b.addEventListener('click', function(){
+    var url = location.href;
+    // Điện thoại có bảng chia sẻ hệ thống thì dùng luôn, tiện hơn nhiều
+    if(navigator.share){
+      navigator.share({ title: document.title, url: url }).catch(function(){});
+      return;
+    }
+    var done = function(ok){
+      var old = b.textContent;
+      b.textContent = ok ? 'Đã sao chép link' : 'Không sao chép được';
+      b.classList.toggle('copied', ok);
+      setTimeout(function(){ b.textContent = old; b.classList.remove('copied'); }, 1800);
+    };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(function(){ done(true); }, function(){ done(false); });
+    } else {
+      try{
+        var t = document.createElement('textarea');
+        t.value = url; t.style.position='fixed'; t.style.opacity='0';
+        document.body.appendChild(t); t.select(); document.execCommand('copy');
+        document.body.removeChild(t); done(true);
+      }catch(e){ done(false); }
+    }
+  });
+})();
+</script>
+
+<script>
+(function(){
+  'use strict';
+  // Giao diện tối: áp NGAY khi trang vừa dựng xong, trước lúc người dùng
+  // kịp nhìn — nếu chờ tới lúc bấm thì sẽ thấy nền trắng loé lên một nhịp.
+  // Bọc try/catch vì localStorage ném lỗi ở chế độ riêng tư của một số
+  // trình duyệt, và một lỗi ở đây không được phép làm hỏng cả trang.
+  var K_TOI = 'vdoctor_article_toi', K_BAO = 'vdoctor_article_thongbao';
+  function doc(k){ try{ return localStorage.getItem(k) === '1'; }catch(e){ return false; } }
+  function ghi(k, v){ try{ localStorage.setItem(k, v ? '1' : '0'); }catch(e){} }
+
+  function apToi(bat){
+    document.documentElement.setAttribute('data-toi', bat ? '1' : '0');
+  }
+  apToi(doc(K_TOI));
+
+  function noiCongTac(nut, khoa, khiDoi){
+    if(!nut) return;
+    var bat = doc(khoa);
+    nut.setAttribute('aria-checked', bat ? 'true' : 'false');
+    nut.addEventListener('click', function(){
+      bat = !bat;
+      nut.setAttribute('aria-checked', bat ? 'true' : 'false');
+      ghi(khoa, bat);
+      if(khiDoi) khiDoi(bat);
+    });
+  }
+
+  var nut = document.getElementById('nutCaiDat');
+  var bang = document.getElementById('bangCaiDat');
+  if(nut && bang){
+    nut.addEventListener('click', function(ev){
+      ev.stopPropagation();
+      var mo = bang.classList.toggle('mo');
+      nut.setAttribute('aria-expanded', mo ? 'true' : 'false');
+    });
+    // Bấm ra ngoài hoặc nhấn Esc thì đóng — không để bảng dính lại.
+    document.addEventListener('click', function(ev){
+      if(bang.classList.contains('mo') && !bang.contains(ev.target)){
+        bang.classList.remove('mo');
+        nut.setAttribute('aria-expanded', 'false');
+      }
+    });
+    document.addEventListener('keydown', function(ev){
+      if(ev.key === 'Escape' && bang.classList.contains('mo')){
+        bang.classList.remove('mo');
+        nut.setAttribute('aria-expanded', 'false');
+        nut.focus();
+      }
+    });
+  }
+  noiCongTac(document.getElementById('ctToi'), K_TOI, apToi);
+  noiCongTac(document.getElementById('ctBao'), K_BAO, null);
+
+  // ══ KHO BÀI ĐÃ LƯU ═══════════════════════════════════════════════════
+  // Cất trong localStorage của MÁY NGƯỜI DÙNG: không tốn database, không
+  // tốn request, và không đụng gì tới tài khoản. Đổi máy thì mất — đó là
+  // đánh đổi có chủ ý để tính năng này không kéo theo bảng dữ liệu mới.
+  //
+  // Cất cả PHẦN NỘI DUNG đã dựng sẵn, nên mở lại bài đã lưu vẫn đọc được
+  // khi mạng chập chờn. Lưu ý: đây CHƯA phải đọc offline hoàn toàn — vào
+  // được trang thì vẫn cần tải khung trang từ máy chủ. Muốn offline thật
+  // phải có service worker, xem ghi chú trong CAP-NHAT-04-09.txt.
+  var K_LUU = 'vdoctor_article_luu';
+  var TOI_DA = 40;   // giữ 40 bài gần nhất, tránh chạm trần ~5MB
+
+  function docKho(){
+    try{ return JSON.parse(localStorage.getItem(K_LUU) || '[]') || []; }
+    catch(e){ return []; }
+  }
+  function ghiKho(ds){
+    try{ localStorage.setItem(K_LUU, JSON.stringify(ds)); return true; }
+    catch(e){
+      // Hết chỗ: bỏ bớt bài cũ nhất rồi thử lại, thay vì im lặng thất bại.
+      try{
+        localStorage.setItem(K_LUU, JSON.stringify(ds.slice(0, Math.max(1, ds.length - 8))));
+        return true;
+      }catch(e2){ return false; }
+    }
+  }
+  function daLuuChua(slug){ return docKho().some(function(x){ return x.slug === slug; }); }
+
+  // ── Đếm trên tag "Đã lưu" ──
+  var dem = document.getElementById('demLuu');
+  if(dem){
+    var n = docKho().length;
+    if(n){ dem.textContent = n; dem.classList.add('co'); }
+  }
+
+  // ══ BẢNG TRONG BÀI: luôn vừa bề ngang (23/09/2026) ══════════════════
+  // Sếp chốt: bảng LUÔN hiện đủ, không phải vuốt ngang. Cách làm là để
+  // bảng giữ nguyên bề ngang thật của nó rồi THU NHỎ cả khối bằng
+  // transform cho vừa khung đọc.
+  //
+  // Vì sao transform chứ không phải zoom hay hạ font-size: hai cách kia
+  // tính lại cách xuống dòng trong từng ô, nên bảng vừa nhỏ vừa cao
+  // ngoẵng và các cột lệch hẳn đi. transform chỉ vẽ lại — bố cục, tỉ lệ
+  // cột, cách ngắt dòng đều y như lúc chưa thu.
+  //
+  // Chữ nhỏ quá thì có nút "Xem toàn màn hình": mở lớp phủ đọc bảng ở cỡ
+  // thật, cuộn được hai chiều, thoát bằng nút × hoặc phím ESC.
+  (function(){
+    var ds = [].slice.call(document.querySelectorAll('.article .body .tbl-wrap'));
+    if(!ds.length) return;
+
+    // MỘT lớp phủ dùng chung cho mọi bảng trong bài — dựng sẵn một lần.
+    var veLai = null;
+    var ov = document.createElement('div');
+    ov.className = 'tbl-ov';
+    ov.setAttribute('role', 'dialog');
+    ov.setAttribute('aria-modal', 'true');
+    ov.hidden = false;
+    ov.innerHTML = '<div class="tbl-ov-thanh"><b id="tblOvTua">Bảng</b>' +
+      '<button type="button" class="tbl-ov-x" aria-label="Đóng">×</button></div>' +
+      '<div class="tbl-ov-cuon"></div>' +
+      '<div class="tbl-ov-chan"><span aria-hidden="true">↔</span>' +
+        '<span>Vuốt ngang để xem hết bảng · bấm × hoặc ESC để thoát</span></div>';
+    document.body.appendChild(ov);
+    var oCuon = ov.querySelector('.tbl-ov-cuon');
+    var oTua = ov.querySelector('#tblOvTua');
+    var nutX = ov.querySelector('.tbl-ov-x');
+
+    function dong(){
+      if(!ov.classList.contains('mo')) return;
+      ov.classList.remove('mo');
+      document.body.classList.remove('khoa-cuon');
+      oCuon.innerHTML = '';
+      if(veLai && veLai.focus) veLai.focus();
+      veLai = null;
+    }
+    function mo(bang, nut, tua){
+      veLai = nut || null;
+      oTua.textContent = tua || 'Bảng trong bài';
+      var ban = bang.cloneNode(true);
+      // Bản sao KHÔNG mang theo phép thu nhỏ của bản gốc — chỗ này là để
+      // xem ở cỡ thật.
+      ban.style.transform = '';
+      ban.removeAttribute('width');
+      oCuon.innerHTML = '';
+      oCuon.appendChild(ban);
+      oCuon.scrollTop = 0; oCuon.scrollLeft = 0;
+      ov.classList.add('mo');
+      document.body.classList.add('khoa-cuon');
+      try{ nutX.focus(); }catch(e){}
+    }
+    nutX.addEventListener('click', dong);
+    // ESC ở bất cứ đâu cũng thoát.
+    document.addEventListener('keydown', function(e){
+      if(e.key === 'Escape' || e.key === 'Esc') dong();
+    });
+    // KHÔNG dùng history cho lớp phủ này: trang đọc bài có chốt chặn nút
+    // Back (pushState + popstate), thêm một bước lịch sử vào đây là hai
+    // thứ đánh nhau — đúng lỗi đã gặp với mục lục hôm nay.
+
+    ds.forEach(function(k){
+      var bang = k.querySelector('table');
+      if(!bang) return;
+
+      // Tên mục ngay trên bảng làm tiêu đề lớp phủ — đọc bảng ở màn riêng
+      // mà không biết nó thuộc mục nào thì mất ngữ cảnh.
+      var tua = '';
+      var truoc = k.previousElementSibling;
+      while(truoc && !/^H[1-6]$/.test(truoc.tagName)) truoc = truoc.previousElementSibling;
+      if(truoc) tua = truoc.textContent.trim();
+
+      var duoi = document.createElement('div');
+      duoi.className = 'tbl-duoi';
+      duoi.innerHTML = '<span class="tbl-ghi"></span>' +
+        '<button type="button" class="tbl-to"><span aria-hidden="true">⛶</span>' +
+        '<span>Xem toàn màn hình</span></button>';
+      k.parentNode.insertBefore(duoi, k.nextSibling);
+      var oGhi = duoi.querySelector('.tbl-ghi');
+      var nut = duoi.querySelector('.tbl-to');
+      nut.addEventListener('click', function(){ mo(bang, nut, tua); });
+
+      function thu(){
+        // Trả về tỉ lệ 1 rồi mới đo, không thì lần sau lại đo trên bản đã
+        // thu nhỏ và bảng cứ bé dần mỗi lần xoay máy.
+        bang.style.transform = '';
+        k.style.height = '';
+        var khung = k.clientWidth;
+        var rong = Math.max(bang.scrollWidth, bang.offsetWidth);
+        if(!khung || !rong) return;
+        var ti = Math.min(1, khung / rong);
+        if(ti > 0.999){ oGhi.textContent = ''; return; }
+        bang.style.transform = 'scale(' + ti + ')';
+        k.style.height = Math.ceil(bang.offsetHeight * ti) + 'px';
+        oGhi.textContent = 'Đã thu nhỏ còn ' + Math.round(ti * 100) + '% cho vừa màn hình';
+      }
+      // Đo lại khi KHUNG hoặc BẢNG đổi bề ngang — không chờ `resize` của
+      // cửa sổ. Trang đọc bài bóp cột chữ hẹp lại SAU khi kịch bản chạy
+      // (720px → 490px) mà không có sự kiện resize nào, nên bản chỉ nghe
+      // resize tính tỉ lệ trên bề ngang cũ và bảng thò ra ngoài khung.
+      //
+      // Khoá là "bề ngang khung × bề ngang bảng": cả hai đều là số của
+      // BỐ CỤC, transform không đụng tới, nên thu() không tự gọi lại
+      // chính mình. Nếu so cả chiều cao thì thu() đặt height xong là
+      // ResizeObserver lại gọi về — hai thứ chạy vòng quanh.
+      var khoa = '';
+      function xet(){
+        var moi = k.clientWidth + 'x' + bang.offsetWidth;
+        if(moi === khoa) return;
+        khoa = moi;
+        thu();
+      }
+      xet();
+      if(window.ResizeObserver){
+        try{
+          var theo = new ResizeObserver(xet);
+          theo.observe(k); theo.observe(bang);
+        }catch(e){}
+      }
+      window.addEventListener('resize', xet);
+      // Ảnh trong ô tải xong thì bề ngang đổi — đo thẳng, không qua khoá.
+      [].slice.call(bang.querySelectorAll('img')).forEach(function(anh){
+        anh.addEventListener('load', function(){ khoa = ''; xet(); });
+      });
+    });
+  })();
+
+  // ══ MỤC LỤC + LÊN ĐẦU TRANG (23/09/2026) ════════════════════════════
+  // Chỉ chạy ở trang đọc bài. Tiêu đề trong bài do mdToHtml() sinh ra và
+  // KHÔNG có id — gán ở đây, vì id chỉ phục vụ việc nhảy trong trang.
+  (function(){
+    var than = document.querySelector('.article .body');
+    if(!than) return;
+    // Lay TAT CA tieu de trong bai — duoi 2 cai thi khong co gi de liet ke.
+    var tieu = [].slice.call(than.querySelectorAll('h2, h3, h4'));
+
+    function khongDau(v){
+      return String(v || '').normalize('NFD').replace(/[̀-ͯ]/g, '')
+        .replace(/đ/g, 'd').replace(/Đ/g, 'D');
+    }
+    var da = {};
+    tieu.forEach(function(e, i){
+      if(!e.id){
+        var g = khongDau(e.textContent).toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50) || ('muc-' + (i + 1));
+        if(da[g]) g += '-' + (++da[g]); else da[g] = 1;
+        e.id = g;
+      }
+    });
+
+    // ── Tự đánh số ────────────────────────────────────────────────
+    // Cấp nhỏ nhất CÓ MẶT trong bài là cấp 1: bài chỉ dùng "###" thì cái
+    // "###" đầu tiên vẫn là "1.". Bài nào NGƯỜI VIẾT đã tự đánh số (có tiêu
+    // đề bắt đầu bằng chữ số) thì để nguyên cả bài — không đánh chồng lên,
+    // cũng không đánh nửa vời chỗ có chỗ không.
+    function danhSo(ds){
+      var cap = ds.map(function(e){ return +e.tagName.charAt(1); });
+      var nho = Math.min.apply(null, cap.concat([9]));
+      var daCoSo = ds.some(function(e){ return /^\d+\s*([.)]|\s|$)/.test(e.textContent.trim()); });
+      if(daCoSo) return ds.map(function(){ return ''; });
+      var dem = [0, 0, 0];
+      return ds.map(function(e, i){
+        var c = Math.min(3, cap[i] - nho + 1);
+        dem[c - 1]++;
+        for(var k = c; k < 3; k++) dem[k] = 0;
+        return dem.slice(0, c).join('.') + '.';
+      });
+    }
+    var so = danhSo(tieu);
+    // Cap nho nhat CO MAT trong bai la muc chinh; sau hon thi thut vao.
+    var capNho = Math.min.apply(null, tieu.map(function(x){ return +x.tagName.charAt(1); }).concat([9]));
+    var mucDs = tieu.map(function(e, i){
+      // bac 0 = muc chinh, 1 = thut mot lan, 2 tro len = thut hai lan.
+      var bac = Math.min(2, (+e.tagName.charAt(1)) - capNho);
+      return { id: e.id, so: so[i], chu: e.textContent.trim(),
+        bac: bac, lop: bac === 0 ? '' : (bac === 1 ? 'c3' : 'c4') };
+    });
+    function esc(v){ return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+
+    // Cuộn tới một mục — dùng chung cho hộp trong bài và hộp trượt.
+    function nhayToi(id){
+      var dich = document.getElementById(id);
+      if(!dich) return;
+      var muot = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      dich.scrollIntoView({ behavior: muot ? 'smooth' : 'auto', block: 'start' });
+      try{ history.replaceState(null, '', '#' + id); }catch(err){}
+    }
+
+    // ── Hộp mục lục ngay trong bài, sau đoạn intro ────────────────────
+    // "Sau intro" = ngay TRƯỚC tiêu đề đầu tiên: mọi thứ trước tiêu đề đó
+    // chính là phần mở bài.
+    if(tieu.length >= 2){
+      var hop = document.createElement('nav');
+      hop.className = 'vd-hop';
+      hop.id = 'vdHop';
+      hop.setAttribute('aria-label', 'Mục lục bài viết');
+      hop.innerHTML =
+        '<div class="vd-hop-dau"><b>Mục lục</b>' +
+          '<button type="button" class="vd-hop-nut" id="vdHopNut" aria-expanded="true" ' +
+            'aria-controls="vdHopDs">Thu gọn</button></div>' +
+        '<ol id="vdHopDs">' + mucDs.map(function(m){
+          return '<li' + (m.lop ? ' class="' + m.lop + '"' : '') + '><a href="#' + esc(m.id) + '">' +
+            (m.so ? '<span class="so">' + esc(m.so) + '</span>' : '') +
+            '<span>' + esc(m.chu) + '</span></a></li>';
+        }).join('') + '</ol>';
+      tieu[0].parentNode.insertBefore(hop, tieu[0]);
+      // Bam mot muc: CHAN su kien roi tu cuon. Khong de trinh duyet tu
+      // nhay theo #neo — nhay kieu do ban popstate, ma trang nay co chot
+      // Back bat popstate de ve danh sach tin (loi 23/09/2026).
+      hop.addEventListener('click', function(e){
+        var a2 = e.target.closest('a[href^="#"]'); if(!a2) return;
+        e.preventDefault();
+        nhayToi(a2.getAttribute('href').slice(1));
+      });
+      var hopNut = document.getElementById('vdHopNut');
+      hopNut.addEventListener('click', function(){
+        var gon = hop.classList.toggle('gon');
+        hopNut.textContent = gon ? 'Mở ra' : 'Thu gọn';
+        hopNut.setAttribute('aria-expanded', gon ? 'false' : 'true');
+      });
+    }
+
+    var SVG_ML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
+      'stroke-linecap="round"><path d="M4 6h16"/><path d="M4 12h10"/><path d="M4 18h13"/></svg>';
+    var SVG_LEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" ' +
+      'stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>';
+
+    var noi = document.createElement('div');
+    noi.className = 'vd-noi';
+    // Hai tiêu đề trở lên mới có cái để liệt kê.
+    var coML = tieu.length >= 2;
+    noi.innerHTML =
+      (coML ? '<button type="button" class="vd-ml" id="vdNutML" aria-haspopup="dialog" ' +
+              'aria-label="Mục lục bài viết">' + SVG_ML + '</button>' : '') +
+      '<button type="button" class="vd-len" id="vdNutLen" aria-label="Lên đầu trang">' + SVG_LEN + '</button>';
+    document.body.appendChild(noi);
+
+    var nutLen = document.getElementById('vdNutLen');
+    nutLen.addEventListener('click', function(){
+      var muot = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: muot ? 'smooth' : 'auto' });
+    });
+
+    var ov = null, ds = null, thanhTien = null, chuPhan = null, muc = [];
+    if(coML){
+      ov = document.createElement('div');
+      ov.className = 'vd-ov';
+      ov.innerHTML =
+        '<div class="vd-sheet" role="dialog" aria-modal="true" aria-label="Mục lục bài viết">' +
+          '<div class="vd-sheet-dau"><div class="vd-tay"></div>' +
+            '<b>Mục lục</b><span id="vdPhanTram">0% đã đọc</span>' +
+            '<div class="vd-tien"><i id="vdTien"></i></div>' +
+          '</div>' +
+          '<div class="vd-ds" id="vdDs"></div>' +
+        '</div>';
+      document.body.appendChild(ov);
+      ds = document.getElementById('vdDs');
+      thanhTien = document.getElementById('vdTien');
+      chuPhan = document.getElementById('vdPhanTram');
+      // Dùng CHUNG mucDs với hộp trong bài: cùng số thứ tự, cùng id.
+      ds.innerHTML = mucDs.map(function(m){
+        return '<a href="#' + esc(m.id) + '"' + (m.lop ? ' class="' + m.lop + '"' : '') +
+          ' data-ml="' + esc(m.id) + '">' +
+          (m.so ? m.so + ' ' : '') + esc(m.chu) + '</a>';
+      }).join('');
+      muc = [].slice.call(ds.querySelectorAll('a'));
+
+      var mo = function(){ ov.classList.add('mo'); danhDau(); document.body.style.overflow = 'hidden'; };
+      var dong = function(){ ov.classList.remove('mo'); document.body.style.overflow = ''; };
+      document.getElementById('vdNutML').addEventListener('click', mo);
+      ov.addEventListener('click', function(e){ if(e.target === ov) dong(); });
+      document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && ov.classList.contains('mo')) dong(); });
+      ds.addEventListener('click', function(e){
+        var a = e.target.closest('a[data-ml]'); if(!a) return;
+        e.preventDefault();
+        dong();
+        // scroll-margin-top của tiêu đề lo phần bị header che; replaceState
+        // giữ cho Back vẫn về danh sách tin — xem nhayToi().
+        nhayToi(a.getAttribute('data-ml'));
+      });
+    }
+
+    function danhDau(){
+      if(!muc.length) return;
+      var moc = 130, dang = 0;
+      for(var i = 0; i < tieu.length; i++){
+        if(tieu[i].getBoundingClientRect().top - moc <= 0) dang = i; else break;
+      }
+      muc.forEach(function(a, i){ a.classList.toggle('dang', i === dang); });
+      var r = than.getBoundingClientRect();
+      var tong = Math.max(1, r.height - innerHeight);
+      var pt = Math.min(100, Math.max(0, Math.round((-r.top + 0) / tong * 100)));
+      thanhTien.style.width = pt + '%';
+      chuPhan.textContent = pt + '% đã đọc';
+    }
+
+    var xet = function(){
+      nutLen.classList.toggle('hien', (window.scrollY || window.pageYOffset || 0) > 400);
+      if(ov && ov.classList.contains('mo')) danhDau();
+    };
+    window.addEventListener('scroll', xet, { passive: true });
+    window.addEventListener('resize', xet);
+    xet();
+  })();
+
+  // ── Nút lưu / chia sẻ trên trang đọc bài ──
+  var bar = document.getElementById('baiBar');
+  if(bar){
+    var d = bar.dataset;
+
+    // Bat lop .dinh khi thanh cham mep tren. Doc getBoundingClientRect()
+    // chu khong so scrollY voi mot con so cho san: thanh nay nam duoi
+    // topBar, ma topBar cao bao nhieu thi tuy chieu rong man hinh.
+    (function(){
+      var dangDinh = false;
+      function xet(){
+        // So voi top THAT cua thanh (0 tren PC, 54px + tai tho duoi header
+        // mobile), khong ghim so: doi chieu cao header khong phai sua day.
+        // scrollY > 0: thanh co the nam SAN dung moc (khach, khong co hang
+        // nut tac nghiep) — chua cuon thi chua co gi truot ben duoi, khong
+        // ve vien (patch-header-5.py).
+        var co = (window.scrollY || window.pageYOffset || 0) > 0 &&
+          bar.getBoundingClientRect().top <=
+          (parseFloat(getComputedStyle(bar).top) || 0) + 0.5;
+        if(co === dangDinh) return;
+        dangDinh = co;
+        bar.classList.toggle('dinh', co);
+      }
+      // passive: bao truoc voi trinh duyet la khong goi preventDefault, nho
+      // the no khong phai doi ham nay chay xong moi cuon tiep.
+      window.addEventListener('scroll', xet, { passive: true });
+      window.addEventListener('resize', xet);
+      xet();
+    })();
+  }
+
+  // ── Danh sách bài đã lưu ──
+  var kho = document.getElementById('khoLuu');
+  if(kho){
+    var ds = docKho();
+    var trong = document.getElementById('luuTrong');
+    if(!ds.length){ if(trong) trong.style.display = ''; }
+    else {
+      var esc = function(t){
+        return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){
+          return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c];
+        });
+      };
+      var out = ds.map(function(a, i){
+        var anh = a.cover
+          ? '<img class="cover" src="' + esc(a.cover) + '" alt="' + esc(a.title) + '" loading="lazy">'
+          : '<div class="cover"></div>';
+        if(i === 0){
+          return '<a class="card lead" href="' + esc(a.href) + '">' +
+            '<div class="cover-16x9">' + (a.cover
+              ? '<img src="' + esc(a.cover) + '" alt="' + esc(a.title) + '">' : '') + '</div>' +
+            '<div class="kicker">' + esc(a.spec) + '</div>' +
+            '<h2>' + esc(a.title) + '</h2>' +
+            (a.sum ? '<p>' + esc(a.sum) + '</p>' : '') +
+            '<div class="meta">' + esc(a.date) + (a.author ? ' · ' + esc(a.author) : '') + '</div></a>';
+        }
+        return '<a class="card" href="' + esc(a.href) + '">' +
+          '<div class="card-body">' +
+            '<div class="kicker">' + esc(a.spec) + '</div>' +
+            '<h2>' + esc(a.title) + '</h2>' +
+            (a.sum ? '<p>' + esc(a.sum) + '</p>' : '') +
+            '<div class="meta">' + esc(a.date) + (a.author ? ' · ' + esc(a.author) : '') + '</div>' +
+          '</div>' + anh + '</a>';
+      }).join('');
+      kho.innerHTML = out;
+    }
+  }
+})();
+</script>
+
+<meta charset="utf-8">
+
+</body>

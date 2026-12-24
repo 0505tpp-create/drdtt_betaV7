@@ -1,0 +1,2286 @@
+<!DOCTYPE html><html><head>
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="shortcut icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="apple-touch-icon" href="../../../icon.svg">
+<meta charset="utf-8"><meta name="download_date" content="2026-12-22T14:46:53.216Z"/>
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#2563EB">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Tính mức lọc cầu thận</title>
+<style>
+/* VOICE: lâm sàng, gọn, giống hệt app Tính liều kháng sinh.
+   IDEA: thẻ kết quả kiểu "Liều gợi ý" + bảng có dòng "hiện tại" tô xanh lá.
+   PICTURE: con số MLCT lớn trong khung viền xanh, bảng phân độ KDIGO ngay dưới.
+   COLOUR/TYPE: lấy mẫu từ ảnh app kháng sinh: xanh #306CB4, nền khung #F0F6FC, dòng hiện tại #E9F1E4/#3C8A2A, đỏ #B0402E.
+   LAYOUT: điện thoại 1 cột; từ 900px hai cột, kết quả dính bên phải. */
+:root{
+  color-scheme:light;
+  --p:#306CB4;--p2:#3054D8;--ink:#181E30;--sub:#6C7896;--line:#DEE4F0;--th:#EAF0F6;
+  --box:#F0F6FC;--hl:#E9F1E4;--hlt:#3C8A2A;--hlb:#66A85A;
+  --red:#B0402E;--redbg:#FCF6F6;--redln:#F0C6C6;
+  --rL:#3C8A2A;--rM:#B47206;--rH:#D9680F;--rV:#C0362A;
+}
+*{box-sizing:border-box;min-width:0}
+html{overflow-x:hidden}
+body{margin:0;min-height:100vh;min-height:100dvh;color:var(--ink);font-size:16px;line-height:1.45;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background-color:#E4EAFC;
+  background-image:linear-gradient(rgba(48,108,180,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(48,108,180,.07) 1px,transparent 1px);
+  background-size:40px 40px;background-attachment:fixed;overflow-x:clip}
+button,input{font-family:inherit}
+.wrap{max-width:1000px;margin:0 auto;padding:0 14px 96px}
+
+/* Header: SAO Y banner .app-header cua hub (vdoctor-hub.html) — cung gradient,
+   padding, co chu, icon Vdoctor /../../../icon.svg, nhan Truc tuyen, nut Dang nhap.
+   Duoi vdoctor.icu, hub tiem header mobile mot tang (injectHeader) va lot khoi nay
+   thanh dong tieu de; tren PC khoi nay hien y nhu banner trang chu. */
+.app-header{background:linear-gradient(135deg,#0F172A,#1E3A8A);color:#fff;padding:16px 18px;border-radius:14px;margin-top:14px;
+  display:flex;align-items:center;gap:14px;position:relative;box-shadow:0 2px 8px rgba(0,0,0,.18);flex-wrap:nowrap;min-width:0;overflow:hidden}
+.app-header .back-btn{background:none;border:none;padding:0 2px;margin:0 -4px 0 0;color:rgba(255,255,255,.78);font-size:26px;line-height:1;font-weight:300;flex-shrink:0;cursor:pointer;font-family:inherit}
+.app-header .back-btn:hover{color:#fff}
+.app-header .icon{flex-shrink:0;width:44px;height:44px}
+.app-header .icon img{width:100%;height:100%;object-fit:cover;display:block}
+.app-header .header-text{flex:1;min-width:0;padding-right:96px}
+.app-header h1{font-size:clamp(0.95rem,3vw,1.3rem);font-weight:800;letter-spacing:.2px;line-height:1.3;word-break:break-word;margin:0}
+.app-header .header-sub1{font-size:clamp(0.7rem,2vw,0.8rem);opacity:.85;margin:3px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.net-pill{position:absolute;top:16px;right:18px;display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:700;padding:4px 10px;border-radius:999px;letter-spacing:.2px;transition:background .25s,color .25s}
+.net-pill .dot{width:6px;height:6px;border-radius:50%}
+.net-pill.on{background:rgba(34,197,94,.16);color:#86EFAC}
+.net-pill.on .dot{background:#4ADE80;box-shadow:0 0 0 3px rgba(74,222,128,.25);animation:netBlink 1.4s ease-in-out infinite}
+.net-pill.off{background:rgba(148,163,184,.18);color:#CBD5E1}
+.net-pill.off .dot{background:#94A3B8;box-shadow:0 0 0 3px rgba(148,163,184,.2)}
+@keyframes netBlink{0%,100%{opacity:1}50%{opacity:.25}}
+.auth-btn{position:absolute;top:44px;right:18px;display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:700;color:#fff;opacity:.85;text-decoration:none;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.12);border:none;cursor:pointer;font-family:inherit;max-width:150px;overflow:hidden;white-space:nowrap}
+.auth-btn:hover{opacity:1;background:rgba(255,255,255,.18)}
+.auth-btn.logged-in{padding:3px 10px 3px 3px}
+.auth-btn .avatar{width:20px;height:20px;border-radius:50%;display:block;flex-shrink:0}
+.auth-btn.hidden{display:none}
+@media(max-width:480px){.app-header .header-text{padding-right:84px}}
+
+.grid{display:grid;gap:14px;margin-top:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:start}.col-r{position:sticky;top:14px}}
+.card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:20px 18px}
+.card+.card{margin-top:14px}
+.sec{font-size:14px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--p);margin:0 0 12px;display:flex;align-items:center;gap:10px}
+.sec .act{margin-left:auto}
+
+/* Form */
+.f{margin-bottom:14px}
+.lbl{font-size:15px;font-weight:700;margin:0 0 6px 2px}
+.lbl span{font-weight:500;color:var(--sub);font-size:13px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.inp{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:14px;background:#fff;transition:border-color .12s,box-shadow .12s}
+.inp:focus-within{border-color:var(--p);box-shadow:0 0 0 3px rgba(48,108,180,.14)}
+.inp.bad{border-color:#E08A80}
+.inp.req{border-color:#D9443A;box-shadow:0 0 0 3px rgba(217,68,58,.15)}
+.inp.req input::placeholder{color:#D9443A;font-weight:600}
+.seg2.req .pill{border-color:#D9443A}
+.reqmsg{color:#D9443A;font-size:14px;font-weight:600;margin:6px 0 0 3px}
+.tw td.kc{font-size:14px;line-height:1.3;color:var(--ink)}
+.tw td.kc b{display:block;font-size:16px;font-weight:800;margin-top:2px}
+td.kc.L{background:#EEF7EC}td.kc.L b{color:#3C8A2A}
+td.kc.M{background:#FDF8E3}td.kc.M b{color:#8F6C00}
+td.kc.H{background:#FDF0E0}td.kc.H b{color:#B25F0E}
+td.kc.V{background:#FCE9E6}td.kc.V b{color:#B8433A}
+td.kc.W{background:#F8DCDE}td.kc.W b{color:#9E1F28}
+/* Cột G và Mức độ: chuyển màu dần từ G1 đến G5 */
+tr.g0 td.gl{background:#F3F9F1}tr.g1 td.gl{background:#F7FAEC}tr.g2 td.gl{background:#FEFAE9}
+tr.g3 td.gl{background:#FEF3E7}tr.g4 td.gl{background:#FDEDEA}tr.g5 td.gl{background:#FAE4E5}
+tr.rc td{box-shadow:inset 0 3px 0 #D9443A,inset 0 -3px 0 #D9443A}
+tr.rc td:first-child{box-shadow:inset 3px 0 0 #D9443A,inset 0 3px 0 #D9443A,inset 0 -3px 0 #D9443A;color:#C0362A;font-weight:800}
+tr.rc td:last-child{box-shadow:inset -3px 0 0 #D9443A,inset 0 3px 0 #D9443A,inset 0 -3px 0 #D9443A}
+tr.rc .badge{background:#D9443A}
+.badge{white-space:nowrap}
+.nw{white-space:nowrap}
+.tw td.gd{font-size:14px}
+@media(max-width:600px){.tw .gd{display:none}.tw td.kc{font-size:13px;padding:10px 7px}.tw td:first-child .badge{font-size:11px;padding:1px 5px}}
+.lg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 14px;margin:12px 2px 0;font-size:13.5px;color:#3A4560}
+.lg span{display:flex;gap:8px;align-items:flex-start}
+.lg i{flex:none;width:16px;height:16px;border-radius:4px;margin-top:2px}
+.lg i.two{background:linear-gradient(90deg,#FCE9E6 50%,#F8DCDE 50%);border:1.5px solid #D3685E}
+@media(max-width:420px){.lg{grid-template-columns:1fr}}
+.gd2{margin-top:14px}
+.gd2 .sec{margin:22px 4px 10px}
+#fxCard{margin-top:10px}
+.gd2 details+details{margin-top:10px}
+.gd2 ul{margin:4px 0 0;padding-left:18px}
+.gd2 li{margin:5px 0}
+.gd2 .stp{font-weight:700;color:var(--ink);margin:12px 0 2px}
+.inp input{flex:1;width:100%;border:none;background:transparent;font-size:17px;font-weight:700;color:var(--ink);padding:11px 12px;outline:none;min-height:48px}
+.inp input::placeholder{color:#B4BED2;font-weight:500}
+.inp input.auto{color:var(--sub)}
+.inp .u{flex:none;padding-right:12px;color:var(--sub);font-size:14px;font-weight:600}
+.useg{flex:none;display:flex;margin:4px;background:var(--th);border-radius:10px;padding:3px}
+.useg button{border:none;background:none;font-size:13px;font-weight:700;color:var(--sub);padding:7px 10px;border-radius:8px;cursor:pointer;min-height:36px;white-space:nowrap}
+.useg button.on{background:#fff;color:var(--p);box-shadow:0 1px 3px rgba(24,30,48,.12)}
+.hint{font-size:13px;color:var(--sub);margin:5px 0 0 3px;min-height:1.2em}
+.hint b{color:var(--ink)}
+.hint.err{color:var(--red)}
+.hint:empty{display:none}
+
+/* Nút viên thuốc (giống Tiêu chuẩn / Nặng) */
+.pills{display:flex;flex-wrap:wrap;gap:10px}
+.pill{border:2px solid var(--line);background:#fff;color:var(--sub);border-radius:999px;font-size:17px;font-weight:700;padding:0 20px;min-height:46px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pill.on{background:var(--p);border-color:var(--p);color:#fff;box-shadow:0 6px 14px rgba(48,108,180,.28)}
+.pill:focus-visible,.fab:focus-visible,.ol:focus-visible,.useg button:focus-visible{outline:3px solid #9DBDE6;outline-offset:2px}
+.seg2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg2 .pill{width:100%}
+
+/* Kết quả */
+.rt{font-size:clamp(26px,6.5vw,32px);font-weight:800;color:var(--p);margin:0;line-height:1.15;letter-spacing:-.01em}
+.chip{display:inline-block;margin:10px 0 16px;background:var(--box);color:var(--p);font-weight:650;font-size:15px;padding:6px 14px;border-radius:999px}
+.box{border:2.5px solid var(--p);background:var(--box);border-radius:16px;padding:18px 18px 16px;margin-top:18px}
+.box .k{font-size:14px;font-weight:800;letter-spacing:.12em;color:var(--p);margin-bottom:10px}
+.kv{display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr);gap:4px 12px;align-items:baseline;padding:6px 0}
+.kv .l{color:var(--sub);font-size:15px}
+.kv .v{font-size:16px;font-weight:600}
+.kv .v.big{font-size:clamp(26px,7vw,32px);font-weight:800;color:var(--p);line-height:1.1}
+.kv .v.big small{font-size:14px;font-weight:650;color:var(--p);margin-left:4px;white-space:nowrap}
+.kv .v.st{font-weight:800;color:var(--p)}
+.dash{border-top:2px dashed #C8D4E6;margin:12px 0}
+.warn{color:var(--red);font-weight:700;font-size:15px}
+.mute{color:var(--sub);font-size:14px}
+.empty{color:var(--sub);font-size:15px;padding:6px 0}
+.ol{border:2px solid var(--p);background:#fff;color:var(--p);border-radius:999px;font-size:14px;font-weight:700;padding:0 16px;min-height:40px;cursor:pointer}
+
+/* Bảng giống "Bảng liều theo CrCl" */
+.tw{border:1.5px solid var(--line);border-radius:14px;overflow:hidden;margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{background:var(--th);color:var(--sub);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;text-align:left;padding:12px 10px;line-height:1.25;vertical-align:top}
+th small{display:block;font-weight:600;letter-spacing:0;text-transform:none;font-size:11.5px;margin-top:2px}
+td{padding:12px 10px;border-top:1.5px solid var(--line);vertical-align:top}
+th+th,td+td{border-left:1.5px solid var(--line)}
+td.b{font-weight:700;color:var(--p)}
+td .sm{display:block;font-size:12.5px;color:var(--sub);font-weight:500}
+tr.cur td{background:var(--hl)}
+tr.cur td:first-child{color:var(--hlt);font-weight:800}
+.badge{display:inline-block;background:var(--hlb);color:#fff;font-size:12px;font-weight:700;border-radius:5px;padding:1px 7px;margin-top:4px}
+td.rk{font-weight:700}
+td.rk.L{color:var(--rL)}td.rk.M{color:var(--rM)}td.rk.H{color:var(--rH)}td.rk.V{color:var(--rV)}
+td.me{box-shadow:inset 0 0 0 2.5px var(--p);background:#fff!important}
+tr.go{cursor:pointer}
+.src{font-style:italic;color:var(--sub);font-size:14px;margin:8px 2px 0}
+.blk{margin-top:22px}
+
+/* Thẻ thu gọn (giống "Liều cho bệnh nhân lọc máu") */
+details.card{padding:0}
+details summary{list-style:none;cursor:pointer;padding:18px;font-size:17px;font-weight:700;color:var(--p);display:flex;align-items:center;gap:10px}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:"";border:6px solid transparent;border-left:8px solid var(--p);border-right:0;transition:transform .15s}
+details[open] summary::before{transform:rotate(90deg)}
+details .in{padding:0 18px 18px;font-size:15px;color:#3A4560}
+.fx{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;background:var(--box);border-radius:12px;padding:12px;white-space:pre-wrap;line-height:1.6;color:var(--ink);margin:6px 0 12px}
+.fx b{color:var(--p)}
+
+/* Lưu ý */
+.note{border:2px solid var(--redln);background:var(--redbg);border-radius:22px;padding:18px}
+.note .sec{color:var(--red);margin-bottom:8px}
+.note ul{margin:0;padding:0;list-style:none}
+.note li{position:relative;padding-left:16px;color:var(--red);font-size:15px;margin:6px 0}
+.note li::before{content:"-";position:absolute;left:2px}
+
+/* Lịch sử */
+.hi{display:flex;align-items:center;gap:12px;width:100%;background:#fff;border:none;border-top:1.5px solid var(--line);padding:12px 2px;text-align:left;cursor:pointer;font-size:15px}
+.hi:first-child{border-top:none}
+.hi .tx{flex:1}
+.hi .tx b{display:block;font-weight:700}
+.hi .tx small{display:block;color:var(--sub);font-size:13px}
+.hi .vv{font-weight:800;color:var(--p);font-size:17px;white-space:nowrap}
+.hempty{color:var(--sub);font-size:15px;padding:6px 2px}
+
+.foot{margin-top:18px;font-size:13px;color:var(--sub);text-align:center}
+
+/* Nút tròn nổi (giống app kháng sinh) */
+.fab{position:fixed;right:16px;bottom:22px;width:58px;height:58px;border-radius:50%;border:none;background:var(--p2);color:#fff;
+  box-shadow:0 8px 20px rgba(48,84,216,.38);cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:50}
+.fab svg{width:26px;height:26px}
+
+.mask{position:fixed;inset:0;background:rgba(24,30,48,.5);z-index:100;display:none;align-items:flex-end;justify-content:center;padding:12px}
+.mask.on{display:flex}
+@media(min-width:640px){.mask{align-items:center}}
+.modal{background:#fff;border-radius:22px;width:100%;max-width:500px;padding:22px 20px 18px}
+.modal h3{margin:0 0 10px;font-size:19px;color:var(--p)}
+.modal p{font-size:15px;color:#3A4560;margin:0 0 10px}
+.btn{width:100%;border:none;border-radius:999px;min-height:52px;font-size:17px;font-weight:700;color:#fff;background:var(--p);cursor:pointer;margin-top:6px;box-shadow:0 6px 14px rgba(48,108,180,.28)}
+.btn:active{transform:scale(.985)}
+#res{scroll-margin-top:12px}
+#res:focus{outline:none}
+.toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,20px);background:var(--ink);color:#fff;font-size:14px;font-weight:600;padding:10px 16px;border-radius:999px;opacity:0;transition:all .2s;z-index:200;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:380px){table{font-size:14px}th,td{padding:10px 7px}.kv{grid-template-columns:minmax(0,42%) minmax(0,1fr)}}
+</style>
+<style id="drdtt-hide-vd-header">
+header.vdtop,
+.vdtop-cho,
+.app-header,
+.app-header-wrap,
+.hub-header-wrap,
+.vdp-install-banner,
+.vdp-banner-backdrop,
+.vdp-install-overlay,
+#vdpInstallBanner,
+#vdpBanner,
+#severe-guide-banner,
+.severe-guide-banner,
+#vdpMigrateBanner,
+.vdp-migrate-banner,
+.assistant-banner,
+.assistant-popup {
+  display: none !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
+}
+html {
+  scroll-padding-top: 18px !important;
+}
+body {
+  padding-top: 16px !important;
+  margin-top: 0 !important;
+}
+.side {
+  top: 16px !important;
+}
+.col-r {
+  top: 16px !important;
+}
+.summary-wrap,
+.appbar {
+  top: 0 !important;
+}
+</style>
+<style id="drdtt-vdp-theme-sync">
+:root, html[data-drdtt-theme="dark"] {
+  --vdp-primary: #7da9c9 !important;
+  --vdp-primary-dark: #5f8fb3 !important;
+  --vdp-card: #111419 !important;
+  --vdp-border: rgba(255,255,255,0.12) !important;
+  --vdp-text: #e6edf3 !important;
+  --vdp-muted: #9aa7b6 !important;
+  --vdp-warn-bg: rgba(125,169,201,0.10) !important;
+  --vdp-warn-text: #b7d2e6 !important;
+  --vdp-shadow: 0 24px 64px rgba(0,0,0,0.58) !important;
+  --vdp-backdrop: rgba(6,8,12,0.72) !important;
+  --vdp-btn-text: #0b0d10 !important;
+}
+html[data-drdtt-theme="light"] {
+  --vdp-primary: #1d5d8c !important;
+  --vdp-primary-dark: #164b73 !important;
+  --vdp-card: #ffffff !important;
+  --vdp-border: #cbd5e1 !important;
+  --vdp-text: #0f172a !important;
+  --vdp-muted: #475569 !important;
+  --vdp-warn-bg: rgba(29,93,140,0.08) !important;
+  --vdp-warn-text: #164b73 !important;
+  --vdp-shadow: 0 20px 50px rgba(15,23,42,0.18) !important;
+  --vdp-backdrop: rgba(15,23,42,0.45) !important;
+  --vdp-btn-text: #ffffff !important;
+}
+html[data-drdtt-theme="slate"] {
+  --vdp-primary: #88a4be !important;
+  --vdp-primary-dark: #6f8ca8 !important;
+  --vdp-card: #2a303c !important;
+  --vdp-border: rgba(216,222,233,0.14) !important;
+  --vdp-text: #dce3ee !important;
+  --vdp-muted: #9aa7ba !important;
+  --vdp-warn-bg: rgba(136,164,190,0.14) !important;
+  --vdp-warn-text: #c2d4e6 !important;
+  --vdp-shadow: 0 24px 64px rgba(0,0,0,0.48) !important;
+  --vdp-backdrop: rgba(18,22,28,0.68) !important;
+  --vdp-btn-text: #181c24 !important;
+}
+html[data-drdtt-theme="night"] {
+  --vdp-primary: #b89f78 !important;
+  --vdp-primary-dark: #9c8460 !important;
+  --vdp-card: #1c1b18 !important;
+  --vdp-border: rgba(255,245,230,0.12) !important;
+  --vdp-text: #ebe6de !important;
+  --vdp-muted: #a8a095 !important;
+  --vdp-warn-bg: rgba(184,159,120,0.12) !important;
+  --vdp-warn-text: #dfd0b8 !important;
+  --vdp-shadow: 0 24px 64px rgba(0,0,0,0.58) !important;
+  --vdp-backdrop: rgba(10,9,8,0.72) !important;
+  --vdp-btn-text: #151412 !important;
+}
+.vdp-overlay {
+  background: var(--vdp-backdrop) !important;
+  backdrop-filter: blur(10px) saturate(130%) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(130%) !important;
+}
+.vdp-modal {
+  background: var(--vdp-card) !important;
+  border: 1px solid var(--vdp-border) !important;
+  border-radius: 18px !important;
+  box-shadow: var(--vdp-shadow) !important;
+  color: var(--vdp-text) !important;
+}
+.vdp-modal .vdp-head,
+.vdp-modal .vdp-modal-head {
+  background: transparent !important;
+  border-bottom: 1px solid var(--vdp-border) !important;
+}
+.vdp-modal .vdp-eyebrow,
+.vdp-modal .vdp-kicker {
+  color: var(--vdp-primary) !important;
+}
+.vdp-modal h2,
+.vdp-modal .vdp-title,
+.vdp-modal strong {
+  color: var(--vdp-text) !important;
+}
+.vdp-modal .vdp-lead,
+.vdp-modal li,
+.vdp-modal label,
+.vdp-modal p {
+  color: var(--vdp-muted) !important;
+}
+.vdp-modal label strong,
+.vdp-modal .vdp-check strong,
+.vdp-modal .vdp-lead strong {
+  color: var(--vdp-text) !important;
+}
+.vdp-modal hr,
+.vdp-modal .vdp-divider,
+.vdp-modal .vdp-foot,
+.vdp-modal .vdp-modal-actions {
+  border-color: var(--vdp-border) !important;
+}
+.vdp-modal input[type="checkbox"] {
+  accent-color: var(--vdp-primary) !important;
+}
+.vdp-modal .vdp-btn-primary,
+.vdp-modal button.vdp-primary,
+.vdp-modal .vdp-actions button:last-child,
+.vdp-modal .vdp-modal-actions button.primary,
+.vdp-modal .vdp-modal-actions .vdp-btn-ok {
+  background: var(--vdp-primary) !important;
+  border-color: var(--vdp-primary) !important;
+  color: var(--vdp-btn-text) !important;
+  border-radius: 999px !important;
+  font-weight: 700 !important;
+}
+.vdp-modal .vdp-btn-primary:hover,
+.vdp-modal button.vdp-primary:hover,
+.vdp-modal .vdp-modal-actions .vdp-btn-ok:hover {
+  background: var(--vdp-primary-dark) !important;
+  border-color: var(--vdp-primary-dark) !important;
+}
+</style>
+<script id="drdtt-vdp-theme-js">
+(function(){
+  var VALID = ['light','dark','slate','night'];
+  function apply(m){
+    document.documentElement.setAttribute('data-drdtt-theme', VALID.indexOf(m) !== -1 ? m : 'dark');
+  }
+  window.addEventListener('message', function(e){
+    if (e.data && e.data.type === 'drdtt-gem-theme' && e.data.vars && e.data.vars.uiTheme) {
+      apply(e.data.vars.uiTheme);
+    }
+  });
+  try { apply(localStorage.getItem('drdtt_ui_theme_mode') || 'dark'); } catch (_) { apply('dark'); }
+})();
+</script>
+</head>
+<body><!-- VDOCTOR TOP HEADER (22/09/2026) ==========================================
+     Header MỘT TẦNG cho màn hình ĐIỆN THOẠI: logo + chữ Hỗ trợ LS bên trái,
+     tài khoản bên phải. Neo đầu trang khi cuộn. Dưới 1024px mới hiện; từ
+     1024px trở lên (vỏ PC đặt lớp `pc` lên <html>) thì ẩn hẳn, PC giữ nguyên.
+
+     NGUỒN DUY NHẤT, dùng ở ba nơi:
+       · trang chủ hub + các trang tĩnh: build_pwa_worker_vdoctor.py nhúng
+         ngay sau <body> bằng inject_top_header() (data-che="an");
+       · app con có cờ injectHeader trong PROXY_MAP: hub tiêm lúc proxy
+         bằng injectTopHeader() trong WORKER_TMPL (data-che="tieude").
+       · /article KHÔNG dùng tệp này: app tin tự dựng header trong topBar()
+         (có nhãn vai trò + nút cài đặt riêng), CSS mobile ở article-app.html.
+
+     data-che:
+       an     — ẩn hẳn .app-header cũ của trang (hub, /hop-tac). Trang nào
+                không có .app-header (ba trang tĩnh) thì chỉ thêm header.
+       tieude — app con: GIỮ .app-header cũ nhưng lột nó thành dòng TIÊU ĐỀ
+                đầu nội dung (tên app + dòng mô tả), bỏ icon, nút ‹, nhãn
+                trực tuyến, nút đăng nhập — những thứ đó đã lên header mới.
+                Chỉ hiện header mới khi trang THẬT SỰ có .app-header
+                (:has). App không theo banner chuẩn thì giữ nguyên như cũ,
+                không bao giờ ra hai header chồng nhau.
+
+     Phải nằm NGAY SAU <body>: luật ẩn/lột dùng bộ chọn anh-em `~`, chỉ khớp
+     những gì đứng SAU header trong cùng một cha.
+     Tên lớp tiền tố vdtop- để không đụng CSS của trang chứa nó.
+     =========================================================================== -->
+<style>
+.vdtop,.vdtop-cho,.vdtop-tieude{display:none;}
+.vdtop,.vdtop *{box-sizing:border-box;}
+.vdtop{
+  position:fixed;top:0;left:0;right:0;
+  /* 60: trên nội dung trang (thẻ ghim ô tìm 36, thanh công cụ 30) nhưng
+     DƯỚI mọi hộp thoại (70 trở lên) và vòng kéo-làm-mới (400) — header
+     không được đè lên lớp phủ tối của hộp thoại. */
+  z-index:60;
+  height:calc(54px + env(safe-area-inset-top,0px));
+  /* Khoảng tai thỏ cộng vào padding TRÊN. Từng cộng nhầm vào padding dưới
+     và header đè lên đồng hồ, pin (sổ tay mục lỗi đã gặp). */
+  padding:env(safe-area-inset-top,0px) 12px 0 10px;
+  align-items:center;gap:10px;
+  /* Nen nam o ::before chu khong o day: xem khoi DAI CHE ben duoi. */
+  color:#fff;
+  box-shadow:0 1px 0 rgba(255,255,255,.06),0 2px 10px rgba(15,23,42,.18);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  line-height:1.2;letter-spacing:normal;text-align:left;
+}
+/* DAI CHE (22/09/2026): nen gradient keo nguoc len tren 100px. Mo tu man
+   hinh chinh iPhone, thanh trang thai trong suot (black-translucent) ma
+   trang khong khai viewport-fit=cover — vung sau gio/pin nam TREN header
+   va noi dung cuon lo ra o do. Mot khoi gradient lien nen khong co duong
+   noi mau. Hop header van cao 54px. */
+.vdtop::before{content:"";position:absolute;left:0;right:0;top:-100px;bottom:0;z-index:-1;
+  background:linear-gradient(135deg,#0F172A,#1E3A8A);pointer-events:none;}
+.vdtop a{color:inherit;text-decoration:none;}
+.vdtop-lui{display:none;width:30px;height:40px;align-items:center;justify-content:center;
+  font-size:30px;line-height:1;margin-right:-6px;opacity:.9;flex:none;}
+.vdtop[data-che="tieude"] .vdtop-lui{display:flex;}
+.vdtop-nha{display:flex;align-items:center;gap:10px;min-width:0;flex:none;}
+.vdtop-ic{width:32px;height:32px;border-radius:8px;overflow:hidden;flex:none;display:block;}
+.vdtop-ic img,.vdtop-wm{display:block;}
+.vdtop-ic img{width:100%;height:100%;object-fit:cover;}
+.vdtop-wm{height:19px;width:auto;max-width:none;}
+.vdtop-dan{flex:1;min-width:0;}
+.vdtop-dn{font-size:12px;font-weight:700;color:#fff;border:1px solid rgba(255,255,255,.35);
+  padding:6px 12px;border-radius:999px;white-space:nowrap;flex:none;}
+.vdtop-tk{position:relative;width:32px;height:32px;border-radius:50%;flex:none;padding:0;
+  border:0;cursor:pointer;background:#0EA5E9;color:#fff;font:700 13px/32px -apple-system,
+  BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;text-align:center;}
+.vdtop-tk img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;}
+/* Chấm trạng thái mạng — thay nhãn "Trực tuyến" của header cũ. */
+.vdtop-tk::after,.vdtop-dn::after{content:"";position:absolute;right:-1px;bottom:-1px;
+  width:9px;height:9px;border-radius:50%;background:#4ADE80;border:2px solid #16295C;}
+.vdtop-dn{position:relative;}
+.vdtop.mat-mang .vdtop-tk::after,.vdtop.mat-mang .vdtop-dn::after{background:#F87171;}
+.vdtop-menu{position:absolute;top:calc(100% - 4px);right:10px;min-width:210px;display:none;
+  background:#fff;color:#0F172A;border-radius:12px;padding:6px;
+  box-shadow:0 14px 40px rgba(16,24,40,.24);border:1px solid #E1E8F5;}
+.vdtop-menu.mo{display:block;}
+.vdtop-menu b{display:block;font-size:13px;padding:8px 10px 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.vdtop-menu small{display:block;font-size:11.5px;color:#64748B;padding:0 10px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.vdtop-menu button{display:block;width:100%;text-align:left;border:0;background:none;font:inherit;
+  font-size:13px;color:#B91C1C;padding:9px 10px;border-radius:8px;cursor:pointer;border-top:1px solid #EEF2F7;}
+.vdtop-cho{height:calc(54px + env(safe-area-inset-top,0px));flex:none;}
+.vdtop-tieude{margin:14px 0 0;font-size:19px;font-weight:800;line-height:1.3;color:#0F172A;}
+
+@media (max-width:1023.98px){
+  html:not(.pc) .vdtop[data-che="an"],
+  html:not(.pc) body:has(.app-header) > .vdtop[data-che="tieude"]{display:flex;}
+  html:not(.pc) .vdtop[data-che="an"] + .vdtop-cho,
+  html:not(.pc) body:has(.app-header) > .vdtop[data-che="tieude"] + .vdtop-cho{display:block;}
+  /* NEN DAI GIO/PIN (23/09/2026). Do that tren iPhone: phan tu co dinh khong
+     duoc ve ra ngoai mep vung hien thi, nhung dai sau gio/pin lai lay NEN CUA
+     TRANG (canvas). Cho <html> mau dam nhat cua header thi dai do lien mau voi
+     header. Body giu nen sang cua no va phu kin man hinh nen noi dung khong doi. */
+  html:not(.pc):has(> body > .vdtop[data-che="an"]),
+  html:not(.pc):has(> body > .vdtop[data-che="tieude"]):has(.app-header){background:#0F172A;}
+  body:has(> .vdtop[data-che="an"]),
+  body:has(.app-header):has(> .vdtop[data-che="tieude"]){min-height:100vh;min-height:100dvh;}
+  /* Neo nằm dưới header: nhảy tới #mục nào cũng không bị header che. */
+  html:not(.pc):has(.vdtop[data-che="an"]),
+  html:not(.pc):has(body > .vdtop[data-che="tieude"]):has(.app-header){
+    scroll-padding-top:calc(62px + env(safe-area-inset-top,0px));}
+
+  /* che="an": bỏ hẳn băng thương hiệu cũ. */
+  html:not(.pc) .vdtop[data-che="an"] ~ .app-header,
+  html:not(.pc) .vdtop[data-che="an"] ~ * .app-header{display:none !important;}
+  html:not(.pc) .vdtop[data-che="an"] ~ * .vdtop-tieude{display:block;}
+
+  /* che="tieude": lột .app-header thành dòng tiêu đề. !important vì CSS của
+     từng app con viết .app-header theo cách riêng, không biết trước độ ưu
+     tiên. Chỉ lột khi có .header-text — thiếu nó thì không biết giữ gì. */
+  html:not(.pc) .vdtop[data-che="tieude"] ~ .app-header:has(.header-text),
+  html:not(.pc) .vdtop[data-che="tieude"] ~ * .app-header:has(.header-text){
+    background:none !important;box-shadow:none !important;border:0 !important;
+    border-radius:0 !important;padding:0 !important;min-height:0 !important;
+    margin:14px 0 4px !important;position:static !important;overflow:visible !important;
+    color:#0F172A !important;display:block !important;}
+  html:not(.pc) .vdtop[data-che="tieude"] ~ .app-header:has(.header-text) > :not(.header-text),
+  html:not(.pc) .vdtop[data-che="tieude"] ~ * .app-header:has(.header-text) > :not(.header-text){
+    display:none !important;}
+  html:not(.pc) .vdtop[data-che="tieude"] ~ .app-header .header-text,
+  html:not(.pc) .vdtop[data-che="tieude"] ~ * .app-header .header-text{
+    padding:0 !important;margin:0 !important;}
+  html:not(.pc) .vdtop[data-che="tieude"] ~ .app-header .header-text h1,
+  html:not(.pc) .vdtop[data-che="tieude"] ~ * .app-header .header-text h1{
+    color:#0F172A !important;font-size:19px !important;font-weight:800 !important;
+    line-height:1.3 !important;margin:0 !important;}
+  html:not(.pc) .vdtop[data-che="tieude"] ~ .app-header .header-text > :not(h1),
+  html:not(.pc) .vdtop[data-che="tieude"] ~ * .app-header .header-text > :not(h1){
+    color:#64748B !important;opacity:1 !important;white-space:normal !important;
+    font-size:12.5px !important;margin:2px 0 0 !important;}
+}
+</style>
+<header class="vdtop" data-che="tieude">
+  <a class="vdtop-lui" href="index.html" aria-label="Về trang chủ">‹</a>
+  <a class="vdtop-nha" href="index.html" aria-label="Trang chủ">
+    <span class="vdtop-ic"><img src="../../../icon.svg" alt="" width="32" height="32"></span>
+    <img class="vdtop-wm" src="wordmark.png" alt="ANAESTHESIA" height="19">
+  </a>
+  <span class="vdtop-dan"></span>
+  <span class="vdtop-phai"></span>
+  <div class="vdtop-menu" role="menu"></div>
+</header>
+<div class="vdtop-cho" aria-hidden="true"></div>
+<script>
+(function(){
+  'use strict';
+  var h = document.querySelector('header.vdtop');
+  if(!h) return;
+  // Body khong co nen rieng thi nen dam cua <html> se lo ra khap trang —
+  // dat nen trang cho body truoc. Chi lam khi header dang hien.
+  try{
+    if(getComputedStyle(h).display !== 'none'){
+      var nen = getComputedStyle(document.body).backgroundColor;
+      if(!nen || nen === 'transparent' || /rgba\(0,\s*0,\s*0,\s*0\)/.test(nen))
+        document.body.style.backgroundColor = '#fff';
+    }
+  }catch(e){}
+  // Trạng thái mạng: chấm xanh / đỏ ở góc tài khoản.
+  function mang(){ h.classList.toggle('mat-mang', navigator.onLine === false); }
+  window.addEventListener('online', mang);
+  window.addEventListener('offline', mang);
+  mang();
+
+  // Chạy SAU DOMContentLoaded: trang chủ định nghĩa window.vdMe ở một khối
+  // script NẰM DƯỚI header này. Đợi thì dùng lại đúng một lần gọi /api/me
+  // của trang, không bắn thêm request thứ hai.
+  function me(){
+    if(typeof window.vdMe === 'function') return window.vdMe();
+    return fetch('/api/me', { credentials:'same-origin' })
+      .then(function(r){ return r.json(); })
+      .catch(function(){ return { ok:false }; });
+  }
+  function dung(){
+    var phai = h.querySelector('.vdtop-phai');
+    var menu = h.querySelector('.vdtop-menu');
+    me().then(function(d){
+      phai.textContent = '';
+      if(d && d.ok && d.user){
+        var u = d.user;
+        var nut = document.createElement('button');
+        nut.type = 'button'; nut.className = 'vdtop-tk';
+        nut.setAttribute('aria-label', 'Tài khoản');
+        nut.setAttribute('aria-haspopup', 'menu');
+        if(u.avatar_url){
+          var im = document.createElement('img');
+          im.alt = ''; im.referrerPolicy = 'no-referrer'; im.src = u.avatar_url;
+          nut.appendChild(im);
+        } else {
+          nut.textContent = String(u.name || u.email || '?').trim().charAt(0).toUpperCase();
+        }
+        phai.appendChild(nut);
+        // Bấm avatar MỞ menu chứ không đăng xuất ngay: nút 32px ở góc màn
+        // hình rất dễ chạm nhầm.
+        var b = document.createElement('b'); b.textContent = u.name || 'Tài khoản';
+        var sm = document.createElement('small'); sm.textContent = u.email || '';
+        var ra = document.createElement('button'); ra.type = 'button'; ra.textContent = 'Đăng xuất';
+        menu.textContent = ''; menu.appendChild(b); menu.appendChild(sm); menu.appendChild(ra);
+        nut.addEventListener('click', function(e){
+          e.stopPropagation(); menu.classList.toggle('mo');
+        });
+        document.addEventListener('click', function(e){
+          if(!menu.contains(e.target)) menu.classList.remove('mo');
+        });
+        ra.addEventListener('click', function(){
+          ra.disabled = true;
+          fetch('/api/auth/logout', { method:'POST', credentials:'same-origin' })
+            .then(function(){ location.reload(); })
+            .catch(function(){ ra.disabled = false; });
+        });
+      } else {
+        var a = document.createElement('a');
+        a.className = 'vdtop-dn';
+        a.href = '/api/auth/login?next=' + encodeURIComponent(location.pathname + location.search);
+        a.textContent = 'Đăng nhập';
+        phai.appendChild(a);
+      }
+    });
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', dung);
+  else dung();
+})();
+</script>
+<!-- /VDOCTOR TOP HEADER -->
+
+<div class="wrap">
+  <div class="app-header">
+    <button class="back-btn" type="button" id="btnHub" title="Về trang chủ" aria-label="Về trang chủ">‹</button>
+    <div class="icon"><img src="../../../icon.svg" alt="ANAESTHESIA" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'V',style:'display:flex;align-items:center;justify-content:center;width:100%;height:100%;background:#2563EB;color:#fff;border-radius:10px;font-weight:800;font-size:22px'}))"></div>
+    <div class="header-text">
+      <h1>TÍNH MỨC LỌC CẦU THẬN</h1>
+      <p class="header-sub1">CKD-EPI 2021, MDRD, Cockcroft-Gault</p>
+    </div>
+    <span class="net-pill on" id="netPill"><span class="dot"></span><span id="netPillText">Trực tuyến</span></span>
+    <a class="auth-btn hidden" id="authBtn" href="api/auth/login.html">Đăng nhập</a>
+  </div>
+
+  <div class="grid">
+    <div class="col-l">
+      <form class="card" id="frm" autocomplete="off" novalidate="">
+        <div class="sec">Thông tin bệnh nhân</div>
+        <div class="f">
+          <div class="lbl">Creatinin huyết thanh</div>
+          <div class="inp" id="iScr">
+            <input id="scr" inputmode="decimal" placeholder="VD: 98" aria-label="Creatinin huyết thanh">
+            <div class="useg" role="group" aria-label="Đơn vị creatinin">
+              <button type="button" data-u="umol">µmol/L</button><button type="button" data-u="mg">mg/dL</button>
+            </div>
+          </div>
+          <div class="hint" id="hScr"></div>
+        </div>
+        <div class="f">
+          <div class="lbl">Tuổi</div>
+          <div class="inp" id="iAge"><input id="age" inputmode="decimal" placeholder="VD: 65" aria-label="Tuổi"><span class="u">năm</span></div>
+          <div class="hint" id="hAge"></div>
+        </div>
+        <div class="f">
+          <div class="lbl">Giới tính</div>
+          <div class="seg2" id="sex" role="group" aria-label="Giới tính">
+            <button type="button" class="pill" data-s="m">Nam</button><button type="button" class="pill" data-s="f">Nữ</button>
+          </div>
+          <div class="reqmsg" id="sexMsg" hidden="">Vui lòng chọn giới tính</div>
+        </div>
+        <div class="row2">
+          <div class="f">
+            <div class="lbl">Cân nặng</div>
+            <div class="inp" id="iWt"><input id="wt" inputmode="decimal" value="50" class="auto" aria-label="Cân nặng"><span class="u">kg</span></div>
+            <div class="hint" id="hWt"></div>
+          </div>
+          <div class="f">
+            <div class="lbl">Chiều cao</div>
+            <div class="inp" id="iHt"><input id="ht" inputmode="decimal" placeholder="VD: 160" aria-label="Chiều cao"><span class="u">cm</span></div>
+            <div class="hint" id="hHt"></div>
+          </div>
+        </div>
+        <button class="btn" type="submit" id="btnCalc">Tính</button>
+      </form>
+    </div>
+
+    <div class="col-r">
+      <div class="card" id="res" tabindex="-1"></div>
+      <div class="gd2" id="guide"></div>
+      <details class="card" id="fxCard"><summary>Công thức tính và nguồn</summary><div class="in" id="fxBody"></div></details>
+      <div class="note" id="note" style="margin-top:14px"></div>
+      <div class="card">
+        <div class="sec">Lịch sử tra cứu <button class="ol act" type="button" id="btnClearHist">Xóa</button></div>
+        <div id="hist"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<button class="fab" id="btnReset" type="button" aria-label="Nhập lại từ đầu" title="Nhập lại từ đầu">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.3-5.4"></path><path d="M4 4v4.5h4.5"></path></svg>
+</button>
+
+<div class="mask" id="mAgree" role="dialog" aria-modal="true"><div class="modal">
+  <h3>Xác nhận trước khi sử dụng</h3>
+  <p>Công cụ ước tính mức lọc cầu thận (eGFR) và độ thanh thải creatinin (CrCl) theo các công thức đã công bố. Kết quả có sai số so với mức lọc đo thực và chỉ có giá trị khi creatinin ổn định.</p>
+  <p>Kết quả dùng để tham khảo, không thay thế đánh giá lâm sàng của bác sĩ điều trị.</p>
+  <button class="btn" type="button" id="btnAgree">Tôi đã hiểu</button>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const MG = 88.4;                 // 1 mg/dL creatinin = 88,4 µmol/L
+const WT_AUTO = 50;
+const TABS = [
+  {id:'epi', t:'CKD-EPI 2021', chip:'eGFR, mL/phút/1,73 m²'},
+  {id:'mdrd',t:'MDRD', chip:'eGFR, mL/phút/1,73 m²'},
+  {id:'cg',  t:'Cockcroft-Gault', chip:'CrCl, mL/phút'}
+];
+const G = [
+  {g:'G1',min:90,r:'≥ 90',d:'bình thường hoặc tăng'},
+  {g:'G2',min:60,r:'60-89',d:'giảm nhẹ'},
+  {g:'G3a',min:45,r:'45-59',d:'giảm nhẹ đến trung bình'},
+  {g:'G3b',min:30,r:'30-44',d:'giảm trung bình đến nặng'},
+  {g:'G4',min:15,r:'15-29',d:'giảm nặng'},
+  {g:'G5',min:-1,r:'< 15',d:'suy thận'}
+];
+const RT = {L:'Thấp',M:'Vừa',H:'Cao',V:'Rất cao'};
+const A = [{a:'A1',d:'Bình thường đến tăng nhẹ',r:'< 30 mg/g',r2:'< 3 mg/mmol'},{a:'A2',d:'Tăng vừa',r:'30-299 mg/g',r2:'3-29 mg/mmol'},{a:'A3',d:'Tăng nặng',r:'≥ 300 mg/g',r2:'≥ 30 mg/mmol'}];
+// [màu, việc cần làm, số lần theo dõi/năm]; S = sàng lọc, T = điều trị, R = điều trị và kính chuyển
+const KG = [
+ [['L','S','1'],['M','T','1'],['H','R','3']],
+ [['L','S','1'],['M','T','1'],['H','R','3']],
+ [['M','T','1'],['H','T','2'],['V','R','3']],
+ [['H','T','2'],['V','R','3'],['V','R','3']],
+ [['V','R*','3'],['V','R*','3'],['W','R','4+']],
+ [['W','R','4+'],['W','R','4+'],['W','R','4+']]
+];
+const ACT = {S:'Sàng lọc',T:'Điều trị',R:'Điều trị, <span class="nw">kính chuyển</span>','R*':'Điều trị, <span class="nw">kính chuyển*</span>'};
+const GUIDE = `<div class="sec">Chú thích và hướng xử trí</div>
+<details class="card"><summary>Đối tượng cần tầm soát</summary><div class="in">
+<p class="stp">Yếu tố nguy cơ chính</p><ul><li>Tăng huyết áp</li><li>Bệnh tim mạch</li><li>Đái tháo đường</li><li>Béo phì</li></ul>
+<p class="stp">Nhóm nguy cơ khác</p><ul><li>Tiền sử tổn thương thận cấp</li><li>Gia đình có người suy thận, bệnh thận di truyền</li><li>Bệnh cấu trúc đường tiết niệu, sỏi thận tái phát, phì đại tiền liệt tuyến</li><li>Gút, bệnh hệ thống</li><li>Dùng lâu dài thuốc độc với thận: NSAID, lithi, thuốc ức chế calcineurin</li><li>Người cao tuổi</li></ul>
+</div></details>
+<details class="card"><summary>Xét nghiệm và chẩn đoán</summary><div class="in">
+<p class="stp">1. Làm cả hai xét nghiệm</p><ul><li>eGFR tính từ creatinin huyết thanh</li><li>Tỉ số albumin/creatinin niệu (ACR), mẫu nước tiểu ngẫu nhiên là đủ</li></ul>
+<p class="stp">2. Đọc kết quả</p><ul><li>ACR ≥ 3 mg/mmol (≥ 30 mg/g) hoặc eGFR < 60: làm lại sau 3 tháng. NICE gợi ý làm lại eGFR trong 2 tuần nếu eGFR < 60, tùy bệnh cảnh.</li><li>ACR < 3 mg/mmol và eGFR ≥ 60: làm lại ít nhất mỗi năm một lần ở người có nguy cơ.</li></ul>
+<p class="stp">3. Chẩn đoán</p><ul><li>eGFR thấp hoặc ACR cao kéo dài trên 3 tháng thì chẩn đoán bệnh thận mạn.</li><li>Ghi đủ 3 thành phần: (C) Cause - G (GFR) - A (Albuminuria). Ví dụ: Bệnh thận đái tháo đường G3a A2</li><li>Số trong mỗi ô của bảng nguy cơ là số lần nên làm lại eGFR và ACR mỗi năm.</li></ul>
+<p class="stp">Dấu hiệu tổn thương thận khác</p><ul><li>Bất thường cặn lắng nước tiểu, rối loạn chức năng ống thận</li><li>Bất thường trên mô bệnh học hoặc hình ảnh học</li><li>Tiền sử ghép thận</li></ul>
+<p>Tiểu máu vi thể kéo dài: cân nhắc tìm bệnh lý ác tính đường tiết niệu.</p>
+</div></details>
+<details class="card"><summary>Chuyển chuyên khoa Thận</summary><div class="in">
+<ul><li>Nguy cơ suy thận theo KFRE: trên 5% trong 5 năm (G3) hoặc trên 10% trong 2 năm (eGFR < 30)</li>
+<li>eGFR giảm kéo dài từ 25% trở lên kèm chuyển nhóm G trong 12 tháng</li>
+<li>eGFR giảm kéo dài từ 15 mL/phút/1,73 m² mỗi năm trở lên</li>
+<li>ACR ≥ 70 mg/mmol, trừ khi đã biết do đái tháo đường</li>
+<li>ACR > 30 mg/mmol kèm tiểu máu</li>
+<li>Tăng huyết áp kiểm soát kém dù đã dùng ít nhất 4 thuốc</li>
+<li>Nghi bệnh thận di truyền (ví dụ thận đa nang), nghi hẹp động mạch thận</li>
+<li>Sỏi thận tái phát</li>
+<li>Thiếu máu kéo dài (Hb < 10 g/dL) ở G4</li>
+<li>Từng có kali máu trên 6 mmol/L</li></ul>
+</div></details>
+<details class="card"><summary>Kính chuyển hoặc hội chẩn khẩn</summary><div class="in">
+<ul><li>eGFR < 15 mL/phút/1,73 m²</li><li>Tổn thương thận cấp</li><li>Hội chứng thận hư (đạm niệu nhiều, albumin máu thấp)</li><li>Cơn tăng huyết áp: trên 180/120 mmHg</li><li>Nghi bệnh hệ thống ảnh hưởng thận (sarcoidosis, đa u tủy xương)</li></ul>
+<p>Tiểu máu không nhìn thấy kéo dài, không do nhiễm khuẩn tiết niệu, ở người từ 60 tuổi: chuyển tiết niệu theo hướng nghi ung thư, không mặc định là do bệnh thận mạn.</p>
+<p class="src">Tham khảo: KDIGO 2024; NICE NG203; Medscape UK Primary Care Hacks, Identification of CKD in Primary Care (2024).</p>
+</div></details>`;
+
+const FX = {
+ epi:`<div class="fx">eGFR = <b>142</b> x min(Scr/k, 1)^a x max(Scr/k, 1)^-1,200
+      x 0,9938^Tuổi x 1,012 (nếu nữ)
+
+Scr tính bằng mg/dL
+k = 0,7 (nữ), 0,9 (nam)
+a = -0,241 (nữ), -0,302 (nam)</div>
+<p>Công thức không dùng hệ số chủng tộc, được NKF-ASN và KDIGO 2024 khuyến cáo cho người từ 18 tuổi. Kết quả đã chuẩn hoá theo 1,73 m² da, dùng để phân độ bệnh thận mạn.</p>
+<p class="src">Nguồn: Inker LA và cs. N Engl J Med 2021;385:1737-49.</p>`,
+ cg:`<div class="fx">CrCl = (140 - Tuổi) x Cân nặng / (72 x Scr)
+       x 0,85 (nếu nữ)
+
+Scr tính bằng mg/dL
+IBW = 50 (nam) hoặc 45,5 (nữ) + 2,3 x (chiều cao inch - 60)
+AdjBW = IBW + 0,4 x (TBW - IBW)</div>
+<p>Kết quả là độ thanh thải creatinin (mL/phút), không chuẩn hoá theo da, dùng để đối chiếu bảng chỉnh liều thuốc. Không dùng để phân độ bệnh thận mạn.</p>
+<p>Chọn cân nặng: cân nặng thực thấp hơn IBW thì dùng cân nặng thực; không quá 120% IBW thì dùng IBW; trên 120% IBW thì dùng AdjBW. Chưa có chiều cao thì tính theo cân nặng thực.</p>
+<p class="src">Nguồn: Cockcroft DW, Gault MH. Nephron 1976;16:31-41.</p>`,
+ mdrd:`<div class="fx">eGFR = <b>175</b> x Scr^-1,154 x Tuổi^-0,203
+       x 0,742 (nếu nữ)
+
+Scr tính bằng mg/dL (chuẩn IDMS)</div>
+<p>Công thức cũ, ước tính thấp hơn thực tế khi mức lọc trên 60. Giữ lại để đối chiếu với phòng xét nghiệm còn báo theo MDRD.</p>
+<p class="src">Nguồn: Levey AS và cs. Clin Chem 2007;53:766-72.</p>`
+};
+
+/* Lưu trữ */
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const K='vdoctor_mlct_';
+const st={tab:LS.get(K+'tab','epi'),unit:LS.get(K+'unit','umol'),sex:null,wtAuto:true,done:false};
+if(!TABS.some(t=>t.id===st.tab)) st.tab='epi';
+
+const $=id=>document.getElementById(id);
+const num=s=>{s=String(s==null?'':s).trim().replace(',','.');if(s==='')return NaN;const n=Number(s);return isFinite(n)?n:NaN};
+const fmt=(n,d=0)=>isFinite(n)?n.toLocaleString('vi-VN',{minimumFractionDigits:d,maximumFractionDigits:d}):'-';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const gIdx=v=>{const i=G.findIndex(x=>v>=x.min);return i<0?5:i};
+
+/* Công thức */
+const F={
+  epi(s,age,f){const k=f?0.7:0.9,a=f?-0.241:-0.302;return 142*Math.pow(Math.min(s/k,1),a)*Math.pow(Math.max(s/k,1),-1.2)*Math.pow(0.9938,age)*(f?1.012:1)},
+  mdrd(s,age,f){return 175*Math.pow(s,-1.154)*Math.pow(age,-0.203)*(f?0.742:1)},
+  cg(s,age,w,f){return (140-age)*w/(72*s)*(f?0.85:1)},
+  ibw(h,f){return (f?45.5:50)+2.3*(h/2.54-60)}
+};
+
+function read(){
+  const r=num($('scr').value), s=isFinite(r)?(st.unit==='mg'?r:r/MG):NaN;
+  return {s,u:s*MG,age:num($('age').value),sex:st.sex,f:st.sex==='f',wt:num($('wt').value),ht:num($('ht').value)};
+}
+function bad(k,x){
+  if(k==='scr'&&isFinite(x.s)&&(x.s<0.1||x.s>25)) return 'Ngoài khoảng hợp lý (9 đến 2200 µmol/L).';
+  if(k==='age'&&isFinite(x.age)&&(x.age<1||x.age>120)) return 'Tuổi từ 1 đến 120.';
+  if(k==='wt'&&isFinite(x.wt)&&(x.wt<20||x.wt>350)) return 'Cân nặng từ 20 đến 350 kg.';
+  if(k==='ht'&&isFinite(x.ht)&&(x.ht<100||x.ht>250)) return 'Chiều cao từ 100 đến 250 cm.';
+  return '';
+}
+const has=(k,x)=>k==='sex'?!!x.sex:isFinite(x[k==='scr'?'s':k])&&!bad(k,x);
+
+function calc(id,x){
+  const miss=['scr','age','sex'].concat(id==='cg'?['wt']:[]).filter(k=>!has(k,x));
+  if(miss.length) return {ok:false,miss};
+  if(x.age<18) return {ok:false,child:true};
+  if(id==='epi') return {ok:true,v:F.epi(x.s,x.age,x.f)};
+  if(id==='mdrd') return {ok:true,v:F.mdrd(x.s,x.age,x.f)};
+  const o={ok:true,tbw:F.cg(x.s,x.age,x.wt,x.f)};
+  if(has('ht',x)){
+    o.IBW=F.ibw(x.ht,x.f); o.Adj=o.IBW+0.4*(x.wt-o.IBW);
+    o.ibwV=F.cg(x.s,x.age,o.IBW,x.f); o.adjV=F.cg(x.s,x.age,o.Adj,x.f);
+    o.pick = x.wt<o.IBW?'tbw' : x.wt<=1.2*o.IBW?'ibw' : 'adj';
+  } else o.pick='tbw';
+  o.v = o.pick==='ibw'?o.ibwV : o.pick==='adj'?o.adjV : o.tbw;
+  return o;
+}
+
+/* Gợi ý dưới ô nhập */
+function hints(x){
+  const set=(h,box,msg,html)=>{$(h).className='hint'+(msg?' err':'');$(h).innerHTML=msg?esc(msg):(html||'');$(box).classList.toggle('bad',!!msg)};
+  const r=num($('scr').value);
+  set('hScr','iScr',bad('scr',x),isFinite(r)?(st.unit==='mg'?`~ <b>${fmt(r*MG,0)}</b> µmol/L`:`~ <b>${fmt(r/MG,2)}</b> mg/dL`):'');
+  set('hAge','iAge',bad('age',x),isFinite(x.age)&&x.age<18?'<span style="color:var(--red)">Các công thức này dùng cho người từ 18 tuổi.</span>':'');
+  set('hWt','iWt',bad('wt',x),'');
+  set('hHt','iHt',bad('ht',x),has('ht',x)&&has('wt',x)?`BMI <b>${fmt(x.wt/Math.pow(x.ht/100,2),1)}</b>`:'');
+}
+
+const NEED={scr:'creatinin',age:'tuổi',sex:'giới tính',wt:'cân nặng'};
+let last=null;
+function render(){
+  const x=read(); hints(x);
+  const T=TABS.find(t=>t.id===st.tab), o=calc(st.tab,x);
+  let h=`<h2 class="rt">${T.t}</h2><span class="chip">${T.chip}</span>
+    <div class="pills" role="tablist" aria-label="Chọn công thức">${TABS.map(t=>`<button type="button" role="tab" aria-selected="${t.id===st.tab}" class="pill${t.id===st.tab?' on':''}" data-t="${t.id}">${t.t}</button>`).join('')}</div>`;
+  const notes=[];
+  if(!st.done){
+    last=null;
+    h+=`<div class="box"><div class="k">KẾT QUẢ</div><div class="empty">Nhập thông tin rồi bấm Tính.</div>
+      <div class="dash"></div><button type="button" class="ol" id="btnDemo">Điền ca ví dụ</button></div>`;
+    $('res').innerHTML=h; $('note').style.display='none'; $('guide').innerHTML=''; fx(); return;
+  }
+  if(!o.ok){
+    last=null;
+    const msg=o.child?'Các công thức này chỉ dùng cho người từ 18 tuổi.':'Cần nhập: '+o.miss.map(k=>NEED[k]).join(', ')+'.';
+    h+=`<div class="box"><div class="k">KẾT QUẢ</div><div class="empty">${msg}</div>
+      <div class="dash"></div><button type="button" class="ol" id="btnDemo">Điền ca ví dụ</button></div>`;
+    $('res').innerHTML=h; $('note').style.display='none'; $('guide').innerHTML=''; fx(); return;
+  }
+  const v=o.v, gi=gIdx(v);
+  if(st.tab==='cg'){
+    const pn={tbw:'Cân nặng thực',ibw:'Cân nặng lý tưởng',adj:'Cân nặng hiệu chỉnh'}[o.pick];
+    const pk={tbw:x.wt,ibw:o.IBW,adj:o.Adj}[o.pick];
+    h+=`<div class="box"><div class="k">KẾT QUẢ</div>
+      <div class="kv"><span class="l">Độ thanh thải creatinin</span><span class="v big">${fmt(v)}<small>mL/phút</small></span></div>
+      <div class="kv"><span class="l">Cân nặng dùng</span><span class="v">${pn}, ${fmt(pk,1)} kg${o.pick==='tbw'&&st.wtAuto?' (mặc định)':''}</span></div></div>`;
+    const rows=[['tbw','Cân nặng thực',x.wt,o.tbw]];
+    if(o.IBW!=null){rows.push(['ibw','Cân nặng lý tưởng',o.IBW,o.ibwV]);rows.push(['adj','Cân nặng hiệu chỉnh',o.Adj,o.adjV]);}
+    h+=`<div class="blk"><div class="sec">CrCl theo cân nặng</div><div class="tw"><table><thead><tr><th>Cân nặng</th><th>kg</th><th>CrCl<small>mL/phút</small></th></tr></thead><tbody>${
+      rows.map(r=>`<tr class="${r[0]===o.pick?'cur':''}"><td>${r[1]}${r[0]===o.pick?'<br><span class="badge">đang dùng</span>':''}</td><td>${fmt(r[2],1)}</td><td class="b">${fmt(r[3])}</td></tr>`).join('')}</tbody></table></div>
+</div>`;
+    if(o.IBW!=null&&x.ht<152.4) notes.push('Chiều cao dưới 152 cm: cân nặng lý tưởng theo Devine kém tin cậy, cân nhắc dùng cân nặng thực.');
+    if(x.age>=75) notes.push('Người từ 75 tuổi hoặc suy kiệt có ít cơ, CrCl dễ bị ước tính cao hơn thực tế.');
+    if(st.wtAuto) notes.push('Đang dùng cân nặng mặc định 50 kg. Sửa lại theo cân nặng thật của bệnh nhân.');
+  } else {
+    const g=G[gi];
+    const warn = v<15 ? 'eGFR dưới 15: cân nhắc kính chuyển chuyên khoa Thận, đánh giá điều trị thay thế thận.' : v<30 ? 'eGFR dưới 30: cân nhắc kính chuyển chuyên khoa Thận.' : '';
+    h+=`<div class="box"><div class="k">KẾT QUẢ</div>
+      <div class="kv"><span class="l">Mức lọc cầu thận</span><span class="v big">${fmt(v)}<small>mL/phút/1,73 m²</small></span></div>
+      <div class="kv"><span class="l">Phân độ</span><span class="v st">${g.g}, ${g.d}</span></div>
+      ${warn?`<div class="dash"></div><div class="warn">${warn}</div>`:''}</div>`;
+    h+=`<div class="blk"><div class="sec">Phân tầng nguy cơ KDIGO 2024</div><div class="tw"><table>
+      <thead><tr><th>MLCT</th><th class="gd">Mức độ</th>${A.map(a=>`<th>${a.a}<small>${a.d}</small><small>${a.r}</small><small>${a.r2}</small></th>`).join('')}</tr></thead><tbody>${
+      G.map((z,i)=>`<tr class="g${i}${i===gi?' rc':''}"><td class="gl">${z.g}<span class="sm">${z.r}</span>${i===gi?'<span class="badge">hiện tại</span>':''}</td><td class="gd gl">${z.d.charAt(0).toUpperCase()+z.d.slice(1)}</td>${
+        KG[i].map(c=>`<td class="kc ${c[0]}">${ACT[c[1]]}<b>${c[2]}</b></td>`).join('')}</tr>`).join('')}</tbody></table></div>
+      <div class="lg"><span><i style="background:#EEF7EC;border:1.5px solid #79B583"></i>Nguy cơ thấp (nếu không có dấu hiệu bệnh thận khác thì không phải bệnh thận mạn)</span>
+      <span><i style="background:#FDF8E3;border:1.5px solid #E0C24F"></i>Nguy cơ tăng vừa</span><span><i style="background:#FDF0E0;border:1.5px solid #E5A355"></i>Nguy cơ cao</span><span><i class="two"></i>Nguy cơ rất cao</span></div>
+      <p class="src">3, 4+: số lần xét nghiệm eGFR và ACR mỗi năm.<br>Dấu *: tùy phác đồ tại cơ sở, có thể trao đổi thêm với chuyên khoa thận.</p></div>`;
+    if(st.tab==='mdrd'&&v>60) notes.push('MDRD kém chính xác khi mức lọc trên 60, nên ưu tiên CKD-EPI 2021.');
+  }
+  // So sánh 3 công thức
+  const all=TABS.map(t=>({t,o:calc(t.id,x)}));
+  h+=`<div class="blk"><div class="sec">So sánh công thức</div><div class="tw"><table><thead><tr><th>Công thức</th><th>Kết quả</th></tr></thead><tbody>${
+    all.map(({t,o:r})=>`<tr class="go${t.id===st.tab?' cur':''}" data-t="${t.id}"><td>${t.t}${t.id===st.tab?'<br><span class="badge">đang xem</span>':''}</td><td class="b">${r.ok?fmt(r.v)+` <span class="sm" style="display:inline">${t.id==='cg'?'mL/phút':'mL/phút/1,73 m²'}</span>`:'<span class="sm">thiếu dữ liệu</span>'}</td></tr>`).join('')}</tbody></table></div>
+</div>`;
+  $('res').innerHTML=h;
+  $('guide').innerHTML = st.tab==='cg' ? '' : GUIDE;
+  if(notes.length){$('note').style.display='';$('note').innerHTML=`<div class="sec">Lưu ý</div><ul>${notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`}
+  else $('note').style.display='none';
+  fx();
+  last={tab:st.tab,name:T.t,v,g:st.tab==='cg'?'':G[gi].g};
+}
+function fx(){$('fxBody').innerHTML=FX[st.tab]}
+
+/* Lịch sử */
+function snap(){return{scr:$('scr').value,unit:st.unit,age:$('age').value,sex:st.sex,wt:$('wt').value,wtAuto:st.wtAuto,ht:$('ht').value}}
+function restore(s){$('scr').value=s.scr||'';st.unit=s.unit||st.unit;$('age').value=s.age||'';st.sex=s.sex||null;
+  $('wt').value=s.wt||WT_AUTO;st.wtAuto=s.wtAuto!==false&&(!s.wt||+s.wt===WT_AUTO);$('ht').value=s.ht||'';sync()}
+function renderHist(){
+  const H=LS.get(K+'hist',[]);
+  if(!H.length){$('hist').innerHTML='<div class="hempty">Chưa có lịch sử</div>';return}
+  $('hist').innerHTML=H.slice(0,10).map((e,i)=>{const s=e.s,d=new Date(e.t);
+    const info=[s.sex==='f'?'Nữ':s.sex==='m'?'Nam':'',s.age?s.age+' tuổi':'',s.scr?'Cr '+s.scr+' '+(s.unit==='mg'?'mg/dL':'µmol/L'):''].filter(Boolean).join(', ');
+    return `<button class="hi" type="button" data-h="${i}"><span class="tx"><b>${esc(e.name)}${e.g?', '+esc(e.g):''}</b><small>${esc(info)}, ${d.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})} ${d.toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit'})}</small></span><span class="vv">${fmt(e.v)}</span></button>`}).join('');
+}
+function saveHist(){
+  if(!last) return; const H=LS.get(K+'hist',[]); const sn=snap();
+  const key=JSON.stringify([sn.scr,sn.unit,sn.age,sn.sex,sn.wt,sn.ht,last.tab]);
+  if(H[0]&&H[0].key===key) return;
+  H.unshift({t:Date.now(),tab:last.tab,name:last.name,v:last.v,g:last.g,s:sn,key}); LS.set(K+'hist',H.slice(0,10)); renderHist();
+}
+const REQ=[['scr','iScr','Vui lòng nhập creatinin'],['age','iAge','Vui lòng nhập tuổi']];
+function clearReq(k){
+  if(k==='sex'){$('sex').classList.remove('req');$('sexMsg').hidden=true;return}
+  const r=REQ.find(z=>z[0]===k); if(!r) return;
+  if($(r[1]).classList.contains('req')){$(r[1]).classList.remove('req'); if(k==='age')$('age').placeholder='VD: 65'; sync();}
+}
+function validate(){
+  const x=read(), miss=[];
+  REQ.forEach(([k,box,msg])=>{ if(!has(k,x)){ miss.push(k); if($(k).value.trim()==='') $(k).placeholder=msg; $(box).classList.add('req'); } });
+  if(!x.sex){ miss.push('sex'); $('sex').classList.add('req'); $('sexMsg').hidden=false; }
+  if(miss.length){
+    const f=miss[0], el= f==='sex' ? $('sex').querySelector('.pill') : $(f);
+    el.scrollIntoView({behavior:'smooth',block:'center'}); el.focus({preventScroll:true});
+    return false;
+  }
+  return true;
+}
+function calcNow(){
+  if(!validate()) return;
+  st.done=true; render(); saveHist();
+  if(document.activeElement&&document.activeElement.blur) document.activeElement.blur();
+  const r=$('res'); r.scrollIntoView({behavior:'smooth',block:'start'}); r.focus({preventScroll:true});
+}
+
+/* Sự kiện */
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),1800)}
+function sync(){
+  document.querySelectorAll('#sex .pill').forEach(b=>b.classList.toggle('on',b.dataset.s===st.sex));
+  document.querySelectorAll('[data-u]').forEach(b=>b.classList.toggle('on',b.dataset.u===st.unit));
+  $('wt').classList.toggle('auto',st.wtAuto);
+  if(!$('iScr').classList.contains('req')) $('scr').placeholder=st.unit==='mg'?'VD: 1,10':'VD: 98';
+}
+function setTab(id){st.tab=id;LS.set(K+'tab',id);render();if(st.done)saveHist()}
+$('frm').addEventListener('submit',e=>{e.preventDefault();calcNow()});
+$('frm').addEventListener('input',e=>{ if(e.target.id==='wt'){st.wtAuto=false;sync()} clearReq(e.target.id); render(); });
+$('wt').addEventListener('focus',e=>{ if(st.wtAuto){ e.target.placeholder=String(WT_AUTO); e.target.value=''; } });
+$('wt').addEventListener('blur',e=>{ if(e.target.value.trim()===''){e.target.value=WT_AUTO;st.wtAuto=true;sync();render()} });
+document.querySelectorAll('[data-u]').forEach(b=>b.addEventListener('click',()=>{const nu=b.dataset.u;if(nu===st.unit)return;
+  const v=num($('scr').value); if(isFinite(v)) $('scr').value=nu==='mg'?fmt(v/MG,2).replace(/\./g,''):String(Math.round(v*MG));
+  st.unit=nu;LS.set(K+'unit',nu);sync();render()}));
+$('sex').addEventListener('click',e=>{const b=e.target.closest('.pill');if(!b)return;st.sex=b.dataset.s;clearReq('sex');sync();render()});
+$('res').addEventListener('click',e=>{
+  const t=e.target.closest('[data-t]'); if(t){setTab(t.dataset.t);return}
+  if(e.target.id==='btnDemo'){['scr','age','sex'].forEach(clearReq);restore({scr:'132',unit:'umol',age:'68',sex:'f',wt:'72',wtAuto:false,ht:'155'});calcNow()}
+});
+$('hist').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;const it=LS.get(K+'hist',[])[+b.dataset.h];if(!it)return;
+  restore(it.s);st.tab=it.tab;st.done=true;render();toast('Đã nạp lại ca cũ');$('res').scrollIntoView({behavior:'smooth',block:'start'})});
+$('btnClearHist').addEventListener('click',()=>{LS.set(K+'hist',[]);renderHist();toast('Đã xóa lịch sử')});
+$('btnReset').addEventListener('click',()=>{['scr','age','ht'].forEach(i=>$(i).value='');['scr','age','sex'].forEach(clearReq);$('wt').value=WT_AUTO;st.wtAuto=true;st.sex=null;st.done=false;sync();render();
+  window.scrollTo({top:0,behavior:'smooth'});$('scr').focus({preventScroll:true});toast('Đã xóa dữ liệu nhập')});
+$('btnAgree').addEventListener('click',()=>{LS.set(K+'agree',1);$('mAgree').classList.remove('on')});
+
+/* Banner: nhan mang, nut ve trang chu, dang nhap (giong banner hub) */
+function mang(){const on=navigator.onLine!==false;$('netPill').className='net-pill '+(on?'on':'off');$('netPillText').textContent=on?'Trực tuyến':'Ngoại tuyến'}
+window.addEventListener('online',mang);window.addEventListener('offline',mang);mang();
+$('btnHub').addEventListener('click',()=>{try{if(document.referrer&&new URL(document.referrer).origin===location.origin&&new URL(document.referrer).pathname==='/'&&history.length>1){history.back();return}}catch(e){}location.href='/'});
+(function(){
+  const btn=$('authBtn'); btn.href='/api/auth/login?next='+encodeURIComponent(location.pathname);
+  fetch('/api/me',{credentials:'same-origin'}).then(r=>r.ok?r.json():Promise.reject()).then(d=>{
+    const u=(d&&d.user)||null;
+    if(u){btn.classList.add('logged-in');btn.removeAttribute('href');const pic=u.avatar_url||u.picture;
+      btn.innerHTML=(pic&&/^https?:\/\//.test(pic)?'<img class="avatar" src="'+esc(pic)+'" alt="">':'')+'<span>'+esc(u.name||u.email||'Tài khoản')+'</span>';
+      btn.addEventListener('click',()=>{fetch('/api/auth/logout',{method:'POST',credentials:'same-origin'}).then(()=>location.reload())});}
+    else btn.textContent='Đăng nhập';
+    btn.classList.remove('hidden');
+  }).catch(()=>{}); // mo thang mlct.*.workers.dev: khong co /api/me, giu an nut
+})();
+
+sync();render();renderHist();
+// Chạy dưới vdoctor.icu thì hub đã tiêm tuyên bố y khoa chung (#vdpDisclaimerOverlay),
+// không hiện thêm hộp của app để khỏi hỏi hai lần. Mở thẳng mlct.*.workers.dev thì hiện hộp riêng.
+const hoiDongY=()=>{ if(!document.getElementById('vdpDisclaimerOverlay') && !LS.get(K+'agree',0)) $('mAgree').classList.add('on'); };
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',hoiDongY); else setTimeout(hoiDongY,0);
+window.__MLCT={F,calc};
+}
+</script>
+<meta charset="utf-8">
+<!-- Cloudflare Web Analytics — nhúng qua platform-ui-snippet.html nên tự
+     động có mặt trên Hub và mọi app con (không cần gắn riêng từng app). -->
+<script type="module" src="../_external/static.cloudflareinsights.com/beacon.min.js" data-cf-beacon="{&quot;token&quot;: &quot;23b834812090453fa67073d8e8262cfe&quot;}"></script>
+<!-- ============================================================
+     VDOCTOR PLATFORM UI (dùng chung toàn nền tảng — nhúng thẳng vào
+     vdoctor-hub.html VÀ tiêm qua proxy vào mọi app con, xem
+     build_pwa_worker_vdoctor.py hàm proxyApp()/injectPlatformUI()).
+     Gồm: (1) popup tuyên bố y khoa mỗi lần vào app/web, (2) banner
+     nhắc cài PWA sau khi dùng xong 1 lượt tính toán trong app con —
+     bấm "Cài đặt" sẽ điều hướng sang trang cố định /tai-xuong (xem
+     build_pwa_worker_vdoctor.py) thay vì mở modal. Thanh nav chân
+     trang (Trang chủ/Chính sách/Vdoctor/Tải xuống/Thống kê) là 1
+     snippet RIÊNG — xem vdoctor-nav-snippet.html — không nằm trong
+     file này. Toàn bộ CSS/JS ở đây đặt tên tiền tố "vdp-"/"vdp"/"VDP"
+     để không đụng biến/class của từng app con.
+     ============================================================ -->
+<style>
+:root{
+  --vdp-primary:#1f6feb;
+  --vdp-primary-dark:#1757b8;
+  --vdp-card:#ffffff;
+  --vdp-border:#e4e7ec;
+  --vdp-text:#152033;
+  --vdp-muted:#667085;
+  --vdp-warn-bg:#fff8e6;
+  --vdp-warn-text:#7a4b00;
+  --vdp-shadow:0 18px 60px rgba(16,24,40,.20);
+}
+.vdp-overlay{
+  position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;
+  padding:20px;background:rgba(15,23,42,.54);backdrop-filter:blur(4px);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+}
+.vdp-overlay.open{display:flex;}
+/* Logo / ten app o dau trang app-mini: bam la ve trang chu Vdoctor.
+   :focus-visible chu khong phai :focus — the nay gio co tabindex nen bam
+   chuot vao cung "focus", ve vien moi lan bam thi nhin nhu loi. */
+.vdp-ve-nha{cursor:pointer;}
+.vdp-ve-nha:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:6px;}
+.vdp-modal{
+  width:min(620px,100%);max-height:calc(100vh - 40px);overflow:auto;
+  background:var(--vdp-card);border-radius:18px;box-shadow:var(--vdp-shadow);
+  border:1px solid rgba(255,255,255,.4);color:var(--vdp-text);
+}
+.vdp-modal-head{padding:24px 24px 16px;border-bottom:1px solid var(--vdp-border);}
+.vdp-eyebrow{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--vdp-primary);margin-bottom:7px;}
+.vdp-modal-head h2{margin:0;font-size:22px;line-height:1.25;}
+.vdp-modal-body{padding:20px 24px 8px;}
+.vdp-lead{margin:0 0 16px;font-size:15px;line-height:1.65;}
+.vdp-notice{background:var(--vdp-warn-bg);color:var(--vdp-warn-text);border-radius:14px;padding:14px 15px;font-size:14px;line-height:1.55;margin-bottom:18px;}
+.vdp-points{margin:0;padding-left:20px;}
+.vdp-points li{margin:0 0 10px;line-height:1.55;color:#344054;font-size:14px;}
+.vdp-checks{margin-top:18px;border-top:1px solid var(--vdp-border);padding-top:17px;}
+.vdp-check-row{display:flex;gap:11px;align-items:flex-start;margin-bottom:12px;cursor:pointer;user-select:none;}
+.vdp-check-row input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--vdp-primary);flex:0 0 auto;}
+.vdp-check-main{font-weight:700;font-size:14px;line-height:1.5;}
+.vdp-check-sub{display:block;margin-top:2px;color:var(--vdp-muted);font-weight:400;}
+.vdp-modal-actions{display:flex;gap:10px;justify-content:flex-end;padding:16px 24px 24px;}
+/* Nut phu cho cac hop co HAI lua chon. Hub co san lop nay trong file
+   rieng cua no; snippet dung chung thi phai tu mang theo. */
+.vdp-btn-phu{border-radius:12px;padding:11px 16px;font-weight:700;font-size:14px;
+  cursor:pointer;border:1px solid var(--vdp-border);background:transparent;
+  color:inherit;font-family:inherit;flex:0 0 auto;}
+.vdp-btn{border-radius:12px;padding:11px 16px;font-weight:750;font-size:14px;cursor:pointer;border:1px solid var(--vdp-primary);background:var(--vdp-primary);color:#fff;font-family:inherit;}
+.vdp-btn:hover:not(:disabled){background:var(--vdp-primary-dark);border-color:var(--vdp-primary-dark);}
+.vdp-btn:disabled{opacity:.45;cursor:not-allowed;}
+.vdp-modal-x{border:none;background:none;font-size:18px;line-height:1;cursor:pointer;color:var(--vdp-muted);padding:4px;}
+
+@media (max-width:560px){
+  .vdp-modal-head,.vdp-modal-body{padding-left:18px;padding-right:18px;}
+  .vdp-modal-actions{padding-left:18px;padding-right:18px;}
+  .vdp-modal-head h2{font-size:19px;}
+}
+
+/* ── Banner nhắc cài PWA ── */
+.vdp-install-banner{
+  position:fixed;left:0;right:0;bottom:0;z-index:9998;
+  display:none;align-items:flex-start;gap:12px;
+  background:var(--vdp-card);border-top:1px solid var(--vdp-border);
+  box-shadow:0 -8px 28px rgba(16,24,40,.16);
+  padding:16px 44px 16px 16px;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  color:var(--vdp-text);
+  transform:translateY(100%);transition:transform .28s ease;
+}
+.vdp-install-banner.open{display:flex;transform:translateY(0);}
+@media (min-width:560px){
+  .vdp-install-banner{
+    left:auto;right:20px;bottom:20px;max-width:380px;border-radius:16px;border:1px solid var(--vdp-border);
+    box-shadow:var(--vdp-shadow);transform:translateY(18px) scale(.98);opacity:0;
+  }
+  .vdp-install-banner.open{transform:translateY(0) scale(1);opacity:1;}
+}
+.vdp-banner-icon{font-size:26px;line-height:1;flex-shrink:0;}
+.vdp-banner-body{flex:1;min-width:0;}
+.vdp-banner-title{font-weight:800;font-size:14.5px;margin-bottom:2px;}
+.vdp-banner-desc{font-size:12.5px;color:var(--vdp-muted);line-height:1.5;margin-bottom:10px;}
+.vdp-banner-remember{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--vdp-muted);cursor:pointer;user-select:none;margin-bottom:10px;}
+.vdp-banner-remember input{width:14px;height:14px;accent-color:var(--vdp-primary);}
+.vdp-banner-cta{border:none;background:var(--vdp-primary);color:#fff;font-weight:750;font-size:13px;border-radius:10px;padding:8px 14px;cursor:pointer;font-family:inherit;}
+.vdp-banner-cta:hover{background:var(--vdp-primary-dark);}
+.vdp-banner-close{position:absolute;top:10px;right:10px;border:none;background:none;font-size:15px;color:var(--vdp-muted);cursor:pointer;padding:6px;line-height:1;}
+
+/* Modal hướng dẫn cài đặt (vdp-install-*) đã chuyển thành 1 trang cố định
+   /tai-xuong (xem build_pwa_worker_vdoctor.py) — không còn mở modal ở đây
+   nữa, banner bên dưới điều hướng thẳng tới trang đó. */
+
+/* ── Banner báo đổi tên miền (chỉ hiện trên *.workers.dev cũ) ── */
+.vdp-migrate{
+  position:fixed;top:0;left:0;right:0;z-index:10001;
+  display:none;gap:11px;align-items:flex-start;
+  background:linear-gradient(135deg,#0F172A,#1E3A8A);color:#fff;
+  padding:12px 42px 12px 14px;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  box-shadow:0 4px 18px rgba(16,24,40,.28);
+}
+.vdp-migrate.open{display:flex;}
+.vdp-migrate-icon{font-size:20px;line-height:1.15;flex-shrink:0;}
+.vdp-migrate-body{flex:1;min-width:0;}
+.vdp-migrate-title{font-weight:800;font-size:14px;margin-bottom:3px;}
+.vdp-migrate-desc{font-size:12.5px;line-height:1.5;opacity:.93;margin-bottom:9px;}
+.vdp-migrate-cta{
+  display:inline-block;background:#fff;color:#1E3A8A;font-weight:800;font-size:13px;
+  border-radius:9px;padding:8px 14px;text-decoration:none;font-family:inherit;white-space:nowrap;
+}
+.vdp-migrate-cta:hover{background:#EAF1FF;}
+.vdp-migrate-x{
+  position:absolute;top:8px;right:10px;border:none;background:none;color:#fff;opacity:.7;
+  font-size:15px;cursor:pointer;padding:6px;line-height:1;font-family:inherit;
+}
+.vdp-migrate-x:hover{opacity:1;}
+@media (min-width:760px){
+  .vdp-migrate{align-items:center;}
+  .vdp-migrate-body{display:flex;align-items:center;gap:16px;}
+  .vdp-migrate-desc{margin-bottom:0;}
+}
+/* ── Pop-up "Mở bằng trình duyệt" (18/12/2026, vòng 2 19/12/2026) — chỉ
+   khi đang ở trong app trung gian (Zalo, Messenger...). Nằm TRÊN mọi lớp. ── */
+#vdpMoTrinhDuyet{z-index:10003;}
+.vdp-mtd{width:min(440px,100%);position:relative;}
+.vdp-mtd .vdp-modal-head{padding-right:52px;}
+.vdp-mtd-x{position:absolute;top:14px;right:14px;font-size:20px;padding:8px;}
+.vdp-mtd-buoc{margin:2px 0 0;padding-left:22px;display:none;}
+.vdp-mtd-buoc.chon{display:block;}
+.vdp-mtd-buoc li{margin:0 0 9px;line-height:1.55;font-size:14.5px;color:#344054;}
+.vdp-mtd-ghi{margin:10px 0 0;font-size:13.5px;line-height:1.5;color:var(--vdp-warn-text);
+  background:var(--vdp-warn-bg);border-radius:10px;padding:9px 11px;}
+/* Hai che do: "chinh" (moi vao) va "dang-nhap" (bam Dang nhap). */
+.vdp-mtd-dn{display:none;}
+.vdp-mtd.dang-nhap .vdp-mtd-dn{display:block;}
+.vdp-mtd.dang-nhap span.vdp-mtd-dn{display:inline;}
+.vdp-mtd.dang-nhap .vdp-mtd-chinh{display:none;}
+.vdp-mtd .vdp-modal-actions{flex-wrap:wrap;position:sticky;bottom:0;background:var(--vdp-card);
+  border-top:1px solid var(--vdp-border);padding-top:14px;padding-bottom:18px;}
+.vdp-mtd .vdp-modal-actions button{flex:1 1 120px;white-space:nowrap;padding-left:10px;padding-right:10px;}
+</style>
+
+<div class="vdp-overlay" id="vdpDisclaimerOverlay" role="dialog" aria-modal="true" aria-labelledby="vdpDisclaimerTitle">
+  <div class="vdp-modal">
+    <div class="vdp-modal-head">
+      <div class="vdp-eyebrow">Xác nhận trước khi sử dụng</div>
+      <h2 id="vdpDisclaimerTitle">Công cụ hỗ trợ, không thay thế đánh giá lâm sàng</h2>
+    </div>
+    <div class="vdp-modal-body">
+      <p class="vdp-lead">Các thang điểm và gợi ý trên Hỗ trợ LS được thiết kế để <strong>hỗ trợ tra cứu và ra quyết định</strong>, không nên được sử dụng như một chỉ định điều trị độc lập.</p>
+      <ul class="vdp-points">
+        <li><strong>Công cụ chỉ là công cụ.</strong> Một thang điểm không thể phản ánh đầy đủ toàn bộ tình trạng của từng người bệnh.</li>
+        <li><strong>Phác đồ có thể khác nhau giữa các cơ sở.</strong> Không nên áp dụng máy móc một kết quả cho mọi bệnh nhân.</li>
+        <li><strong>Người sử dụng cần tự kiểm chứng và chịu trách nhiệm chuyên môn</strong> khi diễn giải kết quả, bao gồm kiểm tra dữ liệu đầu vào, chống chỉ định và khuyến cáo liên quan.</li>
+      </ul>
+      <div class="vdp-checks">
+        <label class="vdp-check-row">
+          <input type="checkbox" id="vdpProCheck">
+          <span class="vdp-check-main">Tôi xác nhận mình có kiến thức chuyên môn y tế phù hợp để sử dụng và diễn giải kết quả từ công cụ này.</span>
+        </label>
+        <label class="vdp-check-row">
+          <input type="checkbox" id="vdpRememberCheck">
+          <span class="vdp-check-main">Không nhắc lại trên thiết bị này</span>
+        </label>
+      </div>
+    </div>
+    <div class="vdp-modal-actions">
+      <button class="vdp-btn" id="vdpContinueBtn" type="button" disabled="">Tôi hiểu và tiếp tục</button>
+    </div>
+  </div>
+</div>
+
+<!-- Cong dang nhap DUNG CHUNG cho app con. Id co y KHAC
+     #vdpMemberGateOverlay cua vdoctor-hub.html: snippet nay duoc nhet vao
+     chinh hub nua, trung id la hai phan tu cung ten trong mot trang. -->
+<div class="vdp-overlay" id="vdpGateDangNhap" role="dialog" aria-modal="true" aria-labelledby="vdpGateDangNhapTitle">
+  <div class="vdp-modal" style="width:min(420px,100%)">
+    <div class="vdp-modal-head">
+      <div class="vdp-eyebrow" id="vdpGateDangNhapEyebrow">Chỉ dành cho thành viên</div>
+      <h2 id="vdpGateDangNhapTitle">Cần đăng nhập để tiếp tục</h2>
+    </div>
+    <div class="vdp-modal-body">
+      <p class="vdp-lead" id="vdpGateDangNhapLead">Tính năng này chỉ sử dụng cho member, vui lòng
+        đăng nhập bằng Google để tiếp tục sử dụng.</p>
+    </div>
+    <div class="vdp-modal-actions">
+      <button class="vdp-btn-phu" id="vdpGateDangNhapSau" type="button">Để sau</button>
+      <button class="vdp-btn" id="vdpGateDangNhapVao" type="button">Đăng nhập</button>
+    </div>
+  </div>
+</div>
+
+<!-- Pop-up "Mo bang trinh duyet" (18/12/2026, vong 2 19/12/2026 —
+     patch-mo-trinh-duyet-2.py). Hai che do: chinh (moi vao, moi tab mot lan)
+     va dang-nhap (bam Dang nhap, moi lan bam). Chu dien bang JS. -->
+<div class="vdp-overlay" id="vdpMoTrinhDuyet" role="dialog" aria-modal="true" aria-labelledby="vdpMtdTieuDe">
+  <div class="vdp-modal vdp-mtd" id="vdpMtdHop">
+    <button class="vdp-modal-x vdp-mtd-x" id="vdpMtdDong" aria-label="Đóng" type="button">✕</button>
+    <div class="vdp-modal-head">
+      <div class="vdp-eyebrow">Mở bằng trình duyệt</div>
+      <h2 id="vdpMtdTieuDe"><span class="vdp-mtd-chinh">Bạn đang mở ứng dụng trong <span class="vdp-mtd-app">một ứng dụng khác</span></span><span class="vdp-mtd-dn">Vui lòng truy cập bằng trình duyệt để đăng nhập</span></h2>
+    </div>
+    <div class="vdp-modal-body">
+      <div class="vdp-mtd-chinh">
+        <p class="vdp-lead">Trình duyệt bên trong <b class="vdp-mtd-app">ứng dụng này</b> không cài được ứng dụng
+          và không nhận được thông báo bài mới. Mở bằng <b class="vdp-mtd-td">trình duyệt</b> để dùng đầy đủ.</p>
+        <ol class="vdp-mtd-buoc" data-he="ios">
+          <li>Bấm nút <b>•••</b> ở góc màn hình.</li>
+          <li>Chọn <b>Mở bằng trình duyệt</b>.</li>
+          <li>Bấm nút Chia sẻ <b>⬆︎</b> → <b>Thêm vào MH chính</b> để cài app.</li>
+        </ol>
+        <ol class="vdp-mtd-buoc" data-he="android">
+          <li>Bấm nút <b>⋮</b> ở góc trên bên phải.</li>
+          <li>Chọn <b>Mở bằng trình duyệt</b>.</li>
+          <li>Bấm <b>⋮</b> → <b>Cài đặt ứng dụng</b>.</li>
+        </ol>
+      </div>
+      <p class="vdp-lead vdp-mtd-dn">Google không cho đăng nhập bên trong <b class="vdp-mtd-app">ứng dụng này</b>.
+        Bấm <b>Mở trình duyệt</b> để đăng nhập ở đó.</p>
+      <p class="vdp-mtd-ghi" id="vdpMtdGhi" hidden=""></p>
+    </div>
+    <div class="vdp-modal-actions">
+      <button class="vdp-btn-phu" id="vdpMtdThoi" type="button">Để sau</button>
+      <button class="vdp-btn" id="vdpMtdMo" type="button">Mở trình duyệt</button>
+    </div>
+  </div>
+</div>
+<div class="vdp-migrate" id="vdpMigrateBanner" role="alert">
+  <button class="vdp-migrate-x" id="vdpMigrateClose" aria-label="Đóng" type="button">✕</button>
+  <div class="vdp-migrate-icon">📢</div>
+  <div class="vdp-migrate-body">
+    <div>
+      <div class="vdp-migrate-title">Ứng dụng đã chuyển sang địa chỉ mới</div>
+      <div class="vdp-migrate-desc" id="vdpMigrateDesc"></div>
+    </div>
+    <a class="vdp-migrate-cta" id="vdpMigrateCta" href="index.html">Mở địa chỉ mới ›</a>
+  </div>
+</div>
+
+<div class="vdp-install-banner" id="vdpInstallBanner" role="dialog" aria-live="polite">
+  <button class="vdp-banner-close" id="vdpBannerClose" aria-label="Đóng" type="button">✕</button>
+  <div class="vdp-banner-icon">📲</div>
+  <div class="vdp-banner-body">
+    <div class="vdp-banner-title">Cài ứng dụng trên điện thoại</div>
+    <div class="vdp-banner-desc">để dùng công cụ lâm sàng và nhận thông báo về cập nhật điều trị mới nhất!</div>
+    <label class="vdp-banner-remember"><input type="checkbox" id="vdpBannerRememberCheck"> Không nhắc lại</label>
+    <button class="vdp-banner-cta" id="vdpBannerCta" type="button">Cài đặt ›</button>
+  </div>
+</div>
+
+<style>
+/* Khoa cuon dung chung — xem bo dem ngay ben duoi. */
+html.scroll-locked{overflow:hidden;}
+</style>
+<script>
+/* ── KHOÁ CUỘN DÙNG CHUNG ────────────────────────────────────────────
+   Trước đây bốn popup mỗi cái tự bật tắt document.body.style.overflow.
+   Hai popup chồng nhau thì đóng cái sau xoá luôn khoá của cái trước;
+   một popup bị gỡ khỏi DOM mà không chạy nhánh đóng thì khoá nằm lại
+   vĩnh viễn và không có gì gỡ ra được.
+   Bộ đếm này giữ danh sách mã đang khoá, chỉ nhả khi danh sách rỗng.
+   Đặt lớp lên thẻ html chứ không viết inline style lên body, nên đóng
+   popup xong thuộc tính style của body sạch trơn. */
+window.VdoctorKhoaCuon = window.VdoctorKhoaCuon || (function(){
+  /* Dùng object chứ không dùng Set: Set có sẵn ở mọi máy đang hỗ trợ,
+     nhưng object thì không phải nghĩ tới chuyện đó bao giờ nữa. */
+  var dang = {}, dem = 0;
+  function lop(bat){
+    try{ document.documentElement.classList[bat ? 'add' : 'remove']('scroll-locked'); }catch(e){}
+  }
+  return {
+    khoa: function(ma){
+      if(!ma || dang[ma]) return;
+      dang[ma] = 1; dem++; lop(true);
+    },
+    mo: function(ma){
+      if(!ma || !dang[ma]) return;
+      delete dang[ma]; dem--;
+      if(dem <= 0){ dem = 0; lop(false); }
+    },
+    moHet: function(){ dang = {}; dem = 0; lop(false); },
+    dem: function(){ return dem; }
+  };
+})();
+</script>
+<script>
+(function(){
+  'use strict';
+  var LS_DISCLAIMER = 'vdoctor_disclaimer_ack_v1';
+  var LS_BANNER_DISMISS = 'vdoctor_install_banner_dismissed_v1';
+  // Đổi tên miền: địa chỉ chính thức mới + cờ tắt nhắc trong phiên hiện tại
+  // (dùng sessionStorage chứ không localStorage: mỗi lần mở lại app bằng
+  // địa chỉ cũ vẫn nhắc, vì đây là việc bắt buộc phải làm chứ không phải
+  // lời mời có thể bỏ qua vĩnh viễn).
+  var NEW_ORIGIN = 'https://vdoctor.icu';
+  var SS_MIGRATE_DISMISS = 'vdoctor_migrate_dismissed_session';
+  function isLegacyHost(){
+    try{ return /(^|\.)workers\.dev$/i.test(location.hostname); }catch(e){ return false; }
+  }
+  // Cờ theo PHIÊN (sessionStorage) — Hub và mọi app con cùng origin (proxy
+  // qua Hub) nên cùng chia sẻ 1 sessionStorage trong cùng 1 tab: xác nhận 1
+  // lần ở Hub thì đi vào app con trong cùng phiên KHÔNG bị hỏi lại, kể cả khi
+  // không tick "Không nhắc lại" (cái đó chỉ điều khiển việc nhớ VĨNH VIỄN).
+  // Mở tab mới / phiên mới -> sessionStorage rỗng -> hỏi lại như thiết kế gốc.
+  var SS_DISCLAIMER_SESSION = 'vdoctor_disclaimer_ack_session';
+
+  function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
+  function ssGet(k){ try{ return sessionStorage.getItem(k); }catch(e){ return null; } }
+  function ssSet(k, v){ try{ sessionStorage.setItem(k, v); }catch(e){} }
+
+  function isStandalone(){
+    try{
+      return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+    }catch(e){ return false; }
+  }
+
+  /* ============================================================
+     TRONG APP TRUNG GIAN (18/12/2026) — Zalo, Messenger, Facebook...
+     Xem patch-mo-trinh-duyet.py. Chi xet dien thoai: tren may tinh cac
+     app nay mo link bang trinh duyet that. Ban da cai (standalone) thi
+     chac chan khong o trong app nao.
+     Danh sach khop phanLoaiUA() phia may chu; them hai nhanh "khong ro
+     ten": webview Android co "; wv)" va WKWebView iOS khong co "Safari/"
+     (Chrome, Firefox, Edge tren iPhone deu CO "Safari/" nen khong dinh).
+     ============================================================ */
+  function nhanDienTrongApp(){
+    var ua = '';
+    try{ ua = String(navigator.userAgent || ''); }catch(e){}
+    if(!ua) return null;
+    var ios = /iPhone|iPad|iPod/i.test(ua);
+    var android = /Android/i.test(ua);
+    if(!ios && !android) return null;
+    if(isStandalone()) return null;
+    var ten = null;
+    if(/zalo/i.test(ua)) ten = 'Zalo';
+    else if(/FBAN\/Messenger|FB_IAB\/MESSENGER|FB_IAB\/Orca|MessengerForiOS|MessengerLite/i.test(ua)) ten = 'Messenger';
+    else if(/FBAN|FBAV|FB_IAB|FBIOS|FB4A/i.test(ua)) ten = 'Facebook';
+    else if(/Instagram/i.test(ua)) ten = 'Instagram';
+    else if(/TikTok|musical_ly|BytedanceWebview|trill_/i.test(ua)) ten = 'TikTok';
+    else if(/(^|[^a-z])Line\//i.test(ua)) ten = 'LINE';
+    else if(/Telegram/i.test(ua)) ten = 'Telegram';
+    else if(android && /;\s*wv\)/i.test(ua)) ten = '';
+    else if(ios && /AppleWebKit/i.test(ua) && !/Safari\//i.test(ua)) ten = '';
+    if(ten === null) return null;
+    return { ten: ten, he: ios ? 'ios' : 'android' };
+  }
+  var TRONG_APP = nhanDienTrongApp();
+  // App tin (/article...): trong app trung gian KHONG hien pop-up mo trinh
+  // duyet, chi banner moi cai nhu truoc (Sep chot 19/12/2026).
+  var LA_ARTICLE = /^\/article(\/|$)/.test(String(location.pathname || ''));
+
+  /* ============================================================
+     0) TRACKING — đếm lượt vào app (app_open) và lượt dùng công cụ cụ
+     thể (tool_use, target='<app>:<mục>' vd 'thangdiem:chadsvasc'). Ghi
+     vào bảng "events" qua /api/track. Không bắt đăng nhập, không chặn
+     UI khi lỗi mạng/D1 — bắn rồi quên (fire-and-forget).
+     ============================================================ */
+  function appSlugFromPath(){
+    var seg = (location.pathname || '').split('/').filter(Boolean)[0];
+    return seg || 'hub';
+  }
+  function track(eventName, target){
+    try{
+      fetch('/api/track', {
+        method: 'POST',
+        credentials: 'same-origin',
+        keepalive: true,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ event: eventName, target: target })
+      }).catch(function(){});
+    }catch(e){}
+  }
+  track('app_open', appSlugFromPath());
+
+  /* ============================================================
+     1) POPUP TUYÊN BỐ Y KHOA — hiện mỗi lần vào app/web (kể cả app
+     con), trừ khi người dùng đã tick "Không nhắc lại" (lưu vĩnh viễn
+     trên localStorage của thiết bị này). Bắt buộc tick ô "có chuyên
+     môn" mới bấm tiếp tục được — xem file mẫu Sếp gửi.
+     ============================================================ */
+  var disclaimerOverlay = document.getElementById('vdpDisclaimerOverlay');
+  var proCheck = document.getElementById('vdpProCheck');
+  var rememberCheck = document.getElementById('vdpRememberCheck');
+  var continueBtn = document.getElementById('vdpContinueBtn');
+  var disclaimerHandledThisLoad = false;
+  var pendingBannerShow = false;
+  // Danh sách callback chờ popup tuyên bố y khoa đóng lại — dùng bởi modal
+  // onboarding hồ sơ (Analytics V2 Release B, xem khối script riêng chèn
+  // vào vdoctor-hub.html giữa platform-ui và bottom-nav) để không hiện
+  // chồng 2 modal cùng lúc: luôn nhường popup y khoa trước, chỉ hiện
+  // onboarding sau khi popup này đã đóng (hoặc ngay lập tức nếu popup y
+  // khoa không hiện lần này vì đã "không nhắc lại"). Xem
+  // window.VdoctorPlatformUI bên dưới.
+  var disclaimerClosedCallbacks = [];
+
+  // Lan tai trang NAY tuyen bo y khoa co hien khong — khao sat nguoi dung
+  // quay lai (04/11/2026) chi hien khi khong co pop-up nao khac. Khai bao
+  // O DAY (truoc tryShowDisclaimer) chu khong o cho hang doi ben duoi:
+  // tryShowDisclaimer co the chay ngay trong luc IIFE nay dang chay, khai
+  // bao muon hon thi dong "var ... = false" se xoa mat dau vua ghi.
+  var tuyenBoDaHienLanTai = false;
+  // Ghi su kien qua tracker V2. Tuyen bo hien NGAY khi trang vua chay, luc
+  // do tracker (nhung SAU khoi nay) co the chua co -> thu lai toi ~5 giay.
+  function ghiTuyenBo(ten, item){
+    var lan = 0;
+    (function thu(){
+      var T = window.VdoctorTrackerV2;
+      if(T && T.track){ try{ T.track(ten, { item_key: item || null, guiNgay: true }); }catch(e){} return; }
+      if(++lan < 20) setTimeout(thu, 250);
+    })();
+  }
+  function disclaimerShown(){
+    return !!disclaimerOverlay && disclaimerOverlay.classList.contains('open');
+  }
+
+  function tryShowDisclaimer(){
+    // Trong app trung gian chi hien pop-up "Mo bang trinh duyet" (Sep chot
+    // 18/12/2026). Tuyen bo se hien khi ho mo lai bang Safari/Chrome.
+    if(TRONG_APP) return;
+    if(!disclaimerOverlay || disclaimerHandledThisLoad || disclaimerShown()) return;
+    if(lsGet(LS_DISCLAIMER) === '1' || ssGet(SS_DISCLAIMER_SESSION) === '1'){ disclaimerHandledThisLoad = true; return; }
+    if(proCheck) proCheck.checked = false;
+    if(rememberCheck) rememberCheck.checked = false;
+    if(continueBtn) continueBtn.disabled = true;
+    disclaimerOverlay.classList.add('open');
+    tuyenBoDaHienLanTai = true;
+    ghiTuyenBo('disclaimer_view');
+    window.VdoctorKhoaCuon.khoa('tuyen-bo');
+  }
+
+  function closeDisclaimer(){
+    disclaimerOverlay.classList.remove('open');
+    disclaimerHandledThisLoad = true;
+    window.VdoctorKhoaCuon.mo('tuyen-bo');
+    if(pendingBannerShow){ pendingBannerShow = false; actuallyShowBanner(); }
+    if(disclaimerClosedCallbacks.length){
+      var cbs = disclaimerClosedCallbacks.slice();
+      disclaimerClosedCallbacks.length = 0;
+      cbs.forEach(function(fn){ try{ fn(); }catch(e){} });
+    }
+  }
+
+  if(proCheck) proCheck.addEventListener('change', function(){ if(continueBtn) continueBtn.disabled = !proCheck.checked; });
+  if(continueBtn) continueBtn.addEventListener('click', function(){
+    if(!proCheck || !proCheck.checked) return;
+    ssSet(SS_DISCLAIMER_SESSION, '1'); // luôn nhớ trong phiên này, dù có tick "không nhắc lại" hay không
+    if(rememberCheck && rememberCheck.checked) lsSet(LS_DISCLAIMER, '1');
+    ghiTuyenBo('disclaimer_ok', rememberCheck && rememberCheck.checked ? 'nho' : 'phien');
+    closeDisclaimer();
+  });
+
+  // Trigger kép: ngay khi trang vừa vào (thường là do bấm từ Hub, hoặc mở
+  // thẳng PWA) + lưới an toàn 5 giây sau — cả 2 gọi cùng 1 hàm idempotent
+  // nên không lo hiện 2 lần hay xung đột với banner cài đặt bên dưới.
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', tryShowDisclaimer);
+  } else {
+    tryShowDisclaimer();
+  }
+  setTimeout(tryShowDisclaimer, 5000);
+
+  /* ============================================================
+     2) BANNER NHẮC CÀI PWA — chỉ có ý nghĩa trong app con, sau khi
+     người dùng đã dùng xong 1 lượt tính toán (app con tự bắn sự kiện
+     "vdoctor:calc-done" — xem thang-diem-lam-sang.html/renderReview()
+     làm ví dụ). Đợi 15s im lặng rồi mới hiện; tự tắt sau 15s nếu không
+     ai đụng vào; luôn nhường popup tuyên bố y khoa nếu 2 bên trùng lúc.
+     ============================================================ */
+  var banner = document.getElementById('vdpInstallBanner');
+  var bannerRememberCheck = document.getElementById('vdpBannerRememberCheck');
+  var bannerCloseBtn = document.getElementById('vdpBannerClose');
+  var bannerCtaBtn = document.getElementById('vdpBannerCta');
+  var bannerAutoTimer = null;
+  var bannerTriggeredThisLoad = false;
+  // Chặn trường hợp banner được mở NGAY TRONG cùng 1 sự kiện click đang lan
+  // truyền lên document (ví dụ: bấm "Tôi hiểu và tiếp tục" ở popup tuyên bố
+  // -> banner đang chờ tự bật lên -> cùng click đó lan tới listener "click ra
+  // ngoài" của banner bên dưới -> tự tắt ngay lập tức). Chỉ bắt đầu tính
+  // "click ra ngoài" từ tick kế tiếp trở đi, không tính click đã mở banner.
+  var bannerJustOpenedGuard = false;
+
+  function dismissBanner(persist){
+    if(!banner) return;
+    banner.classList.remove('open');
+    clearTimeout(bannerAutoTimer);
+    if(persist || (bannerRememberCheck && bannerRememberCheck.checked)) lsSet(LS_BANNER_DISMISS, '1');
+  }
+
+  function actuallyShowBanner(){
+    if(!banner || (TRONG_APP && !LA_ARTICLE)) return;
+    if(isStandalone() || lsGet(LS_BANNER_DISMISS) === '1') return;
+    if(disclaimerShown()){ pendingBannerShow = true; return; }
+    if(bannerRememberCheck) bannerRememberCheck.checked = false;
+    banner.classList.add('open');
+    bannerJustOpenedGuard = true;
+    setTimeout(function(){ bannerJustOpenedGuard = false; }, 0);
+    bannerAutoTimer = setTimeout(function(){ dismissBanner(false); }, 15000);
+  }
+
+  function scheduleBannerAfterCalc(){
+    if(bannerTriggeredThisLoad) return;
+    bannerTriggeredThisLoad = true;
+    // Đang ở tên miền cũ thì KHÔNG mời cài PWA nữa — cài từ đây sẽ tạo ra 1
+    // icon trỏ mãi về domain cũ, đúng thứ đang muốn người dùng bỏ đi.
+    if(isLegacyHost() || isStandalone() || lsGet(LS_BANNER_DISMISS) === '1') return;
+    setTimeout(actuallyShowBanner, 15000);
+  }
+  // Mỗi app con tự bắn "vdoctor:calc-done" khi vừa tính ra 1 kết quả mới
+  // (vd renderReview() trong thang-diem-lam-sang.html), kèm theo
+  // detail.item = mục cụ thể vừa dùng (vd 'chadsvasc') nếu có. Sự kiện
+  // này vừa để đếm ngược hiện banner cài PWA, vừa để ghi nhận đã dùng
+  // công cụ nào — target log = '<app>:<item>' (vd 'thangdiem:chadsvasc').
+  window.addEventListener('vdoctor:calc-done', function(e){
+    scheduleBannerAfterCalc();
+    var item = (e && e.detail && e.detail.item) ? String(e.detail.item) : '';
+    track('tool_use', appSlugFromPath() + (item ? ':' + item : ''));
+  });
+
+  if(bannerCloseBtn) bannerCloseBtn.addEventListener('click', function(){ dismissBanner(false); });
+  document.addEventListener('click', function(e){
+    if(bannerJustOpenedGuard) return;
+    if(!banner || !banner.classList.contains('open')) return;
+    if(banner.contains(e.target)) return;
+    dismissBanner(false);
+  });
+  // CTA "Cài đặt ›" giờ điều hướng thẳng tới trang cố định /tai-xuong
+  // (thay vì mở modal — xem trang đó trong build_pwa_worker_vdoctor.py,
+  // cũng chính là tab "Tải xuống" trên thanh nav chân trang).
+  if(bannerCtaBtn) bannerCtaBtn.addEventListener('click', function(){
+    var persistChecked = !!(bannerRememberCheck && bannerRememberCheck.checked);
+    dismissBanner(persistChecked);
+    location.href = '/tai-xuong';
+  });
+
+  /* ============================================================
+     4) BÁO ĐỔI TÊN MIỀN — chỉ hiện khi người dùng còn vào bằng địa chỉ
+     CŨ *.workers.dev. Địa chỉ chính thức nay là vdoctor.icu.
+     Trình duyệt cô lập service worker / cache / cookie theo từng origin,
+     nên KHÔNG có cách nào "di cư" bản PWA đã cài: người đã cài từ domain
+     cũ phải gỡ icon và cài lại từ domain mới, còn người dùng web thì chỉ
+     cần đổi bookmark. Vì vậy nội dung nhắc được viết khác nhau cho 2
+     nhóm đó. Giữ nguyên đường dẫn đang xem khi chuyển sang domain mới
+     để không đá người ta về trang chủ.
+     ============================================================ */
+  var migrateBanner = document.getElementById('vdpMigrateBanner');
+  var migrateDesc = document.getElementById('vdpMigrateDesc');
+  var migrateCta = document.getElementById('vdpMigrateCta');
+  var migrateClose = document.getElementById('vdpMigrateClose');
+
+  function hideMigrate(){
+    if(!migrateBanner) return;
+    migrateBanner.classList.remove('open');
+    try{ document.body.style.paddingTop = migratePrevPadTop || ''; }catch(e){}
+    try{ sessionStorage.setItem(SS_MIGRATE_DISMISS, '1'); }catch(e){}
+  }
+  var migratePrevPadTop = '';
+
+  if(migrateBanner && isLegacyHost()){
+    var dismissed = false;
+    try{ dismissed = sessionStorage.getItem(SS_MIGRATE_DISMISS) === '1'; }catch(e){}
+    if(!dismissed){
+      var installed = isStandalone();
+      if(migrateDesc){
+        migrateDesc.textContent = installed
+          ? 'Bạn đang mở bản đã cài từ địa chỉ cũ. Vui lòng gỡ biểu tượng cũ trên màn hình chính và cài lại từ địa chỉ mới để tiếp tục nhận cập nhật.'
+          : 'Địa chỉ cũ vẫn chạy tạm thời nhưng sẽ ngừng dùng. Hãy chuyển sang địa chỉ mới và cập nhật lại bookmark.';
+      }
+      if(migrateCta){
+        // Giữ nguyên trang đang xem (kèm query) khi sang domain mới.
+        var keepPath = (location.pathname || '/') + (location.search || '');
+        migrateCta.setAttribute('href', NEW_ORIGIN + keepPath);
+        migrateCta.textContent = installed ? 'Mở địa chỉ mới để cài lại ›' : 'Chuyển sang địa chỉ mới ›';
+      }
+      migrateBanner.classList.add('open');
+      // Đẩy nội dung trang xuống đúng bằng chiều cao banner để không che
+      // mất header của Hub/app con (banner là position:fixed).
+      try{
+        migratePrevPadTop = document.body.style.paddingTop || '';
+        var applyPad = function(){
+          if(!migrateBanner.classList.contains('open')) return;
+          document.body.style.paddingTop = migrateBanner.offsetHeight + 'px';
+        };
+        applyPad();
+        window.addEventListener('resize', applyPad);
+      }catch(e){}
+    }
+  }
+  if(migrateClose) migrateClose.addEventListener('click', hideMigrate);
+
+  // ── Logo / tên app -> trang chủ Vdoctor (09/09/2026) ─────────────────
+  // Tam app-mini dung chung "banner chuan Vdoctor": .app-header chua .icon
+  // (anh) va .header-text > h1 (ten app). Doan nay bien hai cho do thanh
+  // duong ve trang chu — khong phai sua source cua app con nao, vi chinh
+  // tep nay duoc proxyApp() tiem vao moi app tren duong ve.
+  (function veNha(){
+    // Dang o trang chu roi thi thoi: bam logo de nap lai trang chu la mot
+    // cu nhap phi.
+    if(location.pathname === '/') return;
+
+    var chon = ['.app-header .icon',
+                '.app-header .header-text h1',
+                '.app-header h1'];
+    var ds = [];
+    for(var i = 0; i < chon.length; i++){
+      var n = document.querySelectorAll(chon[i]);
+      for(var j = 0; j < n.length; j++) if(ds.indexOf(n[j]) === -1) ds.push(n[j]);
+    }
+    if(!ds.length) return;
+
+    function di(e){
+      if(e) e.preventDefault();
+      location.href = '/';
+    }
+
+    for(var k = 0; k < ds.length; k++){
+      var el = ds[k];
+      // DA NAM TRONG MOT <a> thi khong dung toi. Day chinh la cach chua
+      // /article ra: header cua app tin dung <a class="icon"
+      // href="/article/"> — co y, de ve trang chu CUA APP TIN. Cuop cu
+      // bam do la lam hong dieu huong cua no. Luat "da co link thi ton
+      // trong link san co" dung cho moi app sau nay, khong phai liet ke
+      // ten app nao.
+      if(el.closest && el.closest('a')) continue;
+      if(el.getAttribute('data-vdp-ve-nha')) continue;
+      el.setAttribute('data-vdp-ve-nha', '1');
+      el.classList.add('vdp-ve-nha');
+      el.setAttribute('title', 'Về trang chủ');
+      // The dong vai link thi phai cu xu nhu link: gan onclick tran vao
+      // mot <div> la lam ra cai nut ma ban phim khong toi duoc va trinh
+      // doc man hinh khong doc ra.
+      el.setAttribute('role', 'link');
+      el.setAttribute('tabindex', '0');
+      el.addEventListener('click', di);
+      el.addEventListener('keydown', function(e){
+        if(e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') di(e);
+      });
+    }
+  })();
+
+  // Lối vào công khai cho code khác trên trang (vd thanh nav chân trang)
+  // kiểm tra đã cài đặt PWA hay chưa.
+  /* ============================================================
+     5) HÀNG ĐỢI POP-UP — xem đầu tệp patch-popup-1.py.
+     Ai muốn hiện thì XIN CHỖ, không tự mở.
+     ============================================================ */
+  var SS_LOI_MOI = 'vdoctor_popup_loi_moi_phien_v1';
+  var hangCho = [];
+  var dangMo = null;
+  var dangChoTuyenBo = false;
+  var daMoLanTai = [];   // ma cac pop-up da mo trong lan tai trang nay
+
+  function daCoLoiMoiTrongPhien(){ return ssGet(SS_LOI_MOI) === '1'; }
+
+  function xetHang(){
+    if(dangMo || !hangCho.length) return;
+    // Nhuong pop-up tuyen bo y khoa. Co co dangChoTuyenBo de khong xep chong
+    // nhieu callback vao cung mot hang doi khi xetHang() duoc goi lai.
+    if(disclaimerShown()){
+      if(dangChoTuyenBo) return;
+      dangChoTuyenBo = true;
+      disclaimerClosedCallbacks.push(function(){
+        dangChoTuyenBo = false;
+        setTimeout(xetHang, 0);
+      });
+      return;
+    }
+    hangCho.sort(function(a, b){ return a.uuTien - b.uuTien; });
+    while(hangCho.length){
+      var y = hangCho.shift();
+      // Da co mot loi moi trong phien nay roi thi cai nay lui sang phien sau.
+      if(y.laLoiMoi && daCoLoiMoiTrongPhien()) continue;
+      dangMo = y.ma;
+      if(y.laLoiMoi) ssSet(SS_LOI_MOI, '1');
+      daMoLanTai.push(y.ma);
+      var daXong = false;
+      var xong = function(){
+        if(daXong) return;
+        daXong = true;
+        dangMo = null;
+        setTimeout(xetHang, 0);
+      };
+      try{ y.mo(xong); }
+      catch(e){ dangMo = null; setTimeout(xetHang, 0); }
+      return;
+    }
+  }
+
+  window.VdoctorHangPopup = {
+    // { ma, uuTien, laLoiMoi, mo(xong) } — PHAI goi xong() khi dong lai,
+    // khong thi hang doi ket vinh vien o cai do.
+    xin: function(y){
+      if(!y || !y.ma || typeof y.mo !== 'function') return;
+      // Trong app trung gian: khong pop-up nao duoc xin cho (18/12/2026).
+      if(TRONG_APP) return;
+      if(dangMo === y.ma) return;
+      for(var i = 0; i < hangCho.length; i++) if(hangCho[i].ma === y.ma) return;
+      hangCho.push({ ma: y.ma, uuTien: y.uuTien || 9,
+                     laLoiMoi: !!y.laLoiMoi, mo: y.mo });
+      xetHang();
+    },
+    dangMo: function(){ return dangMo; },
+    daCoLoiMoiTrongPhien: daCoLoiMoiTrongPhien,
+    // true neu lan tai trang nay da co pop-up nao mo (tru cai ten "tru")
+    // hoac tuyen bo y khoa da hien.
+    daCoPopupLanTai: function(tru){
+      if(tuyenBoDaHienLanTai) return true;
+      for(var i = 0; i < daMoLanTai.length; i++) if(daMoLanTai[i] !== tru) return true;
+      return false;
+    }
+  };
+
+  /* ============================================================
+     5) CỔNG ĐĂNG NHẬP DÙNG CHUNG — app con gọi
+        VdoctorPlatformUI.congDangNhap({...}) khi khách chưa đăng nhập
+        chạm vào thứ đòi đăng nhập.
+     ============================================================ */
+  var gateOv   = document.getElementById('vdpGateDangNhap');
+  var gateVao  = document.getElementById('vdpGateDangNhapVao');
+  var gateSau  = document.getElementById('vdpGateDangNhapSau');
+  var gateLead = document.getElementById('vdpGateDangNhapLead');
+  var gateEye  = document.getElementById('vdpGateDangNhapEyebrow');
+  var gateTit  = document.getElementById('vdpGateDangNhapTitle');
+  var gateQuayVe = null;
+  var gateLeadGoc = gateLead ? gateLead.innerHTML : '';
+  var gateEyeGoc  = gateEye ? gateEye.textContent : '';
+  var gateTitGoc  = gateTit ? gateTit.textContent : '';
+
+  function gateDong(){
+    if(!gateOv) return;
+    gateOv.classList.remove('open');
+    window.VdoctorKhoaCuon.mo('cong-dang-nhap');
+    gateQuayVe = null;
+  }
+  if(gateSau) gateSau.addEventListener('click', gateDong);
+  if(gateOv) gateOv.addEventListener('click', function(ev){
+    if(ev.target === gateOv) gateDong();
+  });
+  if(gateVao) gateVao.addEventListener('click', function(){
+    // Mac dinh quay lai DUNG trang dang dung, ke ca phan ?query — bo no la
+    // nguoi ta dang nhap xong roi lac sang mot trang khac ma khong hieu vi sao.
+    var ve = gateQuayVe || (location.pathname + location.search);
+    location.href = '/api/auth/login?next=' + encodeURIComponent(ve);
+  });
+
+  /* ============================================================
+     6) POP-UP "MỞ BẰNG TRÌNH DUYỆT" — chỉ khi TRONG_APP.
+        · Chế độ chính: tự hiện MỘT lần mỗi tab (sessionStorage), không hiện
+          ở /article. Hai nút: "Tiếp tục" (đóng) và mở trình duyệt.
+        · Chế độ đăng nhập: bấm Đăng nhập -> "Vui lòng truy cập bằng trình
+          duyệt để đăng nhập", nút "Mở trình duyệt" đi thẳng tới trang đăng
+          nhập trong trình duyệt mặc định, "Để sau" đóng. Hiện MỖI lần bấm.
+     ============================================================ */
+  var SS_MTD = 'vdoctor_mo_trinh_duyet_da_hien_v1';
+  var mtdOv = document.getElementById('vdpMoTrinhDuyet');
+  var mtdHop = document.getElementById('vdpMtdHop');
+  var mtdGhi = document.getElementById('vdpMtdGhi');
+  var mtdMo = document.getElementById('vdpMtdMo');
+  var mtdThoi = document.getElementById('vdpMtdThoi');
+  var mtdHe = TRONG_APP ? TRONG_APP.he : 'ios';
+  var mtdCheDo = 'chinh';
+  var mtdDich = '';   // dia chi se mo trong trinh duyet
+
+  function mtdBao(chu){
+    if(!mtdGhi) return;
+    mtdGhi.textContent = chu || '';
+    mtdGhi.hidden = !chu;
+  }
+  function mtdDienChu(){
+    if(!mtdOv) return;
+    var ten = TRONG_APP ? TRONG_APP.ten : '';
+    var ns = mtdOv.querySelectorAll('.vdp-mtd-app');
+    for(var i = 0; i < ns.length; i++){
+      // Tieu de: "trong Zalo". Webview khong ro ten: "trong mot ung dung khac".
+      var laTieuDe = !!(ns[i].closest && ns[i].closest('h2'));
+      ns[i].textContent = ten ? ten : (laTieuDe ? 'một ứng dụng khác' : 'ứng dụng này');
+    }
+    // CHI hien cac buoc cua dung loai may — khong cho bam qua lai.
+    var ol = mtdOv.querySelectorAll('.vdp-mtd-buoc');
+    for(var j = 0; j < ol.length; j++) ol[j].classList.toggle('chon', ol[j].getAttribute('data-he') === mtdHe);
+    // Vong 3: moi may deu noi "trinh duyet" (iPhone van tu mo bang Safari).
+    var td = 'trình duyệt';
+    var tds = mtdOv.querySelectorAll('.vdp-mtd-td');
+    for(var k = 0; k < tds.length; k++) tds[k].textContent = td;
+    var dn = mtdCheDo === 'dang_nhap';
+    if(mtdHop) mtdHop.classList.toggle('dang-nhap', dn);
+    if(mtdThoi) mtdThoi.textContent = 'Để sau';
+    if(mtdMo) mtdMo.textContent = 'Mở trình duyệt';
+  }
+  // lyDo: 'dang_nhap' hoac rong. dich: dia chi mo trong trinh duyet (mac
+  // dinh: trang dang xem; che do dang nhap: trang dang nhap, quay ve trang nay).
+  function moTrinhDuyet(lyDo, dich){
+    if(!mtdOv) return false;
+    mtdCheDo = lyDo === 'dang_nhap' ? 'dang_nhap' : 'chinh';
+    if(dich) mtdDich = dich;
+    else if(mtdCheDo === 'dang_nhap')
+      mtdDich = '/api/auth/login?next=' + encodeURIComponent(location.pathname + location.search);
+    else mtdDich = location.pathname + location.search;
+    mtdDienChu();
+    mtdBao('');
+    if(mtdCheDo === 'chinh') ssSet(SS_MTD, '1');
+    if(!mtdOv.classList.contains('open')){
+      mtdOv.classList.add('open');
+      window.VdoctorKhoaCuon.khoa('mo-trinh-duyet');
+    }
+    return true;
+  }
+  function dongTrinhDuyet(){
+    if(!mtdOv) return;
+    mtdOv.classList.remove('open');
+    window.VdoctorKhoaCuon.mo('mo-trinh-duyet');
+  }
+  function mtdMoNgoai(){
+    var u;
+    try{ u = new URL(mtdDich || location.href, location.href); }catch(e){ u = new URL(location.href); }
+    var dich;
+    if(mtdHe === 'android'){
+      // intent:// KHONG ghim goi nao: he dieu hanh mo trinh duyet MAC DINH
+      // cua may (Sep chot 19/12/2026). App nao chan thi khong co gi xay ra —
+      // loi nhac ben duoi hien ra sau 1,5 giay.
+      dich = 'intent://' + u.host + u.pathname + u.search +
+             '#Intent;scheme=' + u.protocol.replace(':', '') +
+             ';action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;end';
+    }else{
+      // iPhone: x-safari-https:// chay tu iOS 17; app nao chan thi thoi.
+      dich = 'x-safari-' + u.href;
+    }
+    try{ location.href = dich; }catch(e){}
+    setTimeout(function(){
+      if(document.hidden) return;
+      var nut = mtdHe === 'android' ? '⋮' : '•••';
+      mtdBao(mtdCheDo === 'dang_nhap'
+        ? 'Chưa mở được trình duyệt. Bấm ' + nut + ' → Mở bằng trình duyệt, rồi đăng nhập.'
+        : 'Chưa mở được trình duyệt. Bạn làm theo các bước ở trên nhé.');
+    }, 1500);
+  }
+
+  if(mtdOv){
+    var mtdX = document.getElementById('vdpMtdDong');
+    if(mtdX) mtdX.addEventListener('click', dongTrinhDuyet);
+    if(mtdThoi) mtdThoi.addEventListener('click', dongTrinhDuyet);
+    if(mtdMo) mtdMo.addEventListener('click', mtdMoNgoai);
+  }
+
+  if(TRONG_APP){
+    // Nut/link "Dang nhap" (header, the thanh vien...) di thang
+    // /api/auth/login -> Google tra 403 trong webview. Chan o pha bat
+    // (capture) de chay truoc moi xu ly cua trang. Ca o app tin.
+    document.addEventListener('click', function(e){
+      var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+      if(!a) return;
+      var h = String(a.getAttribute('href') || '');
+      if(h.indexOf('/api/auth/login') === -1) return;
+      e.preventDefault();
+      e.stopPropagation();
+      moTrinhDuyet('dang_nhap', h);
+    }, true);
+    // Che do chinh: moi tab MOT lan, va khong o app tin.
+    if(!LA_ARTICLE && ssGet(SS_MTD) !== '1'){
+      if(document.readyState === 'loading'){
+        document.addEventListener('DOMContentLoaded', function(){ moTrinhDuyet(); });
+      }else{
+        moTrinhDuyet();
+      }
+    }
+  }
+
+  window.VdoctorPlatformUI = {
+    isStandalone: isStandalone,
+    // { ten, he } khi dang o trong app trung gian (Zalo, Messenger...), null
+    // khi la trinh duyet that hoac ban da cai.
+    trongApp: function(){ return TRONG_APP; },
+    moTrinhDuyet: moTrinhDuyet,
+    isLegacyHost: isLegacyHost,
+    disclaimerShown: disclaimerShown,
+    onDisclaimerClosed: function(fn){
+      if(typeof fn !== 'function') return;
+      if(disclaimerShown()) disclaimerClosedCallbacks.push(fn);
+      else fn();
+    },
+    // o = { quayVe, tieuDe, loi, nhan }. Thieu truong nao thi dung chu goc.
+    congDangNhap: function(o){
+      // Trong app trung gian Google chan dang nhap — chi ra duong mo trinh duyet.
+      if(TRONG_APP) return moTrinhDuyet('dang_nhap', '/api/auth/login?next=' +
+        encodeURIComponent((o && o.quayVe) || (location.pathname + location.search)));
+      if(!gateOv) return false;
+      o = o || {};
+      gateQuayVe = o.quayVe || null;
+      if(gateEye) gateEye.textContent = o.nhan   || gateEyeGoc;
+      if(gateTit) gateTit.textContent = o.tieuDe || gateTitGoc;
+      if(gateLead) gateLead.innerHTML = o.loi    || gateLeadGoc;
+      gateOv.classList.add('open');
+      window.VdoctorKhoaCuon.khoa('cong-dang-nhap');
+      return true;
+    },
+    dongCongDangNhap: gateDong,
+    // App con hen gio moi cai app ma KHONG phai ban 'vdoctor:calc-done'
+    // gia — app tin dau co "tinh xong mot ket qua" nao de ban. Moi cua
+    // chan cua duong cu giu nguyen; cho=0 nghia la moi ngay.
+    moiCaiApp: function(cho){
+      if(bannerTriggeredThisLoad) return false;
+      bannerTriggeredThisLoad = true;
+      if(isLegacyHost() || isStandalone() || lsGet(LS_BANNER_DISMISS) === '1') return false;
+      var n = (typeof cho === 'number' && cho >= 0) ? cho : 15000;
+      if(n === 0) actuallyShowBanner();
+      else setTimeout(actuallyShowBanner, n);
+      return true;
+    }
+  };
+})();
+</script>
+<!-- ============================================================
+     VDOCTOR TRACKER V2 (Analytics V2 — Release C, 30/08/2026). Dùng
+     CHUNG toàn nền tảng — Hub tự nhúng thẳng bản này (xem
+     inject_tracker_v2() trong build_pwa_worker_vdoctor.py), và được
+     TIÊM vào HTML mọi app con lúc proxy (xem injectTrackerV2() +
+     proxyApp() trong WORKER_TMPL) — giống hệt cơ chế đã dùng cho
+     platform-ui-snippet.html, nên sửa file NÀY rồi build lại là áp
+     dụng cho toàn bộ app con, không cần đụng vào source của từng app.
+
+     Nhiệm vụ: sinh visitor_id/session_id (DÙNG CHUNG 1 khoá localStorage/
+     sessionStorage với modal onboarding ở vdoctor-hub.html — 2 bên luôn
+     ra cùng 1 giá trị vì chạy chung 1 origin vdoctor.icu sau khi proxy),
+     ghi event vào hàng đợi IndexedDB TRƯỚC khi gửi (không mất event khi
+     mất mạng), rồi gửi theo lô qua POST /api/track/batch khi: vừa mở
+     trang, có mạng lại, hàng đợi cục bộ đạt 20 event, hoặc trang chuyển
+     nền. Tự bắn "app_open" ngay khi tải xong — mọi app (Hub + app con)
+     đều được đếm mà KHÔNG cần sửa source riêng của app đó.
+
+     KHÔNG đụng /api/track cũ (route + bảng "events" cũ vẫn chạy song
+     song, xem apiTrack()) — đây là pipeline HOÀN TOÀN MỚI, độc lập.
+     ============================================================ -->
+<script>
+(function(){
+  'use strict';
+  // Chặn tiêm/khởi tạo 2 lần trên cùng 1 trang (vd lỡ nhúng trùng lúc
+  // build) — theo đúng khuyến nghị "idempotency guard toàn cục" trong
+  // VDOCTOR_ANALYTICS_V2_IMPLEMENTATION_PLAN.md mục 12.2.
+  if(window.__VD_ANALYTICS_V2__) return;
+  window.__VD_ANALYTICS_V2__ = true;
+
+  var DB_NAME = 'vdoctor_analytics_v1';
+  var STORE = 'events';
+  var LS_VISITOR = 'vdoctor_visitor_id_v1';   // CHUNG với modal onboarding — không đổi tên riêng
+  var SS_SESSION = 'vdoctor_session_id_v1';   // CHUNG với modal onboarding — không đổi tên riêng
+  var LS_VISITOR_FIRST_SEEN = 'vdoctor_visitor_first_seen_v1'; // CHUNG với modal onboarding — mốc "lần đầu ghé thăm" theo NGÀY LỊCH ĐỊA PHƯƠNG (không phải UTC/ISO), dùng để modal onboarding xác định "quay lại lần 2" cho khách ẩn danh
+  var EVENT_ALLOWLIST = ['app_open','tool_use','login_success','profile_prompt_viewed','profile_completed','share_opened','feedback_sent','article_gate_view','article_read','cheer_click','donate_click','banner_view','banner_click','layout_switch',
+    // Pheu pop-up moi bat thong bao (12/09/2026) — khop voi
+    // ANALYTICS_EVENT_ALLOWLIST trong build_pwa_worker_vdoctor.py.
+    'push_prompt_view','push_prompt_accept','push_prompt_later','push_prompt_deny',
+    // Tuyen bo y khoa (06/11/2026) — tab Pop-up o /thongke dem so lan hien.
+    'disclaimer_view','disclaimer_ok'];
+  var MAX_QUEUE = 1000;                 // giới hạn hàng đợi — vượt thì xoá event CŨ NHẤT trước
+  var MAX_QUEUE_AGE_MS = 7 * 86400000;  // event tồn hơn 7 ngày không gửi được -> bỏ, coi như đã lỗi thời
+  var FLUSH_BATCH_MAX = 50;             // khớp ANALYTICS_BATCH_MAX phía server
+  var FLUSH_ON_QUEUE_SIZE = 20;
+
+  function uuid(){
+    try{ if(window.crypto && crypto.randomUUID) return crypto.randomUUID(); }catch(e){}
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c){
+      var r = Math.random() * 16 | 0, v = c === 'x' ? r : (r & 0x3 | 0x8);
+      return v.toString(16);
+    });
+  }
+  function todayLocalStr(){
+    var d = new Date();
+    function pad(n){ return (n < 10 ? '0' : '') + n; }
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+  function visitorId(){
+    var id = null;
+    try{ id = localStorage.getItem(LS_VISITOR); }catch(e){}
+    if(!id){
+      id = uuid();
+      try{ localStorage.setItem(LS_VISITOR, id); }catch(e){}
+      // Ghi mốc "lần đầu ghé thăm" NGAY khi visitor_id được sinh mới — modal
+      // onboarding (vdoctor-hub.html) đọc lại giá trị này để tính "quay lại
+      // lần 2" cho khách ẩn danh (so sánh với ngày hôm nay, khác ngày lịch
+      // địa phương = coi là lần quay lại kế tiếp).
+      try{ if(!localStorage.getItem(LS_VISITOR_FIRST_SEEN)) localStorage.setItem(LS_VISITOR_FIRST_SEEN, todayLocalStr()); }catch(e){}
+    }
+    return id;
+  }
+  function sessionIdVal(){
+    var id = null;
+    try{ id = sessionStorage.getItem(SS_SESSION); }catch(e){}
+    if(!id){ id = uuid(); try{ sessionStorage.setItem(SS_SESSION, id); }catch(e){} }
+    return id;
+  }
+  function isPwaNow(){
+    try{ return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
+    catch(e){ return false; }
+  }
+  function appSlugFromPath(){
+    var seg = (location.pathname || '').split('/').filter(Boolean)[0];
+    return seg || 'hub';
+  }
+  // Nguồn truy cập — suy đoán tốt nhất có thể (best-effort), KHÔNG chính
+  // xác tuyệt đối: ưu tiên ?utm_source=/?ref= nếu link chia sẻ có gắn sẵn,
+  // sau đó tới document.referrer khác origin (vào từ nơi khác dẫn tới),
+  // còn lại coi là "direct" (gõ thẳng URL/mở từ màn hình chính đã cài PWA).
+  //
+  // Gắn "first-touch" cho CẢ PHIÊN (30/08/2026, theo yêu cầu Sếp): chỉ tính
+  // 1 LẦN DUY NHẤT ở lượt tải trang ĐẦU TIÊN của phiên (sessionStorage —
+  // dùng chung 1 origin vdoctor.icu nên Hub + mọi app con proxy đều đọc
+  // được), rồi ghim lại dùng cho MỌI event còn lại trong cùng phiên. Khi
+  // người dùng vào 1 app con, quay lại trang chủ, rồi vào tiếp app con
+  // khác — những lượt điều hướng NỘI BỘ này KHÔNG được tính lại nguồn (nếu
+  // tính lại sẽ bị đè sai thành "direct"/"referral" vì referrer lúc đó là
+  // chính vdoctor.icu), mà chỉ lấy lại đúng giá trị đã ghim từ đầu phiên.
+  //
+  // NHƯNG: 1 utm_source TƯỜNG MINH trên URL (link Custom Link Sếp tự tạo
+  // và chia sẻ) luôn được ưu tiên VÀ GHI ĐÈ cache cũ (fix 01/09/2026 — trước
+  // đó nếu tab đã có cache từ lượt ghé trước, vd "direct", thì bấm 1 link
+  // ?utm_source=... mới trong CÙNG tab sẽ bị bỏ qua, lượt vào vẫn bị tính
+  // nhầm về nguồn cũ khiến "test link không thấy tăng lượt"). Chỉ nhánh suy
+  // đoán ngầm (direct/referral, không có ?utm_source=/?ref= rõ ràng) mới
+  // dùng cache first-touch như cũ.
+  var SS_SOURCE = 'vdoctor_source_v1';
+  function guessSource(){
+    var explicit = null;
+    try{
+      var qs = new URLSearchParams(location.search || '');
+      explicit = qs.get('utm_source') || qs.get('ref');
+    }catch(e){}
+    if(explicit){
+      // 64 ký tự (khớp ANALYTICS_SOURCE_MAX_LEN phía server) — đủ chứa
+      // utm_source của tính năng Custom Link (vd "ctv2026_zalo_nguyenvana").
+      var explicitResult = String(explicit).slice(0, 64);
+      try{ sessionStorage.setItem(SS_SOURCE, explicitResult); }catch(e){}
+      return explicitResult;
+    }
+    var cached = null;
+    try{ cached = sessionStorage.getItem(SS_SOURCE); }catch(e){}
+    if(cached) return cached;
+    var result = 'direct';
+    try{
+      if(document.referrer){
+        var refOrigin = new URL(document.referrer).origin;
+        if(refOrigin !== location.origin) result = 'referral';
+      }
+    }catch(e){}
+    try{ sessionStorage.setItem(SS_SOURCE, result); }catch(e){}
+    return result;
+  }
+
+  // ── IndexedDB — hàng đợi offline. Mọi thao tác đều best-effort: không có
+  // IndexedDB (trình duyệt cũ/chế độ riêng tư chặn) -> track() vẫn không
+  // throw, chỉ là event không được lưu/gửi, KHÔNG BAO GIỜ được làm hỏng
+  // trải nghiệm chính của app (calculator...). ──
+  var dbPromise = null;
+  function openDb(){
+    if(dbPromise) return dbPromise;
+    dbPromise = new Promise(function(resolve){
+      try{
+        if(!window.indexedDB){ resolve(null); return; }
+        var req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = function(){
+          var db = req.result;
+          if(!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: 'event_id' });
+        };
+        req.onsuccess = function(){ resolve(req.result); };
+        req.onerror = function(){ resolve(null); };
+        req.onblocked = function(){ resolve(null); };
+      }catch(e){ resolve(null); }
+    });
+    return dbPromise;
+  }
+  function idbAdd(ev){
+    return openDb().then(function(db){
+      if(!db) return;
+      return new Promise(function(resolve){
+        try{
+          var tx = db.transaction(STORE, 'readwrite');
+          tx.objectStore(STORE).put(ev);
+          tx.oncomplete = function(){ resolve(); };
+          tx.onerror = function(){ resolve(); };
+        }catch(e){ resolve(); }
+      });
+    });
+  }
+  function idbAll(){
+    return openDb().then(function(db){
+      if(!db) return [];
+      return new Promise(function(resolve){
+        try{
+          var tx = db.transaction(STORE, 'readonly');
+          var req = tx.objectStore(STORE).getAll();
+          req.onsuccess = function(){ resolve(req.result || []); };
+          req.onerror = function(){ resolve([]); };
+        }catch(e){ resolve([]); }
+      });
+    });
+  }
+  function idbDelete(ids){
+    if(!ids || !ids.length) return Promise.resolve();
+    return openDb().then(function(db){
+      if(!db) return;
+      return new Promise(function(resolve){
+        try{
+          var tx = db.transaction(STORE, 'readwrite');
+          var st = tx.objectStore(STORE);
+          ids.forEach(function(id){ try{ st.delete(id); }catch(e){} });
+          tx.oncomplete = function(){ resolve(); };
+          tx.onerror = function(){ resolve(); };
+        }catch(e){ resolve(); }
+      });
+    });
+  }
+  function idbTrim(){
+    // Giới hạn 1.000 event hoặc 7 ngày (xem mục 9 kế hoạch) — chỉ chạy nền,
+    // không chặn track()/flush() nào cả.
+    return idbAll().then(function(all){
+      var now = Date.now();
+      var toDelete = all.filter(function(e){ return (now - e.occurred_at) > MAX_QUEUE_AGE_MS; }).map(function(e){ return e.event_id; });
+      var remainingCount = all.length - toDelete.length;
+      if(remainingCount > MAX_QUEUE){
+        var deletedSet = {};
+        toDelete.forEach(function(id){ deletedSet[id] = true; });
+        var remaining = all.filter(function(e){ return !deletedSet[e.event_id]; })
+          .sort(function(a, b){ return a.occurred_at - b.occurred_at; });
+        var excess = remaining.length - MAX_QUEUE;
+        for(var i = 0; i < excess; i++) toDelete.push(remaining[i].event_id);
+      }
+      if(toDelete.length) return idbDelete(toDelete);
+    }).catch(function(){});
+  }
+
+  // ── Gửi theo lô — xoá khỏi hàng đợi những event server trả accepted/
+  // duplicate/rejected (đã xử lý xong, dù thành công hay bị từ chối, đều
+  // không cần giữ lại nữa — "rejected" ghi lý do ra console rồi bỏ, KHÔNG
+  // retry vô hạn theo đúng mục 9). Lỗi mạng/5xx -> giữ nguyên toàn bộ để
+  // thử lại lần flush kế tiếp. ──
+  var flushing = false;
+  var pendingSinceFlush = 0;
+  function flush(){
+    if(flushing) return Promise.resolve();
+    flushing = true;
+    return idbAll().then(function(all){
+      if(!all.length) return;
+      var batch = all
+        .sort(function(a, b){ return a.occurred_at - b.occurred_at; })
+        .slice(0, FLUSH_BATCH_MAX)
+        .map(function(e){
+          return { event_id: e.event_id, event_name: e.event_name, visitor_id: e.visitor_id, session_id: e.session_id,
+            app_slug: e.app_slug, item_key: e.item_key, source: e.source, is_pwa: e.is_pwa, occurred_at: e.occurred_at };
+        });
+      if(!batch.length) return;
+      return fetch('/api/track/batch', {
+        method: 'POST', credentials: 'same-origin', keepalive: true,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ events: batch })
+      }).then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(data){
+          if(!data || !data.ok || !Array.isArray(data.results)) return; // lỗi mạng/server -> giữ nguyên queue
+          var toDelete = [];
+          data.results.forEach(function(res, i){
+            var item = batch[i];
+            if(!item) return;
+            if(res.status === 'rejected'){
+              try{ console.debug('[vdoctor-tracker-v2] event bi tu choi:', item.event_id, item.event_name, res.reason); }catch(e){}
+            }
+            if(res.status === 'accepted' || res.status === 'duplicate' || res.status === 'rejected'){
+              toDelete.push(item.event_id);
+            }
+          });
+          return idbDelete(toDelete);
+        })
+        .catch(function(){ /* lỗi mạng: giữ nguyên hàng đợi, thử lại lần sau */ });
+    }).then(function(){
+      flushing = false;
+      pendingSinceFlush = 0;
+      idbTrim();
+    }).catch(function(){ flushing = false; });
+  }
+
+  // ── API công khai ──
+  // Tách riêng để track() và trackNgay() dùng CHUNG một hình dạng event —
+  // hai nơi tự dựng lấy thì sớm muộn cũng lệch một trường.
+  function taoEvent(eventName, opts){
+    return {
+      event_id: uuid(),
+      event_name: eventName,
+      visitor_id: visitorId(),
+      session_id: sessionIdVal(),
+      app_slug: opts.app_slug || appSlugFromPath(),
+      item_key: opts.item_key || null,
+      source: opts.source || guessSource(),
+      is_pwa: isPwaNow() ? 1 : 0,
+      occurred_at: Date.now()
+    };
+  }
+
+  // Gửi NGAY, KHÔNG qua IndexedDB. Dành cho sự kiện xảy ra đúng lúc người
+  // dùng rời trang (bấm vào băng tin, bấm link ra ngoài): mọi đường đi qua
+  // hàng đợi đều thua cuộc đua với việc trình duyệt huỷ trang.
+  // Trả về true nếu đã giao cho trình duyệt gửi.
+  function trackNgay(eventName, opts){
+    opts = opts || {};
+    if(EVENT_ALLOWLIST.indexOf(eventName) === -1) return false;
+    try{
+      if(navigator.sendBeacon){
+        var goi = new Blob([JSON.stringify({ events: [taoEvent(eventName, opts)] })],
+                           { type: 'application/json' });
+        if(navigator.sendBeacon('/api/track/batch', goi)) return true;
+      }
+    }catch(e){}
+    // Không dùng được sendBeacon (trình duyệt cũ, hoặc hàng đợi beacon đầy)
+    // -> rơi về đường thường, cố gửi sớm nhất có thể.
+    opts.guiNgay = true;
+    track(eventName, opts);
+    return false;
+  }
+
+  function track(eventName, opts){
+    opts = opts || {};
+    if(EVENT_ALLOWLIST.indexOf(eventName) === -1) return; // lặng lẽ bỏ qua, không throw ra ngoài app đang gọi
+    var ev = taoEvent(eventName, opts);
+    idbAdd(ev).then(function(){
+      pendingSinceFlush++;
+      // guiNgay: dùng cho sự kiện mà ngay sau đó người dùng RỜI TRANG (bấm
+      // vào băng tin, bấm link ra ngoài...). Không có nó thì sự kiện nằm
+      // lại trong hàng đợi tới lần mở trang sau, và nếu người dùng không
+      // quay lại thì mất hẳn. flush() đã dùng keepalive:true nên yêu cầu
+      // vẫn đi trọn vẹn dù trang đang đóng.
+      if(opts.guiNgay) return flush();
+      if(pendingSinceFlush >= FLUSH_ON_QUEUE_SIZE) flush();
+    });
+  }
+
+  window.VdoctorTrackerV2 = {
+    track: track,
+    trackNgay: trackNgay,
+    flush: flush,
+    visitorId: visitorId,
+    sessionId: sessionIdVal
+  };
+
+  // ── Trigger tự động: DÙNG XONG 1 CÔNG CỤ -> tool_use ──────────────────
+  // Mỗi app con tự bắn sự kiện "vdoctor:calc-done" khi vừa tính ra 1 kết
+  // quả mới (vd renderReview() trong thang-diem-lam-sang.html), kèm
+  // detail.item = mục cụ thể vừa dùng (vd 'chadsvasc').
+  //
+  // BỔ SUNG 02/09/2026 — SỬA LỖI "Lượt dùng công cụ" LUÔN BẰNG 0:
+  // Bản V1 (platform-ui-snippet.html) đã lắng nghe sự kiện này từ lâu và
+  // ghi vào bảng "events" cũ, nên biểu đồ V1 vẫn đo đúng. Nhưng khi làm
+  // tracker V2, phần này BỊ BỎ SÓT: 'tool_use' có trong danh sách event
+  // hợp lệ, dashboard V2 cũng có sẵn cột đếm nó, mà KHÔNG CHỖ NÀO bắn ra
+  // -> analytics_events_v2 không bao giờ có dòng tool_use nào -> mọi con
+  // số "Lượt dùng công cụ" của V2 đều là 0. Câu truy vấn không hề sai.
+  //
+  // Dùng CHUNG một tên sự kiện với V1 nên các app con KHÔNG phải sửa gì:
+  // 1 lần tính toán giờ được ghi nhận ở cả 2 hệ, số liệu 2 bên khớp nhau.
+  window.addEventListener('vdoctor:calc-done', function(e){
+    var item = '';
+    try{ item = (e && e.detail && e.detail.item) ? String(e.detail.item) : ''; }catch(err){}
+    track('tool_use', { item_key: item || null });
+  });
+
+  // ── Trigger tự động: mở trang (mọi app, kể cả Hub) -> app_open ngay,
+  // rồi flush (gửi luôn event vừa ghi + mọi event tồn đọng từ phiên trước
+  // nếu lúc đó mất mạng). Có mạng lại / trang chuyển nền -> flush lại. ──
+  track('app_open');
+  flush();
+  window.addEventListener('online', flush);
+  document.addEventListener('visibilitychange', function(){
+    if(document.hidden) flush();
+  });
+})();
+</script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6dfeb2fb8fffcf7',t:'MTc5Nzk1MDgxNA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6dfeb2fb8fffcf7',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>
+
+</body>

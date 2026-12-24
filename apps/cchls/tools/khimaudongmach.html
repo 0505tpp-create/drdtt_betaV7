@@ -1,0 +1,2708 @@
+<!DOCTYPE html><html><head>
+<link rel="icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="shortcut icon" type="image/svg+xml" href="../../../icon.svg">
+<link rel="apple-touch-icon" href="../../../icon.svg">
+<meta charset="utf-8"><meta name="download_date" content="2026-12-22T14:46:53.216Z"/>
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Công cụ phân tích khí máu động mạch, định hướng rối loạn toan kiềm, bù trừ và khoảng trống anion.">
+<meta name="theme-color" content="#2563EB">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="KMDM">
+<title>Phân tích khí máu động mạch</title>
+<style>
+:root{
+  --primary:#0f6fba;--primary-dark:#0a4f8a;--primary-light:#e8f3fc;
+  --accent:#16a085;--danger:#c0392b;--warning:#e67e22;--purple:#7b1fa2;
+  --bg:#EEF4FF;--card:#fff;--border:#E1E8F5;--text:#1a2233;--muted:#6b7a99;
+  --shadow:0 2px 12px rgba(15,111,186,.10)
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  color:var(--text);min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;
+  background-color:#EEF4FF;
+  background-image:linear-gradient(rgba(37,99,235,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(37,99,235,.06) 1px,transparent 1px),radial-gradient(circle at 12% 8%,rgba(37,99,235,.16),transparent 42%),radial-gradient(circle at 92% 0%,rgba(14,165,233,.18),transparent 46%),linear-gradient(160deg,#EEF4FF 0%,#E7EEFC 45%,#DCEBFF 100%);
+  background-size:42px 42px,42px 42px,auto,auto,auto;background-attachment:fixed;
+  overflow-x:hidden;overscroll-behavior-y:contain
+}
+button,input,select{font:inherit}
+button,.clickable,label.seg,details summary{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,details summary:focus-visible{outline:3px solid rgba(15,111,186,.22);outline-offset:2px}
+.applayout{max-width:1040px;margin:0 auto;padding:0 14px;width:100%;flex:1;display:flex;flex-direction:column}
+/* Header: SAO Y banner .app-header cua hub (vdoctor-hub.html) — cung gradient,
+   padding, co chu, icon Vdoctor /../../../icon.svg, nhan Truc tuyen, nut Dang nhap.
+   Duoi vdoctor.icu, hub tiem header mobile mot tang (injectHeader) va lot khoi nay
+   thanh dong tieu de; tren PC khoi nay hien y nhu banner trang chu. (03/12/2026) */
+.app-header{background:linear-gradient(135deg,#0F172A,#1E3A8A);color:#fff;padding:16px 18px;border-radius:14px;margin-top:14px;
+  display:flex;align-items:center;gap:14px;position:relative;box-shadow:0 2px 8px rgba(0,0,0,.18);flex-wrap:nowrap;min-width:0;overflow:hidden}
+.app-header .back-btn{background:none;border:none;padding:0 2px;margin:0 -4px 0 0;color:rgba(255,255,255,.78);font-size:26px;line-height:1;font-weight:300;flex-shrink:0;cursor:pointer;font-family:inherit}
+.app-header .back-btn:hover{color:#fff}
+.app-header .icon{flex-shrink:0;width:44px;height:44px}
+.app-header .icon img{width:100%;height:100%;object-fit:cover;display:block}
+.app-header .header-text{flex:1;min-width:0;padding-right:96px}
+.app-header h1{font-size:clamp(0.95rem,3vw,1.3rem);font-weight:800;letter-spacing:.2px;line-height:1.3;word-break:break-word;margin:0}
+.app-header .header-sub1{font-size:clamp(0.7rem,2vw,0.8rem);opacity:.85;margin:3px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.net-pill{position:absolute;top:16px;right:18px;display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:700;padding:4px 10px;border-radius:999px;letter-spacing:.2px;transition:background .25s,color .25s}
+.net-pill .dot{width:6px;height:6px;border-radius:50%}
+.net-pill.on{background:rgba(34,197,94,.16);color:#86EFAC}
+.net-pill.on .dot{background:#4ADE80;box-shadow:0 0 0 3px rgba(74,222,128,.25);animation:netBlink 1.4s ease-in-out infinite}
+.net-pill.off{background:rgba(148,163,184,.18);color:#CBD5E1}
+.net-pill.off .dot{background:#94A3B8;box-shadow:0 0 0 3px rgba(148,163,184,.2)}
+@keyframes netBlink{0%,100%{opacity:1}50%{opacity:.25}}
+.auth-btn{position:absolute;top:44px;right:18px;display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:700;color:#fff;opacity:.85;text-decoration:none;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.12);transition:opacity .12s ease,background .12s ease;border:none;cursor:pointer;font-family:inherit;max-width:150px;overflow:hidden;white-space:nowrap}
+.auth-btn:hover{opacity:1;background:rgba(255,255,255,.18)}
+.auth-btn.logged-in{padding:3px 10px 3px 3px}
+.auth-btn .avatar{width:20px;height:20px;border-radius:50%;display:block;flex-shrink:0}
+.auth-btn.hidden{display:none}
+@media(max-width:480px){.app-header .header-text{padding-right:84px}}
+.main{display:grid;grid-template-columns:380px 1fr;min-height:calc(100vh - 112px);margin-top:14px;overflow:hidden;border-radius:14px;background:rgba(255,255,255,.72);box-shadow:var(--shadow);border:1px solid rgba(225,232,245,.9)}
+.left-panel{background:var(--card);border-right:1px solid var(--border);padding:20px;overflow-y:auto}
+.right-panel{padding:24px;overflow-y:auto;background:transparent;display:flex;flex-direction:column}
+.section-title{font-size:12px;font-weight:800;letter-spacing:.55px;text-transform:uppercase;color:#64748B;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+.section-title:before{content:'';width:8px;height:8px;border-radius:50%;background:linear-gradient(135deg,#0EA5E9,#2563EB);flex-shrink:0}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-group{margin-bottom:14px}
+.form-group.full{grid-column:1/-1}
+label.field-label{display:block;font-size:.82rem;font-weight:650;color:var(--text);margin-bottom:5px}
+.unit{font-weight:400;color:var(--muted);font-size:.78rem}
+input[type=number],select{
+  width:100%;padding:10px 11px;border:1.5px solid var(--border);border-radius:8px;font-size:16px;color:var(--text);background:#fafbfd;transition:border-color .18s,background .18s,box-shadow .18s
+}
+input[type=number]:focus,select:focus{border-color:var(--primary);background:#fff;box-shadow:0 0 0 3px rgba(15,111,186,.08);outline:none}
+.field-hint{font-size:.72rem;color:var(--muted);line-height:1.45;margin-top:5px}
+.input-details{grid-column:1/-1;border:1px solid var(--border);border-radius:9px;background:#f8fafc;margin:-2px 0 14px;overflow:hidden}
+.input-details summary{padding:10px 11px;font-size:.76rem;font-weight:750;color:#52627d;list-style:none;display:flex;align-items:center;justify-content:space-between}
+.input-details summary::-webkit-details-marker{display:none}.input-details summary:after{content:'⌄';font-size:.95rem;color:var(--muted)}
+.input-details[open] summary:after{transform:rotate(180deg)}.input-details .inner{padding:2px 10px 10px}.input-details .form-group{margin-bottom:8px}
+.divider{border-top:1px solid var(--border);margin:16px 0 14px}
+.segmented{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg{border:1.5px solid var(--border);border-radius:9px;padding:8px 6px;text-align:center;font-size:.78rem;font-weight:650;color:var(--muted);background:#f8fafc;transition:all .15s;user-select:none}
+.seg:hover{border-color:var(--primary);background:var(--primary-light);color:var(--primary)}
+.seg.active{border-color:var(--primary);background:var(--primary);color:#fff;box-shadow:0 2px 8px rgba(15,111,186,.18)}
+.calc-btn{width:100%;padding:13px;background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;border:none;border-radius:10px;font-size:1rem;font-weight:750;letter-spacing:.35px;margin-top:8px;transition:all .2s;box-shadow:0 3px 10px rgba(15,111,186,.3)}
+.calc-btn:hover{transform:translateY(-1px);box-shadow:0 5px 16px rgba(15,111,186,.4)}
+.calc-btn:active{transform:translateY(0)}
+.wizard-field{cursor:pointer;background:#fff!important;padding-right:36px!important}.wizard-field-wrap{position:relative}.wizard-field-wrap:after{content:'›';position:absolute;right:12px;bottom:8px;color:var(--primary);font-size:1.35rem;font-weight:800;pointer-events:none}.wizard-field:focus{caret-color:transparent}.wizard-field::placeholder{color:#94a3b8}
+.wizard-modal[hidden]{display:none}.wizard-modal{position:fixed;inset:auto;top:0;left:0;width:100vw;height:100vh;height:100dvh;z-index:5000;background:rgba(15,23,42,.58);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:16px;overflow:hidden;overscroll-behavior:contain;isolation:isolate}.wizard-sheet{width:min(460px,100%);height:min(360px,calc(100% - 2px));display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;overflow:hidden;background:#fff;border-radius:17px;box-shadow:0 24px 70px rgba(15,23,42,.34);animation:wizardIn .18s ease}.wizard-sheet[data-view="choice"]{height:min(430px,calc(100% - 2px))}.wizard-sheet[data-view="review"]{height:min(620px,calc(100% - 2px))}.wizard-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 16px 9px}.wizard-head h3{font-size:1.26rem;font-weight:900;letter-spacing:.25px;line-height:1.2;color:#0f172a}.wizard-head-step{font-size:.72rem;font-weight:800;color:#64748b;margin-top:4px}.wizard-close{width:30px;height:30px;flex:0 0 30px;border:0;border-radius:50%;background:#f1f5f9;color:#475569;font-size:1.12rem;line-height:1}.wizard-progress{height:4px;background:#e2e8f0;margin:0 16px;border-radius:99px;overflow:hidden}.wizard-progress span{display:block;height:100%;width:12.5%;background:linear-gradient(90deg,#0ea5e9,#2563eb);border-radius:inherit;transition:width .2s ease}.wizard-body{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18px 16px 12px}.wizard-question{font-size:1.14rem;line-height:1.35;margin-bottom:12px}.wizard-help{font-size:.75rem;color:#64748b;line-height:1.45;margin:-6px 0 12px}.wizard-value-wrap{display:flex;align-items:center;border:1.5px solid #bfdbfe;border-radius:11px;background:#f8fbff;overflow:hidden}.wizard-value-wrap:focus-within{border-color:var(--primary);box-shadow:0 0 0 3px rgba(37,99,235,.08)}.wizard-value{flex:1;min-width:0;border:0!important;background:transparent!important;font-size:1.35rem!important;font-weight:800;padding:13px!important;box-shadow:none!important}.wizard-unit{padding-right:13px;font-size:.76rem;color:#64748b;font-weight:700}.wizard-error{min-height:17px;margin-top:7px;color:#b91c1c;font-size:.72rem;font-weight:700}.wizard-actions{position:relative;z-index:5;min-height:58px;display:grid!important;grid-template-columns:minmax(0,104px) minmax(0,122px);justify-content:end;align-items:center;gap:8px;padding:10px 16px 14px;border-top:1px solid #e8edf4;background:#fff;box-shadow:0 -5px 14px rgba(15,23,42,.035);visibility:visible!important}.wizard-actions button{display:block!important;width:100%;min-width:0;border-radius:9px;padding:9px 12px;font-size:.8rem;font-weight:800;visibility:visible!important;opacity:1!important}.wizard-back{border:1px solid #dbe3ef;background:#fff;color:#52627d}.wizard-next{border:0;background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;box-shadow:0 2px 8px rgba(15,111,186,.22)}.wizard-choice{display:grid;gap:7px}.wizard-choice button{display:flex;align-items:center;justify-content:space-between;text-align:left;padding:11px 12px;border:1px solid #dbe3ef;background:#fff;border-radius:10px;font-size:.83rem;font-weight:750;color:#334155}.wizard-choice button.active{border-color:var(--primary);background:var(--primary-light);color:var(--primary)}.wizard-choice button.active:after{content:'✓';width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:#16a34a;color:#fff;font-size:.66rem}.review-list{display:grid;gap:6px}.review-row{appearance:none;width:100%;display:grid;grid-template-columns:minmax(78px,.7fr) minmax(0,1.3fr) 16px;align-items:center;gap:9px;border:1px solid #e2e8f0;border-radius:9px;padding:9px 10px;background:#f8fafc;text-align:left;color:inherit;transition:border-color .14s,background .14s}.review-row:hover,.review-row:focus-visible{border-color:#bfdbfe;background:#f3f8ff}.review-row.has-issue{border-color:#fecaca;background:#fff7f7}.review-row .review-label{font-size:.7rem;color:#64748b;font-weight:750;line-height:1.3}.review-row .review-value{min-width:0;font-size:.84rem;color:#0f172a;font-weight:800;text-align:left;line-height:1.35;overflow-wrap:anywhere}.review-row.has-issue .review-value{color:#b91c1c}.review-chevron{width:16px;height:16px;color:var(--primary);display:grid;place-items:center}.review-row.has-issue .review-chevron{color:#b91c1c}.review-chevron svg{width:14px;height:14px;display:block}.review-note{font-size:.69rem;line-height:1.4;color:#64748b;margin-top:9px}.wizard-open{overflow:hidden;touch-action:none}.wizard-inline-start{width:100%;margin-top:10px;border:1.5px solid #bfdbfe;background:#eff6ff;color:#1d4ed8;border-radius:9px;padding:9px 10px;font-size:.78rem;font-weight:800}
+@keyframes wizardIn{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;height:60vh;color:var(--muted);text-align:center}
+.empty-state .icon{font-size:54px;margin-bottom:14px;opacity:.48}
+.empty-state p{font-size:.96rem;line-height:1.55;max-width:420px}
+.hero{background:#fff;border:1.5px solid #cfe2f4;border-radius:14px;padding:17px 18px;margin-bottom:14px;box-shadow:var(--shadow);position:relative;overflow:hidden;scroll-margin-top:10px}
+.hero:focus{outline:none}.hero:focus-visible{box-shadow:0 0 0 3px rgba(15,111,186,.18),var(--shadow)}
+.hero:before{content:'';position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--primary)}
+.hero.danger:before{background:var(--danger)}
+.hero.warning:before{background:var(--warning)}
+.hero .eyebrow{font-size:.69rem;font-weight:800;letter-spacing:.85px;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.hero h2{font-size:1.4rem;line-height:1.3;color:var(--primary)}
+.hero.danger h2{color:var(--danger)}
+.hero.warning h2{color:#a95d10}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-bottom:14px}
+.stat-card{background:#fff;border:1.5px solid var(--border);border-radius:11px;padding:12px 13px;min-width:0}
+.stat-card .label{font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.65px;color:var(--muted);margin-bottom:5px}
+.stat-card .value{font-size:1.08rem;font-weight:800;color:var(--primary);line-height:1.25;overflow-wrap:anywhere}
+.stat-card .sub{font-size:.72rem;color:var(--muted);margin-top:4px;line-height:1.4}
+.stat-card.warn{border-left:3px solid var(--warning)}.stat-card.warn .value{color:#b46610}.stat-card.danger{border-left:3px solid var(--danger)}.stat-card.danger .value{color:var(--danger)}.stat-card.purple{border-left:3px solid var(--purple)}.stat-card.purple .value{color:var(--purple)}
+.quality-row{display:flex;align-items:center;margin:2px 0 7px}
+.quality-badge{display:inline-flex;align-items:center;gap:4px;border:1px solid #b7e4d3;background:#ecfdf5;color:#08785f;border-radius:999px;padding:3px 6px 3px 4px;font-size:.6rem;font-weight:800;line-height:1}
+.quality-badge .quality-icon{width:12px;height:12px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#16a085;color:#fff;flex:0 0 12px}
+.quality-badge svg{width:8px;height:8px;display:block}
+.quality-badge.invalid{border-color:#f4b8b8;background:#fff1f1;color:#a52b25}.quality-badge.invalid .quality-icon{background:var(--danger)}
+.mini-badge{display:inline-flex;align-items:center;vertical-align:middle;margin-left:5px;border:1px solid #b7e4d3;background:#ecfdf5;color:#08785f;border-radius:999px;padding:2px 5px;font-size:.55rem;font-weight:800;line-height:1.1;white-space:nowrap}
+.measurement{display:flex;align-items:flex-start;gap:6px;margin-top:7px;font-weight:750}.measurement svg{width:16px;height:16px;flex:0 0 16px;margin-top:1px}.measurement.ok{color:#08785f}.measurement.warn{color:#a33a2f}
+.card{background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:15px 16px;margin-bottom:12px;box-shadow:0 1px 5px rgba(15,111,186,.04)}
+.card-title{font-size:.78rem;font-weight:800;letter-spacing:.55px;text-transform:uppercase;color:#475569;margin-bottom:10px;display:flex;align-items:center;gap:7px}
+.card-title .dot{width:7px;height:7px;border-radius:50%;background:var(--primary)}
+.method-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.method-block{border:1px solid var(--border);border-radius:9px;background:#f8fafc;padding:9px 10px;min-width:0}
+.method-block h4{font-size:.72rem;color:#475569;margin:0 0 5px;text-transform:uppercase;letter-spacing:.35px}
+.method-block p{font-size:.73rem;line-height:1.48;color:#475569;margin:0 0 4px}.method-block p:last-child{margin-bottom:0}
+.method-block code{display:inline;font-family:'SFMono-Regular',Consolas,monospace;background:#eef2f7;color:#26364c;border-radius:4px;padding:1px 4px;font-size:.69rem;overflow-wrap:anywhere}
+.method-details summary{background:#fff;color:#475569}.method-details[open] summary{background:#f8fafc}.method-details .formula-body{padding:12px}.method-details .method-grid{margin-bottom:0}
+.principle-list{list-style:none;counter-reset:principle;display:grid;grid-template-columns:1fr;gap:0;margin:0;padding:0;border-top:1px solid var(--border)}
+.principle-list li{counter-increment:principle;position:relative;border:0;border-bottom:1px solid var(--border);border-radius:0;background:#fff;padding:11px 4px 11px 34px;font-size:.76rem;line-height:1.5;color:#475569}
+.principle-list li:before{content:counter(principle);position:absolute;left:3px;top:11px;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--primary);color:#fff;font-size:.65rem;font-weight:800}
+.usage-limits{background:#fff;margin-top:14px}.usage-limits-title{font-size:.72rem;font-weight:850;letter-spacing:.55px;color:#475569;margin-bottom:2px}.usage-limit-row{padding:10px 0;border-bottom:1px solid var(--border);font-size:.74rem;line-height:1.52;color:#475569}.usage-limit-row:last-child{border-bottom:0;padding-bottom:0}.usage-limit-row strong{font-weight:800;color:#334155}
+.method-note{font-size:.74rem;line-height:1.5;border-radius:9px;padding:9px 10px;margin-top:7px;border:1px solid}
+.method-note strong{font-weight:800}.method-note.blue{background:#f2f8ff;border-color:#d5e6f7;color:#225f8e}.method-note.amber{background:#fff9ec;border-color:#f1dfb6;color:#79510d}.method-note.red{background:#fff3f3;border-color:#f2cccc;color:#922b24}
+.bullets{padding-left:18px}.bullets li{font-size:.85rem;line-height:1.55;margin-bottom:6px}.bullets li:last-child{margin-bottom:0}
+.alert{border-radius:10px;padding:11px 13px;margin-bottom:8px;font-size:.82rem;line-height:1.5;border:1px solid}.alert:last-child{margin-bottom:0}
+.alert.red{background:#fff3f3;border-color:#f2cccc;color:#9e2e24}.alert.amber{background:#fff9ec;border-color:#f1dfb6;color:#8a5a0a}.alert.blue{background:#f2f8ff;border-color:#d5e6f7;color:#225f8e}.alert.green{background:#f0faf6;border-color:#ccecdf;color:#176e5b}
+.alert.data-caution{background:#fee2e2;border-color:#ef4444;color:#991b1b;box-shadow:inset 4px 0 0 #dc2626}
+details.formula{background:#fff;border:1.5px solid var(--border);border-radius:12px;margin-bottom:12px;overflow:hidden}
+details.formula summary{list-style:none;padding:13px 15px;font-size:.82rem;font-weight:800;color:#475569;display:flex;align-items:center;justify-content:space-between}
+details.formula summary::-webkit-details-marker{display:none}details.formula summary:after{content:'⌄';font-size:1rem;color:var(--muted);transition:transform .15s}details.formula[open] summary:after{transform:rotate(180deg)}
+.formula-body{border-top:1px solid var(--border);padding:13px 15px;font-size:.79rem;line-height:1.58;color:#475569}.formula-body code{font-family:'SFMono-Regular',Consolas,monospace;background:#f1f5f9;padding:2px 5px;border-radius:5px;font-size:.76rem}.formula-body p{margin-bottom:7px}.formula-body p:last-child{margin-bottom:0}
+.sources a{color:var(--primary);font-weight:650;text-decoration:none}.sources a:hover{text-decoration:underline}.sources li{margin-bottom:7px}
+.error-msg{background:#fdf0f0;border:1.5px solid var(--danger);border-radius:10px;padding:14px 18px;color:var(--danger);font-weight:650;font-size:.88rem;line-height:1.5}
+.footer-note,.footer-note-panel{font-size:11.5px;color:var(--muted);text-align:center;line-height:1.6}.footer-note{margin-top:auto;padding:24px 14px 18px}.footer-note-panel{margin-top:auto;padding:28px 10px 8px}.footer-note p,.footer-note-panel p{margin:0 auto 5px;max-width:520px}.footer-note a,.footer-note-panel a{color:var(--accent);font-weight:700;text-decoration:underline}
+@media(min-width:781px){.footer-note{display:none}}@media(max-width:780px){.footer-note-panel{display:none}}
+.ptr-indicator{position:fixed;top:0;left:50%;width:38px;height:38px;border-radius:50%;background:#fff;box-shadow:0 4px 14px rgba(15,23,42,.18);display:flex;align-items:center;justify-content:center;z-index:4000;opacity:0;pointer-events:none;transform:translate(-50%,-60px)}.ptr-indicator.visible{opacity:1}.ptr-indicator.animate{transition:transform .2s ease,opacity .2s ease}.ptr-spinner{width:20px;height:20px;border:2.5px solid var(--border);border-top-color:var(--accent);border-radius:50%}.ptr-spinner.spin{animation:ptrSpin .7s linear infinite}@keyframes ptrSpin{to{transform:rotate(360deg)}}
+#update-banner{display:none;position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:4000;background:var(--text);color:#fff;padding:10px 12px 10px 16px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.3);align-items:center;gap:12px;font-size:.82rem;white-space:nowrap}#update-banner.show{display:flex}#update-banner button{background:#ffe066;color:#1a2233;border:none;border-radius:7px;padding:7px 12px;font-weight:800;font-size:.78rem;cursor:pointer}
+#fab-reset{position:fixed;bottom:20px;right:16px;z-index:1000;width:48px;height:48px;border-radius:50%;border:none;background:linear-gradient(135deg,#1D4ED8,#2563EB);color:#fff;font-size:1.22rem;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(29,78,216,.4);transition:box-shadow .18s,transform .15s}
+#fab-reset:hover{box-shadow:0 6px 20px rgba(29,78,216,.55);transform:scale(1.08)}#fab-reset:active{transform:scale(.95)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,18px);background:#0f172a;color:#fff;border-radius:999px;padding:8px 14px;font-size:.78rem;font-weight:650;opacity:0;pointer-events:none;transition:all .2s;z-index:1500;box-shadow:0 5px 18px rgba(15,23,42,.25)}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:780px){
+ .applayout{padding:0 10px}.main{grid-template-columns:1fr;overflow:visible;min-height:auto;background:transparent;border:none;box-shadow:none}.left-panel{padding:16px 14px;border-right:none;border-radius:14px;border:1px solid var(--border);box-shadow:var(--shadow)}.right-panel{padding:14px 0 0}.empty-state{height:auto;min-height:240px}.stats{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}.hero h2{font-size:1.22rem}.footer-note{padding-bottom:78px}.wizard-modal{align-items:center;padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom))}.wizard-sheet{width:100%;border-radius:15px}.wizard-head{padding:14px 14px 8px}.wizard-progress{margin:0 14px}.wizard-body{padding:16px 14px 10px}.wizard-actions{grid-template-columns:minmax(0,96px) minmax(0,116px);padding:9px 14px max(11px,env(safe-area-inset-bottom))}.wizard-question{font-size:1.08rem}.wizard-actions button{padding:9px 10px}
+}
+@media(max-width:430px){.form-grid{grid-template-columns:1fr}.form-group.full{grid-column:auto}.stats,.method-grid,.principle-list{grid-template-columns:1fr}.seg{font-size:.73rem;padding:8px 3px}}
+</style>
+<style id="drdtt-hide-vd-header">
+header.vdtop,
+.vdtop-cho,
+.app-header,
+.app-header-wrap,
+.hub-header-wrap,
+.vdp-install-banner,
+.vdp-banner-backdrop,
+.vdp-install-overlay,
+#vdpInstallBanner,
+#vdpBanner,
+#severe-guide-banner,
+.severe-guide-banner,
+#vdpMigrateBanner,
+.vdp-migrate-banner,
+.assistant-banner,
+.assistant-popup {
+  display: none !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
+}
+html {
+  scroll-padding-top: 18px !important;
+}
+body {
+  padding-top: 16px !important;
+  margin-top: 0 !important;
+}
+.side {
+  top: 16px !important;
+}
+.col-r {
+  top: 16px !important;
+}
+.summary-wrap,
+.appbar {
+  top: 0 !important;
+}
+</style>
+<style id="drdtt-vdp-theme-sync">
+:root, html[data-drdtt-theme="dark"] {
+  --vdp-primary: #7da9c9 !important;
+  --vdp-primary-dark: #5f8fb3 !important;
+  --vdp-card: #111419 !important;
+  --vdp-border: rgba(255,255,255,0.12) !important;
+  --vdp-text: #e6edf3 !important;
+  --vdp-muted: #9aa7b6 !important;
+  --vdp-warn-bg: rgba(125,169,201,0.10) !important;
+  --vdp-warn-text: #b7d2e6 !important;
+  --vdp-shadow: 0 24px 64px rgba(0,0,0,0.58) !important;
+  --vdp-backdrop: rgba(6,8,12,0.72) !important;
+  --vdp-btn-text: #0b0d10 !important;
+}
+html[data-drdtt-theme="light"] {
+  --vdp-primary: #1d5d8c !important;
+  --vdp-primary-dark: #164b73 !important;
+  --vdp-card: #ffffff !important;
+  --vdp-border: #cbd5e1 !important;
+  --vdp-text: #0f172a !important;
+  --vdp-muted: #475569 !important;
+  --vdp-warn-bg: rgba(29,93,140,0.08) !important;
+  --vdp-warn-text: #164b73 !important;
+  --vdp-shadow: 0 20px 50px rgba(15,23,42,0.18) !important;
+  --vdp-backdrop: rgba(15,23,42,0.45) !important;
+  --vdp-btn-text: #ffffff !important;
+}
+html[data-drdtt-theme="slate"] {
+  --vdp-primary: #88a4be !important;
+  --vdp-primary-dark: #6f8ca8 !important;
+  --vdp-card: #2a303c !important;
+  --vdp-border: rgba(216,222,233,0.14) !important;
+  --vdp-text: #dce3ee !important;
+  --vdp-muted: #9aa7ba !important;
+  --vdp-warn-bg: rgba(136,164,190,0.14) !important;
+  --vdp-warn-text: #c2d4e6 !important;
+  --vdp-shadow: 0 24px 64px rgba(0,0,0,0.48) !important;
+  --vdp-backdrop: rgba(18,22,28,0.68) !important;
+  --vdp-btn-text: #181c24 !important;
+}
+html[data-drdtt-theme="night"] {
+  --vdp-primary: #b89f78 !important;
+  --vdp-primary-dark: #9c8460 !important;
+  --vdp-card: #1c1b18 !important;
+  --vdp-border: rgba(255,245,230,0.12) !important;
+  --vdp-text: #ebe6de !important;
+  --vdp-muted: #a8a095 !important;
+  --vdp-warn-bg: rgba(184,159,120,0.12) !important;
+  --vdp-warn-text: #dfd0b8 !important;
+  --vdp-shadow: 0 24px 64px rgba(0,0,0,0.58) !important;
+  --vdp-backdrop: rgba(10,9,8,0.72) !important;
+  --vdp-btn-text: #151412 !important;
+}
+.vdp-overlay {
+  background: var(--vdp-backdrop) !important;
+  backdrop-filter: blur(10px) saturate(130%) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(130%) !important;
+}
+.vdp-modal {
+  background: var(--vdp-card) !important;
+  border: 1px solid var(--vdp-border) !important;
+  border-radius: 18px !important;
+  box-shadow: var(--vdp-shadow) !important;
+  color: var(--vdp-text) !important;
+}
+.vdp-modal .vdp-head,
+.vdp-modal .vdp-modal-head {
+  background: transparent !important;
+  border-bottom: 1px solid var(--vdp-border) !important;
+}
+.vdp-modal .vdp-eyebrow,
+.vdp-modal .vdp-kicker {
+  color: var(--vdp-primary) !important;
+}
+.vdp-modal h2,
+.vdp-modal .vdp-title,
+.vdp-modal strong {
+  color: var(--vdp-text) !important;
+}
+.vdp-modal .vdp-lead,
+.vdp-modal li,
+.vdp-modal label,
+.vdp-modal p {
+  color: var(--vdp-muted) !important;
+}
+.vdp-modal label strong,
+.vdp-modal .vdp-check strong,
+.vdp-modal .vdp-lead strong {
+  color: var(--vdp-text) !important;
+}
+.vdp-modal hr,
+.vdp-modal .vdp-divider,
+.vdp-modal .vdp-foot,
+.vdp-modal .vdp-modal-actions {
+  border-color: var(--vdp-border) !important;
+}
+.vdp-modal input[type="checkbox"] {
+  accent-color: var(--vdp-primary) !important;
+}
+.vdp-modal .vdp-btn-primary,
+.vdp-modal button.vdp-primary,
+.vdp-modal .vdp-actions button:last-child,
+.vdp-modal .vdp-modal-actions button.primary,
+.vdp-modal .vdp-modal-actions .vdp-btn-ok {
+  background: var(--vdp-primary) !important;
+  border-color: var(--vdp-primary) !important;
+  color: var(--vdp-btn-text) !important;
+  border-radius: 999px !important;
+  font-weight: 700 !important;
+}
+.vdp-modal .vdp-btn-primary:hover,
+.vdp-modal button.vdp-primary:hover,
+.vdp-modal .vdp-modal-actions .vdp-btn-ok:hover {
+  background: var(--vdp-primary-dark) !important;
+  border-color: var(--vdp-primary-dark) !important;
+}
+</style>
+<script id="drdtt-vdp-theme-js">
+(function(){
+  var VALID = ['light','dark','slate','night'];
+  function apply(m){
+    document.documentElement.setAttribute('data-drdtt-theme', VALID.indexOf(m) !== -1 ? m : 'dark');
+  }
+  window.addEventListener('message', function(e){
+    if (e.data && e.data.type === 'drdtt-gem-theme' && e.data.vars && e.data.vars.uiTheme) {
+      apply(e.data.vars.uiTheme);
+    }
+  });
+  try { apply(localStorage.getItem('drdtt_ui_theme_mode') || 'dark'); } catch (_) { apply('dark'); }
+})();
+</script>
+</head>
+<body><!-- VDOCTOR TOP HEADER (22/09/2026) ==========================================
+     Header MỘT TẦNG cho màn hình ĐIỆN THOẠI: logo + chữ Hỗ trợ LS bên trái,
+     tài khoản bên phải. Neo đầu trang khi cuộn. Dưới 1024px mới hiện; từ
+     1024px trở lên (vỏ PC đặt lớp `pc` lên <html>) thì ẩn hẳn, PC giữ nguyên.
+
+     NGUỒN DUY NHẤT, dùng ở ba nơi:
+       · trang chủ hub + các trang tĩnh: build_pwa_worker_vdoctor.py nhúng
+         ngay sau <body> bằng inject_top_header() (data-che="an");
+       · app con có cờ injectHeader trong PROXY_MAP: hub tiêm lúc proxy
+         bằng injectTopHeader() trong WORKER_TMPL (data-che="tieude").
+       · /article KHÔNG dùng tệp này: app tin tự dựng header trong topBar()
+         (có nhãn vai trò + nút cài đặt riêng), CSS mobile ở article-app.html.
+
+     data-che:
+       an     — ẩn hẳn .app-header cũ của trang (hub, /hop-tac). Trang nào
+                không có .app-header (ba trang tĩnh) thì chỉ thêm header.
+       tieude — app con: GIỮ .app-header cũ nhưng lột nó thành dòng TIÊU ĐỀ
+                đầu nội dung (tên app + dòng mô tả), bỏ icon, nút ‹, nhãn
+                trực tuyến, nút đăng nhập — những thứ đó đã lên header mới.
+                Chỉ hiện header mới khi trang THẬT SỰ có .app-header
+                (:has). App không theo banner chuẩn thì giữ nguyên như cũ,
+                không bao giờ ra hai header chồng nhau.
+
+     Phải nằm NGAY SAU <body>: luật ẩn/lột dùng bộ chọn anh-em `~`, chỉ khớp
+     những gì đứng SAU header trong cùng một cha.
+     Tên lớp tiền tố vdtop- để không đụng CSS của trang chứa nó.
+     =========================================================================== -->
+<style>
+.vdtop,.vdtop-cho,.vdtop-tieude{display:none;}
+.vdtop,.vdtop *{box-sizing:border-box;}
+.vdtop{
+  position:fixed;top:0;left:0;right:0;
+  /* 60: trên nội dung trang (thẻ ghim ô tìm 36, thanh công cụ 30) nhưng
+     DƯỚI mọi hộp thoại (70 trở lên) và vòng kéo-làm-mới (400) — header
+     không được đè lên lớp phủ tối của hộp thoại. */
+  z-index:60;
+  height:calc(54px + env(safe-area-inset-top,0px));
+  /* Khoảng tai thỏ cộng vào padding TRÊN. Từng cộng nhầm vào padding dưới
+     và header đè lên đồng hồ, pin (sổ tay mục lỗi đã gặp). */
+  padding:env(safe-area-inset-top,0px) 12px 0 10px;
+  align-items:center;gap:10px;
+  /* Nen nam o ::before chu khong o day: xem khoi DAI CHE ben duoi. */
+  color:#fff;
+  box-shadow:0 1px 0 rgba(255,255,255,.06),0 2px 10px rgba(15,23,42,.18);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  line-height:1.2;letter-spacing:normal;text-align:left;
+}
+/* DAI CHE (22/09/2026): nen gradient keo nguoc len tren 100px. Mo tu man
+   hinh chinh iPhone, thanh trang thai trong suot (black-translucent) ma
+   trang khong khai viewport-fit=cover — vung sau gio/pin nam TREN header
+   va noi dung cuon lo ra o do. Mot khoi gradient lien nen khong co duong
+   noi mau. Hop header van cao 54px. */
+.vdtop::before{content:"";position:absolute;left:0;right:0;top:-100px;bottom:0;z-index:-1;
+  background:linear-gradient(135deg,#0F172A,#1E3A8A);pointer-events:none;}
+.vdtop a{color:inherit;text-decoration:none;}
+.vdtop-lui{display:none;width:30px;height:40px;align-items:center;justify-content:center;
+  font-size:30px;line-height:1;margin-right:-6px;opacity:.9;flex:none;}
+.vdtop[data-che="tieude"] .vdtop-lui{display:flex;}
+.vdtop-nha{display:flex;align-items:center;gap:10px;min-width:0;flex:none;}
+.vdtop-ic{width:32px;height:32px;border-radius:8px;overflow:hidden;flex:none;display:block;}
+.vdtop-ic img,.vdtop-wm{display:block;}
+.vdtop-ic img{width:100%;height:100%;object-fit:cover;}
+.vdtop-wm{height:19px;width:auto;max-width:none;}
+.vdtop-dan{flex:1;min-width:0;}
+.vdtop-dn{font-size:12px;font-weight:700;color:#fff;border:1px solid rgba(255,255,255,.35);
+  padding:6px 12px;border-radius:999px;white-space:nowrap;flex:none;}
+.vdtop-tk{position:relative;width:32px;height:32px;border-radius:50%;flex:none;padding:0;
+  border:0;cursor:pointer;background:#0EA5E9;color:#fff;font:700 13px/32px -apple-system,
+  BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;text-align:center;}
+.vdtop-tk img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;}
+/* Chấm trạng thái mạng — thay nhãn "Trực tuyến" của header cũ. */
+.vdtop-tk::after,.vdtop-dn::after{content:"";position:absolute;right:-1px;bottom:-1px;
+  width:9px;height:9px;border-radius:50%;background:#4ADE80;border:2px solid #16295C;}
+.vdtop-dn{position:relative;}
+.vdtop.mat-mang .vdtop-tk::after,.vdtop.mat-mang .vdtop-dn::after{background:#F87171;}
+.vdtop-menu{position:absolute;top:calc(100% - 4px);right:10px;min-width:210px;display:none;
+  background:#fff;color:#0F172A;border-radius:12px;padding:6px;
+  box-shadow:0 14px 40px rgba(16,24,40,.24);border:1px solid #E1E8F5;}
+.vdtop-menu.mo{display:block;}
+.vdtop-menu b{display:block;font-size:13px;padding:8px 10px 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.vdtop-menu small{display:block;font-size:11.5px;color:#64748B;padding:0 10px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.vdtop-menu button{display:block;width:100%;text-align:left;border:0;background:none;font:inherit;
+  font-size:13px;color:#B91C1C;padding:9px 10px;border-radius:8px;cursor:pointer;border-top:1px solid #EEF2F7;}
+.vdtop-cho{height:calc(54px + env(safe-area-inset-top,0px));flex:none;}
+.vdtop-tieude{margin:14px 0 0;font-size:19px;font-weight:800;line-height:1.3;color:#0F172A;}
+
+@media (max-width:1023.98px){
+  html:not(.pc) .vdtop[data-che="an"],
+  html:not(.pc) body:has(.app-header) > .vdtop[data-che="tieude"]{display:flex;}
+  html:not(.pc) .vdtop[data-che="an"] + .vdtop-cho,
+  html:not(.pc) body:has(.app-header) > .vdtop[data-che="tieude"] + .vdtop-cho{display:block;}
+  /* NEN DAI GIO/PIN (23/09/2026). Do that tren iPhone: phan tu co dinh khong
+     duoc ve ra ngoai mep vung hien thi, nhung dai sau gio/pin lai lay NEN CUA
+     TRANG (canvas). Cho <html> mau dam nhat cua header thi dai do lien mau voi
+     header. Body giu nen sang cua no va phu kin man hinh nen noi dung khong doi. */
+  html:not(.pc):has(> body > .vdtop[data-che="an"]),
+  html:not(.pc):has(> body > .vdtop[data-che="tieude"]):has(.app-header){background:#0F172A;}
+  body:has(> .vdtop[data-che="an"]),
+  body:has(.app-header):has(> .vdtop[data-che="tieude"]){min-height:100vh;min-height:100dvh;}
+  /* Neo nằm dưới header: nhảy tới #mục nào cũng không bị header che. */
+  html:not(.pc):has(.vdtop[data-che="an"]),
+  html:not(.pc):has(body > .vdtop[data-che="tieude"]):has(.app-header){
+    scroll-padding-top:calc(62px + env(safe-area-inset-top,0px));}
+
+  /* che="an": bỏ hẳn băng thương hiệu cũ. */
+  html:not(.pc) .vdtop[data-che="an"] ~ .app-header,
+  html:not(.pc) .vdtop[data-che="an"] ~ * .app-header{display:none !important;}
+  html:not(.pc) .vdtop[data-che="an"] ~ * .vdtop-tieude{display:block;}
+
+  /* che="tieude": lột .app-header thành dòng tiêu đề. !important vì CSS của
+     từng app con viết .app-header theo cách riêng, không biết trước độ ưu
+     tiên. Chỉ lột khi có .header-text — thiếu nó thì không biết giữ gì. */
+  html:not(.pc) .vdtop[data-che="tieude"] ~ .app-header:has(.header-text),
+  html:not(.pc) .vdtop[data-che="tieude"] ~ * .app-header:has(.header-text){
+    background:none !important;box-shadow:none !important;border:0 !important;
+    border-radius:0 !important;padding:0 !important;min-height:0 !important;
+    margin:14px 0 4px !important;position:static !important;overflow:visible !important;
+    color:#0F172A !important;display:block !important;}
+  html:not(.pc) .vdtop[data-che="tieude"] ~ .app-header:has(.header-text) > :not(.header-text),
+  html:not(.pc) .vdtop[data-che="tieude"] ~ * .app-header:has(.header-text) > :not(.header-text){
+    display:none !important;}
+  html:not(.pc) .vdtop[data-che="tieude"] ~ .app-header .header-text,
+  html:not(.pc) .vdtop[data-che="tieude"] ~ * .app-header .header-text{
+    padding:0 !important;margin:0 !important;}
+  html:not(.pc) .vdtop[data-che="tieude"] ~ .app-header .header-text h1,
+  html:not(.pc) .vdtop[data-che="tieude"] ~ * .app-header .header-text h1{
+    color:#0F172A !important;font-size:19px !important;font-weight:800 !important;
+    line-height:1.3 !important;margin:0 !important;}
+  html:not(.pc) .vdtop[data-che="tieude"] ~ .app-header .header-text > :not(h1),
+  html:not(.pc) .vdtop[data-che="tieude"] ~ * .app-header .header-text > :not(h1){
+    color:#64748B !important;opacity:1 !important;white-space:normal !important;
+    font-size:12.5px !important;margin:2px 0 0 !important;}
+}
+</style>
+<header class="vdtop" data-che="tieude">
+  <a class="vdtop-lui" href="index.html" aria-label="Về trang chủ">‹</a>
+  <a class="vdtop-nha" href="index.html" aria-label="Trang chủ">
+    <span class="vdtop-ic"><img src="../../../icon.svg" alt="" width="32" height="32"></span>
+    <img class="vdtop-wm" src="wordmark.png" alt="ANAESTHESIA" height="19">
+  </a>
+  <span class="vdtop-dan"></span>
+  <span class="vdtop-phai"></span>
+  <div class="vdtop-menu" role="menu"></div>
+</header>
+<div class="vdtop-cho" aria-hidden="true"></div>
+<script>
+(function(){
+  'use strict';
+  var h = document.querySelector('header.vdtop');
+  if(!h) return;
+  // Body khong co nen rieng thi nen dam cua <html> se lo ra khap trang —
+  // dat nen trang cho body truoc. Chi lam khi header dang hien.
+  try{
+    if(getComputedStyle(h).display !== 'none'){
+      var nen = getComputedStyle(document.body).backgroundColor;
+      if(!nen || nen === 'transparent' || /rgba\(0,\s*0,\s*0,\s*0\)/.test(nen))
+        document.body.style.backgroundColor = '#fff';
+    }
+  }catch(e){}
+  // Trạng thái mạng: chấm xanh / đỏ ở góc tài khoản.
+  function mang(){ h.classList.toggle('mat-mang', navigator.onLine === false); }
+  window.addEventListener('online', mang);
+  window.addEventListener('offline', mang);
+  mang();
+
+  // Chạy SAU DOMContentLoaded: trang chủ định nghĩa window.vdMe ở một khối
+  // script NẰM DƯỚI header này. Đợi thì dùng lại đúng một lần gọi /api/me
+  // của trang, không bắn thêm request thứ hai.
+  function me(){
+    if(typeof window.vdMe === 'function') return window.vdMe();
+    return fetch('/api/me', { credentials:'same-origin' })
+      .then(function(r){ return r.json(); })
+      .catch(function(){ return { ok:false }; });
+  }
+  function dung(){
+    var phai = h.querySelector('.vdtop-phai');
+    var menu = h.querySelector('.vdtop-menu');
+    me().then(function(d){
+      phai.textContent = '';
+      if(d && d.ok && d.user){
+        var u = d.user;
+        var nut = document.createElement('button');
+        nut.type = 'button'; nut.className = 'vdtop-tk';
+        nut.setAttribute('aria-label', 'Tài khoản');
+        nut.setAttribute('aria-haspopup', 'menu');
+        if(u.avatar_url){
+          var im = document.createElement('img');
+          im.alt = ''; im.referrerPolicy = 'no-referrer'; im.src = u.avatar_url;
+          nut.appendChild(im);
+        } else {
+          nut.textContent = String(u.name || u.email || '?').trim().charAt(0).toUpperCase();
+        }
+        phai.appendChild(nut);
+        // Bấm avatar MỞ menu chứ không đăng xuất ngay: nút 32px ở góc màn
+        // hình rất dễ chạm nhầm.
+        var b = document.createElement('b'); b.textContent = u.name || 'Tài khoản';
+        var sm = document.createElement('small'); sm.textContent = u.email || '';
+        var ra = document.createElement('button'); ra.type = 'button'; ra.textContent = 'Đăng xuất';
+        menu.textContent = ''; menu.appendChild(b); menu.appendChild(sm); menu.appendChild(ra);
+        nut.addEventListener('click', function(e){
+          e.stopPropagation(); menu.classList.toggle('mo');
+        });
+        document.addEventListener('click', function(e){
+          if(!menu.contains(e.target)) menu.classList.remove('mo');
+        });
+        ra.addEventListener('click', function(){
+          ra.disabled = true;
+          fetch('/api/auth/logout', { method:'POST', credentials:'same-origin' })
+            .then(function(){ location.reload(); })
+            .catch(function(){ ra.disabled = false; });
+        });
+      } else {
+        var a = document.createElement('a');
+        a.className = 'vdtop-dn';
+        a.href = '/api/auth/login?next=' + encodeURIComponent(location.pathname + location.search);
+        a.textContent = 'Đăng nhập';
+        phai.appendChild(a);
+      }
+    });
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', dung);
+  else dung();
+})();
+</script>
+<!-- /VDOCTOR TOP HEADER -->
+
+<div class="ptr-indicator" id="ptrIndicator"><div class="ptr-spinner" id="ptrSpinner"></div></div>
+<div class="applayout">
+  <div class="app-header">
+    <button class="back-btn" type="button" id="btnHub" title="Về trang chủ" aria-label="Về trang chủ">‹</button>
+    <div class="icon"><img src="../../../icon.svg" alt="ANAESTHESIA" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'V',style:'display:flex;align-items:center;justify-content:center;width:100%;height:100%;background:#2563EB;color:#fff;border-radius:10px;font-weight:800;font-size:22px'}))"></div>
+    <div class="header-text">
+      <h1>PHÂN TÍCH KHÍ MÁU</h1>
+      <p class="header-sub1">Định hướng nhanh kết quả khí máu</p>
+    </div>
+    <span class="net-pill on" id="netPill"><span class="dot"></span><span id="netPillText">Trực tuyến</span></span>
+    <a class="auth-btn hidden" id="authBtn" href="api/auth/login.html">Đăng nhập</a>
+  </div>
+
+  <div class="main">
+    <section class="left-panel">
+      <div class="section-title">Nhập thông số</div>
+      <div class="field-hint" style="margin:-7px 0 12px">Chỉ dùng pH, PaCO₂ và HCO₃⁻ từ cùng một mẫu khí máu động mạch. Không dùng PaCO₂ tĩnh mạch thay thế.</div>
+      <div class="form-grid">
+        <div class="form-group full">
+          <label class="field-label" for="ph">pH</label>
+          <div class="wizard-field-wrap"><input class="wizard-field" id="ph" type="number" min="6.5" max="8.0" step="0.01" placeholder="Chạm để nhập" inputmode="none" readonly="" data-wizard-step="0" aria-haspopup="dialog"></div>
+        </div>
+        <div class="form-group">
+          <label class="field-label" for="paco2">PaCO₂ <span class="unit">(mmHg)</span></label>
+          <input id="paco2" type="number" min="5" max="200" step="0.1" placeholder="Nhập PaCO₂" inputmode="decimal">
+        </div>
+        <div class="form-group">
+          <label class="field-label" for="hco3">HCO₃⁻ <span class="unit">(mEq/L)</span></label>
+          <input id="hco3" type="number" min="2" max="80" step="0.1" placeholder="Nhập HCO₃⁻" inputmode="decimal">
+        </div>
+        <div class="form-group">
+          <label class="field-label" for="na">Na⁺ <span class="unit">(mEq/L)</span></label>
+          <input id="na" type="number" min="90" max="200" step="0.1" placeholder="Tùy chọn" inputmode="decimal">
+        </div>
+        <div class="form-group">
+          <label class="field-label" for="cl">Cl⁻ <span class="unit">(mEq/L)</span></label>
+          <input id="cl" type="number" min="60" max="160" step="0.1" placeholder="Tùy chọn" inputmode="decimal">
+        </div>
+        <div class="form-group full">
+          <label class="field-label" for="albumin">Albumin <span class="unit">(g/L, tùy chọn)</span></label>
+          <input id="albumin" type="number" min="5" max="70" step="0.1" placeholder="Tùy chọn" inputmode="decimal">
+          <div class="field-hint">Nếu có albumin, khoảng trống anion được hiệu chỉnh theo mốc 40 g/L.</div>
+        </div>
+        <details class="input-details" id="ag-reference">
+          <summary>Khoảng tham chiếu Anion GAP (mặc định 8-12)</summary>
+          <div class="inner">
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="field-label" for="aglow">Giới hạn dưới</label>
+                <input id="aglow" type="number" min="-5" max="20" step="0.1" value="8" inputmode="decimal">
+              </div>
+              <div class="form-group">
+                <label class="field-label" for="aghigh">Giới hạn trên</label>
+                <input id="aghigh" type="number" min="0" max="30" step="0.1" value="12" inputmode="decimal">
+              </div>
+            </div>
+            <div class="field-hint">Mặc định 8 đến 12 mEq/L, không gồm K⁺. Có thể thay bằng khoảng tham chiếu của labo đang sử dụng.</div>
+          </div>
+        </details>
+        <div class="form-group full" style="margin-top:2px">
+          <div class="segmented" id="chronicity" aria-label="Diễn tiến của rối loạn hô hấp">
+            <label class="seg active" data-value="unknown">Chưa rõ</label>
+            <label class="seg" data-value="acute">Cấp</label>
+            <label class="seg" data-value="chronic">Mạn</label>
+          </div>
+        </div>
+      </div>
+
+      <button class="calc-btn" id="calc-btn" type="button" onclick="openWizard(firstIncompleteStep())">Nhập nhanh</button>
+    </section>
+
+    <section class="right-panel" id="right-panel">
+      <div class="empty-state" id="empty-state">
+        <div class="icon">🫁</div>
+        <p>Nhập pH, PaCO₂ và HCO₃⁻ để bắt đầu.<br>Na⁺, Cl⁻ và albumin giúp phát hiện toan chuyển hóa tăng khoảng trống anion.</p>
+      </div>
+      <div id="result-area" style="display:none"></div>
+      <div class="footer-note-panel">
+        <p>Phân tích khí máu động mạch · tham khảo y văn quốc tế · luôn đối chiếu với bệnh cảnh lâm sàng thực tế</p>
+      </div>
+    </section>
+  </div>
+
+  <div class="footer-note">
+    <p>Phân tích khí máu động mạch · tham khảo y văn quốc tế · luôn đối chiếu với bệnh cảnh lâm sàng thực tế</p>
+  </div>
+</div>
+<button id="fab-reset" type="button" title="Xóa dữ liệu" aria-label="Xóa dữ liệu" onclick="resetAll()">↻</button>
+<div class="wizard-modal" id="wizard-modal" hidden="" role="dialog" aria-modal="true" aria-labelledby="wizard-title">
+  <div class="wizard-sheet" id="wizard-sheet">
+    <div class="wizard-head">
+      <div><h3 id="wizard-title">ABG ANALYZER</h3><div class="wizard-head-step" id="wizard-head-step">1/8</div></div>
+      <button class="wizard-close" type="button" aria-label="Đóng" onclick="closeWizard()">×</button>
+    </div>
+    <div class="wizard-progress"><span id="wizard-progress-bar"></span></div>
+    <div class="wizard-body" id="wizard-body"></div>
+    <div class="wizard-actions" id="wizard-actions"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<div id="update-banner"><span>Đã có bản cập nhật mới</span><button type="button" onclick="location.reload()">Tải lại</button></div>
+<script>
+const REF={PHL:7.35,PHH:7.45,CO2L:35,CO2H:45,HCO3L:22,HCO3H:26,AGL:8,AGH:12};
+const DISORDERS=['met_acid','met_alk','resp_acid','resp_alk'];
+let chronicity='unknown';
+
+const $=id=>document.getElementById(id);
+const n=id=>{const v=$(id).value.trim();if(v==='')return null;const x=Number(v);return Number.isFinite(x)?x:NaN};
+const fmt=(x,d=1)=>Number.isFinite(x)?Number(x).toFixed(d).replace(/\.0$/,''):'-';
+const rangeText=(a,b,u='')=>`${fmt(a,1)} đến ${fmt(b,1)}${u?' '+u:''}`;
+const inRange=(x,a,b)=>x>=Math.min(a,b)&&x<=Math.max(a,b);
+
+const WIZARD_STEPS=[
+  {id:'ph',label:'pH',unit:'',help:'',min:6.5,max:8,step:'0.01',required:true},
+  {id:'paco2',label:'PaCO₂',unit:'mmHg',help:'',min:5,max:200,step:'0.1',required:true},
+  {id:'hco3',label:'HCO₃⁻',unit:'mEq/L',help:'Cùng mẫu khí máu với pH và PaCO₂.',min:2,max:80,step:'0.1',required:true},
+  {id:'na',label:'Na⁺',unit:'mEq/L',help:'Không bắt buộc.',min:90,max:200,step:'0.1',required:false},
+  {id:'cl',label:'Cl⁻',unit:'mEq/L',help:'Không bắt buộc.',min:60,max:160,step:'0.1',required:false},
+  {id:'albumin',label:'Albumin',unit:'g/L',help:'Không bắt buộc.',min:5,max:70,step:'0.1',required:false},
+  {id:'chronicity',label:'Diễn tiến rối loạn hô hấp'},
+  {id:'review',label:'Rà soát số liệu'}
+];
+let wizardStep=0;
+let wizardEditing=false;
+function firstIncompleteStep(){
+  const i=WIZARD_STEPS.slice(0,3).findIndex(step=>!$(step.id).value.trim());
+  return i>=0?i:7;
+}
+function wizardValueText(step){
+  if(step.id==='chronicity') return chronicity==='acute'?'Cấp tính':chronicity==='chronic'?'Mạn tính':'Chưa rõ';
+  const value=$(step.id).value.trim();
+  return value?`${value}${step.unit?' '+step.unit:''}`:'Chưa nhập';
+}
+function wizardReviewIssue(step){
+  if(step.id==='chronicity')return false;
+  const raw=$(step.id).value.trim();
+  if(!raw)return true;
+  const value=Number(raw);
+  if(!Number.isFinite(value)||value<step.min||value>step.max)return true;
+  const hasNa=$('na').value.trim()!=='',hasCl=$('cl').value.trim()!=='';
+  if((step.id==='na'&&!hasCl)||(step.id==='cl'&&!hasNa))return true;
+  if(step.id==='albumin'&&(!hasNa||!hasCl))return true;
+  const ph=n('ph'),co2=n('paco2'),hco3=n('hco3');
+  if(['ph','paco2','hco3'].includes(step.id)&&Number.isFinite(ph)&&Number.isFinite(co2)&&Number.isFinite(hco3)&&hhCheck(ph,co2,hco3).flag)return true;
+  return false;
+}
+function updateWizardLaunch(){
+  const ready=WIZARD_STEPS.slice(0,3).every(step=>$(step.id).value.trim());
+  const button=$('calc-btn');
+  if(button)button.textContent=ready?'Rà soát & phân tích':'Nhập nhanh';
+}
+function syncWizardViewport(){
+  const modal=$('wizard-modal');
+  if(!modal)return;
+  const viewport=window.visualViewport;
+  if(!viewport){
+    modal.style.top='0px';modal.style.left='0px';modal.style.width='100vw';modal.style.height='100dvh';
+    return;
+  }
+  modal.style.top=`${viewport.offsetTop}px`;
+  modal.style.left=`${viewport.offsetLeft}px`;
+  modal.style.width=`${viewport.width}px`;
+  modal.style.height=`${viewport.height}px`;
+}
+function openWizard(step=0,keepEditing=false){
+  if(!keepEditing)wizardEditing=false;
+  wizardStep=Math.max(0,Math.min(WIZARD_STEPS.length-1,Number(step)||0));
+  const modal=$('wizard-modal');
+  modal.hidden=false;
+  document.body.classList.add('wizard-open');
+  syncWizardViewport();
+  renderWizard();
+}
+function closeWizard(){
+  wizardEditing=false;
+  const modal=$('wizard-modal');
+  modal.hidden=true;
+  document.body.classList.remove('wizard-open');
+}
+function focusWizardControl(){
+  const input=$('wizard-value');
+  if(input){
+    input.focus();
+    try{input.select()}catch(e){}
+    requestAnimationFrame(()=>{
+      if(!$('wizard-modal').hidden&&document.activeElement!==input){input.focus();try{input.select()}catch(e){}}
+    });
+    return;
+  }
+  const step=WIZARD_STEPS[wizardStep];
+  const target=step?.id==='chronicity'
+    ?document.querySelector('.wizard-choice button.active')
+    :document.querySelector('.review-row.has-issue')||document.querySelector('.wizard-analyze');
+  if(target){try{target.focus({preventScroll:true})}catch(e){target.focus()}}
+}
+function renderWizard(){
+  const step=WIZARD_STEPS[wizardStep],body=$('wizard-body'),actions=$('wizard-actions');
+  $('wizard-sheet').dataset.view=step.id==='review'?'review':step.id==='chronicity'?'choice':'input';
+  $('wizard-head-step').textContent=`${wizardStep+1}/${WIZARD_STEPS.length}`;
+  $('wizard-progress-bar').style.width=`${((wizardStep+1)/WIZARD_STEPS.length)*100}%`;
+  if(wizardStep<=5){
+    const value=$(step.id).value.trim();
+    body.innerHTML=`
+      <div class="wizard-question">Nhập ${step.label}</div>
+      ${step.help?`<div class="wizard-help">${step.help}</div>`:''}
+      <div class="wizard-value-wrap">
+        <input class="wizard-value" id="wizard-value" type="number" min="${step.min}" max="${step.max}" step="${step.step}" value="${value}" inputmode="decimal" enterkeyhint="next" aria-label="${step.label}" autofocus>
+        ${step.unit?`<span class="wizard-unit">${step.unit}</span>`:''}
+      </div>
+      <div class="wizard-error" id="wizard-error"></div>`;
+    actions.innerHTML=`
+      <button class="wizard-back" type="button" onclick="wizardBack()">Quay lại</button>
+      <button class="wizard-next" type="button" onclick="commitWizardStep()">Tiếp theo</button>`;
+    const input=$('wizard-value');
+    input.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.isComposing){event.preventDefault();commitWizardStep()}});
+    input.addEventListener('input',()=>{const error=$('wizard-error');if(error)error.textContent=''});
+    focusWizardControl();
+    return;
+  }
+  if(step.id==='chronicity'){
+    body.innerHTML=`
+      <div class="wizard-question">Diễn tiến rối loạn hô hấp</div>
+      <div class="wizard-help">Chọn “Chưa rõ” nếu chưa xác định được.</div>
+      <div class="wizard-choice">
+        <button class="${chronicity==='unknown'?'active':''}" type="button" onclick="chooseWizardChronicity('unknown')">Chưa rõ</button>
+        <button class="${chronicity==='acute'?'active':''}" type="button" onclick="chooseWizardChronicity('acute')">Cấp tính</button>
+        <button class="${chronicity==='chronic'?'active':''}" type="button" onclick="chooseWizardChronicity('chronic')">Mạn tính</button>
+      </div>`;
+    actions.innerHTML=`<button class="wizard-back" type="button" onclick="wizardBack()">Quay lại</button><button class="wizard-next" type="button" onclick="wizardNext()">Tiếp theo</button>`;
+    focusWizardControl();
+    return;
+  }
+  const rows=WIZARD_STEPS.slice(0,7).map((item,index)=>`
+    <button class="review-row ${wizardReviewIssue(item)?'has-issue':''}" type="button" onclick="editWizardStep(${index})" aria-label="Sửa ${item.label}">
+      <span class="review-label">${item.label}</span>
+      <span class="review-value">${wizardValueText(item)}</span>
+      <span class="review-chevron" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M7.5 4.5 13 10l-5.5 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </button>`).join('');
+  const chemistryMismatch=!!$('na').value.trim()!==!!$('cl').value.trim();
+  const albuminWithoutChem=$('albumin').value.trim()&&(!$('na').value.trim()||!$('cl').value.trim());
+  body.innerHTML=`
+    <div class="wizard-question">Rà soát trước khi phân tích</div>
+    <div class="wizard-help">Chạm vào một dòng để chỉnh sửa.</div>
+    <div class="review-list">${rows}</div>
+    <div class="wizard-error" id="wizard-review-error">${chemistryMismatch?'Cần nhập đồng thời Na⁺ và Cl⁻ để tính khoảng trống anion.':albuminWithoutChem?'Albumin chỉ dùng khi đã nhập Na⁺ và Cl⁻.':''}</div>
+    <div class="review-note">Anion GAP tham chiếu: ${$('aglow').value}–${$('aghigh').value} mEq/L.</div>`;
+  actions.innerHTML=`<button class="wizard-back" type="button" onclick="wizardBack()">Quay lại</button><button class="wizard-next wizard-analyze" type="button" onclick="finishWizard()">Phân tích</button>`;
+  focusWizardControl();
+}
+function commitWizardStep(){
+  const step=WIZARD_STEPS[wizardStep],input=$('wizard-value');
+  const raw=input.value.trim();
+  if(step.required&&!raw){$('wizard-error').textContent=`Cần nhập ${step.label}.`;input.focus();return}
+  if(raw){
+    const value=Number(raw);
+    if(!Number.isFinite(value)||value<step.min||value>step.max){$('wizard-error').textContent=`${step.label} cần nằm trong khoảng ${step.min} đến ${step.max}.`;input.focus();return}
+  }
+  $(step.id).value=raw;
+  updateWizardLaunch();
+  wizardNext();
+}
+function chooseWizardChronicity(value){setChronicity(value);renderWizard()}
+function editWizardStep(index){wizardEditing=true;openWizard(index,true)}
+function wizardNext(){
+  if(wizardEditing){wizardEditing=false;wizardStep=7}
+  else wizardStep=Math.min(WIZARD_STEPS.length-1,wizardStep+1);
+  renderWizard();
+}
+function wizardBack(){
+  if(wizardStep===0){closeWizard();return}
+  wizardStep-=1;renderWizard();
+}
+function finishWizard(){
+  const missing=firstIncompleteStep();
+  if(missing<3){wizardStep=missing;renderWizard();return}
+  const hasNa=$('na').value.trim()!=='',hasCl=$('cl').value.trim()!=='';
+  if(hasNa!==hasCl){$('wizard-review-error').textContent='Cần nhập đồng thời Na⁺ và Cl⁻ hoặc bỏ trống cả hai.';return}
+  if($('albumin').value.trim()&&(!hasNa||!hasCl)){$('wizard-review-error').textContent='Albumin chỉ dùng khi đã nhập Na⁺ và Cl⁻.';return}
+  closeWizard();
+  calculate();
+}
+
+/* Banner: nut ve trang chu, nhan mang (giong banner hub / mlct) */
+function goToHub(){
+  try{
+    if(document.referrer&&new URL(document.referrer).origin===location.origin&&new URL(document.referrer).pathname==='/'&&history.length>1){history.back();return}
+  }catch(e){}
+  location.href='/';
+}
+$('btnHub').addEventListener('click',goToHub);
+function mang(){const on=navigator.onLine!==false;$('netPill').className='net-pill '+(on?'on':'off');$('netPillText').textContent=on?'Trực tuyến':'Ngoại tuyến'}
+window.addEventListener('online',mang);window.addEventListener('offline',mang);mang();
+
+function setChronicity(v){
+  chronicity=v;
+  document.querySelectorAll('#chronicity .seg').forEach(x=>x.classList.toggle('active',x.dataset.value===v));
+}
+document.querySelectorAll('#chronicity .seg').forEach(x=>x.addEventListener('click',()=>setChronicity(x.dataset.value)));
+
+function validate(v){
+  const {ph,co2,hco3,na,cl,alb,agLow,agHigh}=v;
+  if(ph===null||co2===null||hco3===null) return 'Cần nhập đủ pH, PaCO₂ và HCO₃⁻ khí máu.';
+  if(![ph,co2,hco3,agLow,agHigh].every(Number.isFinite)) return 'Có giá trị không phải là số hợp lệ.';
+  for(const [x,name] of [[na,'Na⁺'],[cl,'Cl⁻'],[alb,'albumin']]){
+    if(x!==null&&!Number.isFinite(x)) return `${name} không phải là số hợp lệ.`;
+  }
+  if(ph<6.5||ph>8.0) return 'pH nằm ngoài phạm vi kiểm tra 6,50 đến 8,00.';
+  if(co2<5||co2>200) return 'PaCO₂ nằm ngoài phạm vi kiểm tra 5 đến 200 mmHg.';
+  if(hco3<2||hco3>80) return 'HCO₃⁻ khí máu nằm ngoài phạm vi kiểm tra 2 đến 80 mEq/L.';
+  if((na===null)!=(cl===null)) return 'Để tính khoảng trống anion, cần nhập đồng thời Na⁺ và Cl⁻.';
+  if(na!==null&&(na<90||na>200)) return 'Na⁺ cần nằm trong khoảng 90 đến 200 mEq/L.';
+  if(cl!==null&&(cl<60||cl>160)) return 'Cl⁻ cần nằm trong khoảng 60 đến 160 mEq/L.';
+  if(alb!==null&&(alb<5||alb>70)) return 'Albumin cần nằm trong khoảng 5 đến 70 g/L.';
+  if(alb!==null&&(na===null||cl===null)) return 'Albumin chỉ dùng để hiệu chỉnh AG. Hãy nhập thêm Na⁺ và Cl⁻ hoặc xóa albumin.';
+  if(agLow< -5||agLow>20||agHigh<0||agHigh>30||agLow>=agHigh) return 'Khoảng tham chiếu AG không hợp lệ. Giới hạn dưới phải nhỏ hơn giới hạn trên.';
+  return null;
+}
+
+function agAnalysis(na,cl,hco3ForAg,alb,refLow,refHigh,source){
+  if(na===null||cl===null) return null;
+  const ag=na-cl-hco3ForAg;
+  const corr=alb===null?ag:ag+0.25*(40-alb);
+  const high=corr>refHigh,low=corr<refLow;
+  const state=high?'high':low?'low':'normal';
+  const agIncrease=high?corr-refHigh:0;
+  const reconstructedHco3=hco3ForAg+agIncrease;
+  const metabolicPattern=!high?null:reconstructedHco3>28?'met_alk':reconstructedHco3<22?'normal_ag_acid':'isolated_hagma';
+  return {ag,corr,high,low,state,corrected:alb!==null,refLow,refHigh,hco3ForAg,source,agIncrease,reconstructedHco3,metabolicPattern};
+}
+
+function metAcidComp(hco3,co2){
+  const center=1.5*hco3+8,low=center-2,high=center+2;
+  const formula=`PaCO₂ dự kiến = 1,5 × ${fmt(hco3)} + 8 ± 2 = ${rangeText(low,high,'mmHg')}`;
+  if(hco3<8||co2<10) return {kind:'PaCO₂ dự kiến theo Winter',low,high,actual:co2,status:'Ngoài vùng diễn giải bù tin cậy',extra:'uncertain',limited:true,formula};
+  let status='Bù trừ hô hấp phù hợp',extra=null;
+  if(co2>high){status='PaCO₂ cao hơn mức bù trừ hô hấp dự kiến';extra='resp_acid'}
+  else if(co2<low){status='PaCO₂ thấp hơn mức bù trừ hô hấp dự kiến';extra='resp_alk'}
+  return {kind:'PaCO₂ dự kiến theo Winter',low,high,actual:co2,status,extra,limited:false,formula};
+}
+function metAlkComp(hco3,co2){
+  const d=hco3-24;
+  const center=Math.min(55,40+0.7*d),low=center-2,high=Math.min(55,center+2);
+  const formula=`PaCO₂ dự kiến = 40 + 0,7 × (${fmt(hco3)} − 24) ± 2 = ${rangeText(low,high,'mmHg')}`;
+  if(hco3>50) return {kind:'PaCO₂ dự kiến trong kiềm chuyển hóa',low,high,actual:co2,status:'Ngoài vùng diễn giải bù tin cậy',extra:'uncertain',limited:true,formula};
+  let status='Bù trừ hô hấp phù hợp',extra=null;
+  if(co2>high){status='PaCO₂ cao hơn mức bù trừ hô hấp dự kiến';extra='resp_acid'}
+  else if(co2<low){status='PaCO₂ thấp hơn mức bù trừ hô hấp dự kiến';extra='resp_alk'}
+  return {kind:'PaCO₂ dự kiến trong kiềm chuyển hóa',low,high,actual:co2,status,extra,limited:false,formula};
+}
+function respAcidRanges(co2){
+  const d=Math.max(0,(co2-40)/10);
+  return {acute:[24+d,24+2*d],chronic:[24+3*d,24+4*d]};
+}
+function respAlkRanges(co2){
+  const d=Math.max(0,(40-co2)/10);
+  return {acute:[24-2*d,24-d],chronic:[Math.max(12,24-5*d),Math.max(15,24-4*d)]};
+}
+function respComp(type,co2,hco3){
+  const r=type==='resp_acid'?respAcidRanges(co2):respAlkRanges(co2);
+  const d=Math.abs(co2-40)/10;
+  const formulas=type==='resp_acid'
+    ?{
+      acute:`Bù trừ chuyển hóa cấp tính: HCO₃⁻ ≈ 24 + (1 đến 2) × ${fmt(d,2)}`,
+      chronic:`Bù trừ chuyển hóa mạn tính: HCO₃⁻ ≈ 24 + (3 đến 4) × ${fmt(d,2)}`
+    }
+    :{
+      acute:`Bù trừ chuyển hóa cấp tính: HCO₃⁻ ≈ 24 − (1 đến 2) × ${fmt(d,2)}`,
+      chronic:`Bù trừ chuyển hóa mạn tính: HCO₃⁻ ≈ 24 − (4 đến 5) × ${fmt(d,2)}`
+    };
+  const formula=chronicity==='acute'?formulas.acute:chronicity==='chronic'?formulas.chronic:`${formulas.acute}; ${formulas.chronic}`;
+  const base={kind:'HCO₃⁻ dự kiến',ranges:r,actual:hco3,formula,formulas};
+  if(co2<15||co2>100) return {...base,status:'Ngoài vùng diễn giải bù tin cậy',extra:'uncertain',chosen:'unknown',limited:true};
+  if(chronicity==='unknown'){
+    const ia=inRange(hco3,...r.acute),ic=inRange(hco3,...r.chronic);
+    if(ia&&!ic) return {...base,status:'Bù trừ chuyển hóa phù hợp kiểu cấp tính',extra:null,chosen:'acute',limited:false};
+    if(ic&&!ia) return {...base,status:'Bù trừ chuyển hóa phù hợp kiểu mạn tính',extra:null,chosen:'chronic',limited:false};
+    if(ia&&ic) return {...base,status:'Bù trừ chuyển hóa phù hợp, chưa phân biệt được cấp tính hay mạn tính',extra:null,chosen:'both',limited:false};
+    const lows=[r.acute[0],r.chronic[0]],highs=[r.acute[1],r.chronic[1]];
+    if(hco3<Math.min(...lows)) return {...base,status:'HCO₃⁻ thấp hơn mức bù trừ chuyển hóa dự kiến ở cả cấp tính và mạn tính',extra:'met_acid',chosen:'unknown',limited:false};
+    if(hco3>Math.max(...highs)) return {...base,status:'HCO₃⁻ cao hơn mức bù trừ chuyển hóa dự kiến ở cả cấp tính và mạn tính',extra:'met_alk',chosen:'unknown',limited:false};
+    return {...base,status:'Bù trừ chuyển hóa không điển hình cho kiểu cấp tính hoặc mạn tính',extra:'uncertain',chosen:'unknown',limited:false};
+  }
+  const rr=r[chronicity],low=rr[0],high=rr[1];
+  let status=`Bù trừ chuyển hóa phù hợp kiểu ${chronicity==='acute'?'cấp tính':'mạn tính'}`,extra=null;
+  if(hco3<low){status=`HCO₃⁻ thấp hơn mức bù trừ chuyển hóa ${chronicity==='acute'?'cấp tính':'mạn tính'} dự kiến`;extra='met_acid'}
+  if(hco3>high){status=`HCO₃⁻ cao hơn mức bù trừ chuyển hóa ${chronicity==='acute'?'cấp tính':'mạn tính'} dự kiến`;extra='met_alk'}
+  return {...base,status,extra,chosen:chronicity,low,high,limited:false};
+}
+
+function chooseNearNormalPrimary(ph,co2,hco3){
+  if(co2>40&&hco3<24) return 'met_acid';
+  if(co2<40&&hco3>24) return 'met_alk';
+  if(co2>40&&hco3>24){
+    if(ph<7.40) return 'resp_acid';
+    if(ph>7.40) return 'met_alk';
+    const rr=respAcidRanges(co2),respFits=inRange(hco3,...rr.acute)||inRange(hco3,...rr.chronic);
+    const mc=metAlkComp(hco3,co2),metFits=inRange(co2,mc.low,mc.high);
+    if(respFits&&!metFits) return 'resp_acid';
+    if(metFits&&!respFits) return 'met_alk';
+    return 'mixed_opposed_high';
+  }
+  if(co2<40&&hco3<24){
+    if(ph<7.40) return 'met_acid';
+    if(ph>7.40) return 'resp_alk';
+    const rr=respAlkRanges(co2),respFits=inRange(hco3,...rr.acute)||inRange(hco3,...rr.chronic);
+    const mc=metAcidComp(hco3,co2),metFits=inRange(co2,mc.low,mc.high);
+    if(respFits&&!metFits) return 'resp_alk';
+    if(metFits&&!respFits) return 'met_acid';
+    return 'mixed_opposed_low';
+  }
+  if(hco3<24) return 'met_acid';
+  if(hco3>24) return 'met_alk';
+  if(co2>40) return 'resp_acid';
+  if(co2<40) return 'resp_alk';
+  return 'normal';
+}
+
+function primaryInterpret(ph,co2,hco3){
+  if(ph<REF.PHL){
+    if(co2>REF.CO2H&&hco3>=REF.HCO3L) return {key:'resp_acid',label:'Toan hô hấp',note:'PaCO₂ tăng phù hợp với quá trình hô hấp gây toan máu.'};
+    if(hco3<REF.HCO3L) return {key:'met_acid',label:'Toan chuyển hóa',note:'HCO₃⁻ giảm phù hợp với quá trình chuyển hóa gây toan máu.'};
+    if(co2>REF.CO2H) return {key:'resp_acid',label:'Toan hô hấp',note:'PaCO₂ tăng phù hợp với quá trình hô hấp gây toan máu.'};
+    return {key:'uncertain',label:'Toan máu chưa phân loại chắc chắn',note:'Các thông số chưa tạo thành một kiểu rối loạn điển hình để xác định quá trình chính.'};
+  }
+  if(ph>REF.PHH){
+    if(co2<REF.CO2L&&hco3<=REF.HCO3H) return {key:'resp_alk',label:'Kiềm hô hấp',note:'PaCO₂ giảm phù hợp với quá trình hô hấp gây kiềm máu.'};
+    if(hco3>REF.HCO3H) return {key:'met_alk',label:'Kiềm chuyển hóa',note:'HCO₃⁻ tăng phù hợp với quá trình chuyển hóa gây kiềm máu.'};
+    if(co2<REF.CO2L) return {key:'resp_alk',label:'Kiềm hô hấp',note:'PaCO₂ giảm phù hợp với quá trình hô hấp gây kiềm máu.'};
+    return {key:'uncertain',label:'Kiềm máu chưa phân loại chắc chắn',note:'Các thông số chưa tạo thành một kiểu rối loạn điển hình để xác định quá trình chính.'};
+  }
+  if(co2>=REF.CO2L&&co2<=REF.CO2H&&hco3>=REF.HCO3L&&hco3<=REF.HCO3H) return {key:'normal',label:'Không thấy rối loạn toan kiềm rõ',note:'pH, PaCO₂ và HCO₃⁻ nằm trong khoảng tham chiếu thường dùng.'};
+  const k=chooseNearNormalPrimary(ph,co2,hco3);
+  const labels={met_acid:'Rối loạn nghiêng về toan chuyển hóa',met_alk:'Rối loạn nghiêng về kiềm chuyển hóa',resp_acid:'Rối loạn nghiêng về toan hô hấp',resp_alk:'Rối loạn nghiêng về kiềm hô hấp',mixed_acid:'Toan chuyển hóa + toan hô hấp',mixed_alk:'Kiềm chuyển hóa + kiềm hô hấp',mixed_opposed_high:'Toan hô hấp + kiềm chuyển hóa',mixed_opposed_low:'Toan chuyển hóa + kiềm hô hấp'};
+  return {key:k,label:labels[k]||'pH gần bình thường nhưng thông số chưa hoàn toàn bình thường',note:'pH gần bình thường không loại trừ rối loạn phối hợp. Mức bù dự kiến và bối cảnh thời gian quyết định cách phân loại.'};
+}
+
+function hhCheck(ph,co2,hco3){
+  const calc=0.03*co2*Math.pow(10,ph-6.1),diff=Math.abs(calc-hco3);
+  return {calc,diff,level:diff>8?'recalculate':diff>2?'caution':'ok',flag:diff>2};
+}
+
+function getComp(primary,co2,hco3){
+  if(primary==='met_acid') return metAcidComp(hco3,co2);
+  if(primary==='met_alk') return metAlkComp(hco3,co2);
+  if(primary==='resp_acid') return respComp('resp_acid',co2,hco3);
+  if(primary==='resp_alk') return respComp('resp_alk',co2,hco3);
+  return null;
+}
+
+function compensationPlan(pri,ag,hco3Gas){
+  let process=pri.key,triggeredByAg=false;
+  if(ag?.high&&hco3Gas<REF.HCO3L){
+    process='met_acid';
+    triggeredByAg=true;
+  }
+  return {process,hco3Used:hco3Gas,triggeredByAg,dataMismatch:false};
+}
+
+function disorderLabel(k){
+  return {resp_acid:'toan hô hấp',resp_alk:'kiềm hô hấp',met_acid:'toan chuyển hóa',met_alk:'kiềm chuyển hóa'}[k]||k;
+}
+function diagnosisName(k,ag){
+  if(k==='met_acid'){
+    if(ag?.high) return 'nhiễm toan chuyển hóa tăng khoảng trống anion';
+    if(ag&&!ag.low) return 'nhiễm toan chuyển hóa khoảng trống anion không tăng';
+    return 'nhiễm toan chuyển hóa';
+  }
+  return {met_alk:'nhiễm kiềm chuyển hóa',resp_acid:'nhiễm toan hô hấp',resp_alk:'nhiễm kiềm hô hấp'}[k]||k;
+}
+function sentenceCase(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+function joinedDiagnosis(keys,ag){
+  const names=keys.map(k=>diagnosisName(k,ag));
+  if(names.length<2) return names[0]||'';
+  return `${names.slice(0,-1).join(', ')} và ${names[names.length-1]}`;
+}
+function compensationPhrase(primary,comp){
+  if(!comp) return '';
+  if(comp.limited||comp.extra==='uncertain') return 'mức bù chưa xác định chắc chắn';
+  if(comp.extra&&DISORDERS.includes(comp.extra)) return '';
+  if(primary==='met_acid') return 'bù trừ phù hợp bằng kiềm hô hấp';
+  if(primary==='met_alk') return 'bù trừ phù hợp bằng toan hô hấp';
+  const timing=comp.chosen==='acute'?' kiểu cấp tính':comp.chosen==='chronic'?' kiểu mạn tính':comp.chosen==='both'?', chưa phân biệt được cấp tính hay mạn tính':'';
+  if(primary==='resp_acid') return `bù trừ chuyển hóa phù hợp${timing}`;
+  if(primary==='resp_alk') return `bù trừ chuyển hóa phù hợp${timing}`;
+  return '';
+}
+function baseDisorders(k){
+  const s=new Set();
+  if(k==='mixed_acid'){s.add('met_acid');s.add('resp_acid')}
+  else if(k==='mixed_alk'){s.add('met_alk');s.add('resp_alk')}
+  else if(k==='mixed_opposed_high'){s.add('resp_acid');s.add('met_alk')}
+  else if(k==='mixed_opposed_low'){s.add('met_acid');s.add('resp_alk')}
+  else if(DISORDERS.includes(k))s.add(k);
+  return s;
+}
+function buildDiagnosis(pri,ag,comp){
+  const disorders=baseDisorders(pri.key);
+  if(comp?.extra&&DISORDERS.includes(comp.extra)) disorders.add(comp.extra);
+  // AG tăng là bằng chứng của một quá trình toan chuyển hóa tăng AG, kể cả khi pH
+  // và HCO3 hiện còn trong giới hạn do có một rối loạn chuyển hóa đối nghịch.
+  if(ag?.high) disorders.add('met_acid');
+  // So sánh mức tăng AG với mức giảm HCO3 ở nội bộ. Không gán kiềm chuyển hóa
+  // chỉ từ phép so sánh này khi toan hô hấp là quá trình chính, vì HCO3 cao có
+  // thể là đáp ứng bù chuyển hóa mạn tính.
+  if(ag?.metabolicPattern==='met_alk'&&pri.key!=='resp_acid') disorders.add('met_alk');
+  if(!disorders.size){
+    const label=pri.key==='normal'?'Không ghi nhận rối loạn toan kiềm rõ.':`${pri.label}.`;
+    return {label,disorders};
+  }
+
+  const primary=DISORDERS.includes(pri.key)?pri.key:null;
+  if(!primary){
+    const ordered=['met_acid','met_alk','resp_acid','resp_alk'].filter(k=>disorders.has(k));
+    const combination=ordered.map(k=>diagnosisName(k,ag)).join(' phối hợp ');
+    return {label:`${sentenceCase(combination)}.`,disorders};
+  }
+
+  const extras=['met_acid','met_alk','resp_acid','resp_alk'].filter(k=>k!==primary&&disorders.has(k));
+  const main=sentenceCase(diagnosisName(primary,ag));
+  if(extras.length){
+    return {label:`${main} nguyên phát, phối hợp ${joinedDiagnosis(extras,ag)}.`,disorders};
+  }
+  const compensation=compensationPhrase(primary,comp);
+  return {label:`${main} nguyên phát${compensation?`, ${compensation}`:''}.`,disorders};
+}
+
+function causes(dx,ag){
+  const out=[],keys=dx.disorders;
+  const add=(title,items)=>out.push({title,items});
+  if(keys.has('met_acid')){
+    if(!ag) add('Nguyên nhân toan chuyển hóa thường gặp',[
+      'Tăng lactate do sốc, giảm tưới máu, thiếu oxy mô hoặc nhiễm khuẩn huyết.',
+      'Nhiễm toan ceton do đái tháo đường, đói kéo dài hoặc rượu.',
+      'Suy thận, mất bicarbonate qua tiêu hóa, toan ống thận hoặc tải chloride.',
+      'Thuốc và độc chất như salicylate, methanol, ethylene glycol hoặc acetazolamide.'
+    ]);
+    else if(ag.high) add('Nguyên nhân toan chuyển hóa tăng khoảng trống anion thường gặp',[
+      'Tăng lactate do sốc, giảm tưới máu, thiếu oxy mô hoặc nhiễm khuẩn huyết.',
+      'Nhiễm toan ceton do đái tháo đường, đói kéo dài hoặc rượu.',
+      'Suy thận tiến triển hoặc tích lũy acid hữu cơ.',
+      'Methanol, ethylene glycol, salicylate, propylene glycol hoặc 5-oxoproline.'
+    ]);
+    else add('Nguyên nhân toan chuyển hóa khoảng trống anion không tăng thường gặp',[
+      'Mất bicarbonate qua tiêu hóa như tiêu chảy, hồi tràng mở hoặc dẫn lưu dịch tiêu hóa.',
+      'Toan ống thận, suy thận giai đoạn sớm hoặc giảm bài tiết acid.',
+      'Tải chloride, thường gặp sau truyền nhiều NaCl 0,9%.',
+      'Acetazolamide hoặc các nguyên nhân mất bicarbonate khác.'
+    ]);
+  }
+  if(keys.has('met_alk')) add('Nguyên nhân kiềm chuyển hóa thường gặp',[
+    'Nôn ói hoặc hút dịch dạ dày, mất chloride và thể tích.',
+    'Lợi tiểu quai hoặc thiazide, hạ kali máu.',
+    'Tăng mineralocorticoid, tăng huyết áp kèm hạ kali.',
+    'Kiềm sau tăng CO₂ mạn khi PaCO₂ được hạ nhanh nhưng HCO₃⁻ còn cao.'
+  ]);
+  if(keys.has('resp_acid')) add('Nguyên nhân toan hô hấp thường gặp',[
+    'Giảm thông khí do opioid, thuốc an thần hoặc tổn thương thần kinh trung ương.',
+    'Đợt cấp bệnh phổi tắc nghẽn mạn tính, hen nặng, tắc nghẽn đường thở hoặc bệnh nhu mô phổi nặng.',
+    'Yếu cơ hô hấp, bệnh thần kinh cơ, biến dạng thành ngực hoặc hội chứng giảm thông khí.',
+    'Thông khí thở máy không đủ hoặc tăng khoảng chết.'
+  ]);
+  if(keys.has('resp_alk')) add('Nguyên nhân kiềm hô hấp thường gặp',[
+    'Giảm oxy máu do viêm phổi, thuyên tắc phổi, phù phổi hoặc bệnh phổi cấp.',
+    'Nhiễm khuẩn huyết, sốt, đau, kích thích thần kinh trung ương hoặc lo âu.',
+    'Thai kỳ, bệnh gan, salicylate giai đoạn sớm.',
+    'Thông khí thở máy quá mức.'
+  ]);
+  if(ag?.low&&!keys.has('met_acid')) add('Nguyên nhân khoảng trống anion giảm thường gặp',[
+    'Albumin thấp.',
+    'Tăng calci hoặc magnesi, paraprotein hoặc lithium.',
+    'Nhiễu bromide, iodide hoặc sai số xét nghiệm.'
+  ]);
+  return out;
+}
+
+function compHtml(c){
+  if(!c) return '<div class="value">Không xác định</div><div class="sub">Rối loạn hỗn hợp hoặc rối loạn chưa xác định.</div>';
+  const compatible=!c.limited&&!c.extra;
+  const icon=compatible
+    ?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>'
+    :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 7v6"/><path d="M12 17h.01"/></svg>';
+  const formula=c.formula?`<strong>Cách tính:</strong> ${c.formula}`:'';
+  const unit=c.ranges?'mEq/L':'mmHg';
+  const analyte=c.ranges?'HCO₃⁻':'PaCO₂';
+  const measured=compatible
+    ?`<div class="measurement ok">${icon}<span>Phù hợp với kết quả xét nghiệm ${analyte}: ${fmt(c.actual)} ${unit}</span></div>`
+    :`<div class="measurement warn">${icon}<span>Kết quả xét nghiệm ${analyte}: ${fmt(c.actual)} ${unit}</span></div>`;
+  const caution=c.limited?'<br><strong>Không kết luận phối hợp chỉ từ công thức ở vùng cực trị.</strong>':'';
+  if(c.ranges){
+    const ranges=chronicity==='acute'
+      ?`Khoảng bù trừ chuyển hóa cấp tính: ${rangeText(c.ranges.acute[0],c.ranges.acute[1],'mEq/L')}`
+      :chronicity==='chronic'
+        ?`Khoảng bù trừ chuyển hóa mạn tính: ${rangeText(c.ranges.chronic[0],c.ranges.chronic[1],'mEq/L')}`
+        :`Khoảng cấp tính: ${rangeText(c.ranges.acute[0],c.ranges.acute[1],'mEq/L')}<br>Khoảng mạn tính: ${rangeText(c.ranges.chronic[0],c.ranges.chronic[1],'mEq/L')}`;
+    return `<div class="value">${c.status}</div><div class="sub">${formula}<br>${ranges}${measured}${caution}</div>`;
+  }
+  return `<div class="value">${c.status}</div><div class="sub">${formula}<br>${c.kind}: ${rangeText(c.low,c.high,'mmHg')}${measured}${caution}</div>`;
+}
+function toneForHero(ph,dx){
+  if(ph<7.20||ph>7.60||(dx.disorders.has('met_acid')&&dx.disorders.has('resp_acid'))) return 'danger';
+  if(dx.disorders.size>1||ph<7.35||ph>7.45) return 'warning';
+  return '';
+}
+function focusOutput(id='result-hero'){
+  const move=()=>{
+    const target=$(id)||$('result-area');
+    if(!target)return;
+    if(typeof target.focus==='function'){try{target.focus({preventScroll:true})}catch(e){target.focus()}}
+    if(typeof target.scrollIntoView==='function')target.scrollIntoView({behavior:'smooth',block:'start'});
+  };
+  if(typeof requestAnimationFrame==='function')requestAnimationFrame(move);else move();
+}
+
+function calculate(){
+  const ph=n('ph'),co2=n('paco2'),hco3=n('hco3'),na=n('na'),cl=n('cl'),alb=n('albumin');
+  const agLow=n('aglow')??REF.AGL,agHigh=n('aghigh')??REF.AGH;
+  const values={ph,co2,hco3,na,cl,alb,agLow,agHigh};
+  const err=validate(values);
+  $('empty-state').style.display='none';$('result-area').style.display='block';
+  if(err){$('result-area').innerHTML=`<div class="error-msg" tabindex="-1">${err}</div>`;focusOutput('result-area');return}
+  const hh=hhCheck(ph,co2,hco3);
+  const recalculated=hh.level==='recalculate';
+  const hco3Used=recalculated?hh.calc:hco3;
+  const ag=agAnalysis(na,cl,hco3Used,alb,agLow,agHigh,'gas');
+  const pri=primaryInterpret(ph,co2,hco3Used);
+  const plan=compensationPlan(pri,ag,hco3Used);
+  const comp=getComp(plan.process,co2,plan.hco3Used);
+  const dx=buildDiagnosis(pri,ag,comp);
+  let alternateDx=null;
+  if(recalculated){
+    const alternateAg=agAnalysis(na,cl,hco3,alb,agLow,agHigh,'gas');
+    const alternatePri=primaryInterpret(ph,co2,hco3);
+    const alternatePlan=compensationPlan(alternatePri,alternateAg,hco3);
+    const alternateComp=getComp(alternatePlan.process,co2,alternatePlan.hco3Used);
+    alternateDx=buildDiagnosis(alternatePri,alternateAg,alternateComp);
+  }
+  const causeBlocks=causes(dx,ag);
+  const agRelevant=Boolean(ag&&(dx.disorders.has('met_acid')||ag.high||ag.low));
+  const agValue=ag?`${fmt(ag.corr)} mEq/L`:'Chưa tính';
+  const agStatus=ag?.high?'Tăng':ag?.low?'Giảm':ag?'Trong giới hạn':'Chưa tính';
+  const agCorrectionBadge=ag?.corrected&&fmt(ag.corr)!==fmt(ag.ag)?'<span class="mini-badge">Đã hiệu chỉnh</span>':'';
+  const agInterpretation=!ag?.high?'':ag.metabolicPattern==='met_alk'
+    ?'<br><strong>AG tăng cho thấy nhiễm toan chuyển hóa tăng khoảng trống anion. HCO₃⁻ không giảm tương xứng với mức tăng AG, phù hợp với nhiễm kiềm chuyển hóa phối hợp.</strong>'
+    :ag.metabolicPattern==='normal_ag_acid'
+      ?'<br><strong>AG tăng cho thấy nhiễm toan chuyển hóa tăng khoảng trống anion. HCO₃⁻ giảm nhiều hơn mức tăng AG, gợi ý thêm một quá trình toan chuyển hóa khoảng trống anion không tăng.</strong>'
+      :'<br><strong>AG tăng cho thấy có nhiễm toan chuyển hóa tăng khoảng trống anion.</strong>';
+  const dataCaution=hh.flag?(recalculated
+    ?`<div class="alert data-caution"><strong>Cảnh báo sai số.</strong> HCO₃⁻ nhập ${fmt(hco3)} mEq/L không phù hợp với pH và PaCO₂, nên app đã hiệu chỉnh thành ${fmt(hco3Used)} mEq/L. Chưa loại trừ: <strong>${alternateDx.label.toLowerCase()}</strong> Nên kiểm tra lại các giá trị trên cùng mẫu khí máu.</div>`
+    :`<div class="alert data-caution"><strong>Cảnh báo sai số.</strong> HCO₃⁻ nhập ${fmt(hco3)} mEq/L chưa hoàn toàn phù hợp với pH và PaCO₂. Chênh lệch nhỏ nên app vẫn giữ giá trị đã nhập. Nên kiểm tra lại nếu kết quả không phù hợp bệnh cảnh.</div>`):'';
+  const qualityStatus=`<div class="quality-row"><div class="quality-badge ${hh.flag?'invalid':'valid'}" role="status"><span class="quality-icon" aria-hidden="true">${hh.flag
+    ?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 7v6"/><path d="M12 17h.01"/></svg>'
+    :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></svg>'}</span><span>${hh.flag?'Cảnh báo sai số':'Kết quả hợp lệ'}</span></div></div>`;
+  const heroTone=toneForHero(ph,dx);
+
+  const causesHtml=causeBlocks.length?causeBlocks.map(b=>`<div style="margin-bottom:11px"><strong style="font-size:.84rem">${b.title}</strong><ul class="bullets" style="margin-top:5px">${b.items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join(''):'<div class="alert blue">Chưa đủ dữ liệu để định hướng nguyên nhân cụ thể hơn.</div>';
+  $('result-area').innerHTML=`
+    <div class="hero ${heroTone}" id="result-hero" tabindex="-1">
+      <div class="eyebrow">KẾT LUẬN:</div>
+      ${qualityStatus}
+      <h2>${dx.label}</h2>
+    </div>
+
+    ${dataCaution}
+
+    <div class="stats">
+      <div class="stat-card ${comp?.limited||comp?.extra?'warn':''}"><div class="label">Bù trừ</div>${compHtml(comp)}</div>
+      ${agRelevant?`<div class="stat-card ${ag?.high?'purple':ag?.low?'warn':''}"><div class="label">Khoảng trống anion</div><div class="value">${agValue} · ${agStatus}${agCorrectionBadge}</div><div class="sub">Mốc labo: ${fmt(ag.refLow)} đến ${fmt(ag.refHigh)} mEq/L.${agInterpretation}</div></div>`:''}
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="dot"></span>Định hướng nguyên nhân</div>
+      ${causesHtml}
+    </div>
+
+    <details class="formula method-details">
+      <summary>CÔNG THỨC TÍNH TOÁN</summary>
+      <div class="formula-body"><div class="method-grid">
+        <div class="method-block">
+          <h4>Toan chuyển hóa</h4>
+          <p><code>PaCO₂ dự kiến = 1,5 × HCO₃⁻ + 8 ± 2</code></p>
+          <p>Cao hơn khoảng dự kiến: thêm toan hô hấp. Thấp hơn: thêm kiềm hô hấp. App không mở thêm vùng xám ngoài ±2 mmHg.</p>
+        </div>
+        <div class="method-block">
+          <h4>Kiềm chuyển hóa</h4>
+          <p><code>PaCO₂ dự kiến = 40 + 0,7 × (HCO₃⁻ − 24) ± 2</code></p>
+          <p>PaCO₂ do bù trừ thường không vượt khoảng 55 mmHg. Ngoài khoảng dự kiến gợi ý rối loạn hô hấp phối hợp.</p>
+        </div>
+        <div class="method-block">
+          <h4>Toan hô hấp</h4>
+          <p><code>Δ₁₀ = (PaCO₂ − 40) / 10</code></p>
+          <p>Cấp tính: <code>HCO₃⁻ = 24 + (1 đến 2) × Δ₁₀</code><br>Mạn tính: <code>HCO₃⁻ = 24 + (3 đến 4) × Δ₁₀</code></p>
+        </div>
+        <div class="method-block">
+          <h4>Kiềm hô hấp</h4>
+          <p><code>Δ₁₀ = (40 − PaCO₂) / 10</code></p>
+          <p>Cấp tính: <code>HCO₃⁻ = 24 − (1 đến 2) × Δ₁₀</code><br>Mạn tính: <code>HCO₃⁻ = 24 − (4 đến 5) × Δ₁₀</code></p>
+        </div>
+        <div class="method-block">
+          <h4>Khoảng trống anion</h4>
+          <p><code>AG = Na⁺ − Cl⁻ − HCO₃⁻</code></p>
+          <p><code>AG hiệu chỉnh = AG + 0,25 × (40 − albumin g/L)</code></p>
+          <p>AG tăng gần như luôn chỉ điểm một quá trình toan chuyển hóa. App so mức tăng AG với mức giảm HCO₃⁻ ở nội bộ để tìm rối loạn chuyển hóa phối hợp, không hiển thị tỷ số delta.</p>
+        </div>
+        <div class="method-block">
+          <h4>Kiểm tra độ đồng nhất</h4>
+          <p><code>HCO₃⁻ tính = 0,03 × PaCO₂ × 10^(pH − 6,1)</code></p>
+          <p>Chênh trên 2 mEq/L: cảnh báo. Chênh trên 8 mEq/L: app dùng HCO₃⁻ tính lại để tiếp tục phân tích. Đây là quy ước an toàn dữ liệu của app, không phải ngưỡng chẩn đoán.</p>
+        </div>
+      </div></div>
+    </details>
+
+    <div class="card principle-card">
+      <div class="card-title"><span class="dot"></span>NGUYÊN TẮC HOẠT ĐỘNG</div>
+      <ol class="principle-list">
+        <li>pH trong giới hạn bình thường không loại trừ rối loạn toan kiềm phối hợp.</li>
+        <li>Bù trừ sinh lý không vượt quá để đẩy pH sang phía đối diện. Nếu pH đã bình thường hoàn toàn nhưng các thành phần vẫn bất thường, cần nghĩ đến nhiều quá trình nguyên phát.</li>
+        <li>Giá trị nằm ngoài khoảng bù dự kiến gợi ý thêm một quá trình nguyên phát, không còn được xem là bù trừ đơn thuần.</li>
+        <li>Khi chưa rõ cấp tính hay mạn tính, app đối chiếu cả hai khoảng. App chỉ kết luận phối hợp khi dữ liệu không phù hợp với các khả năng bù tương ứng.</li>
+      </ol>
+      <div class="usage-limits">
+        <div class="usage-limits-title">GIỚI HẠN SỬ DỤNG</div>
+        <div class="usage-limit-row"><strong>Sai số và đánh đổi.</strong> Các công thức bù trừ là quy tắc ước tính. Bản này dùng ngưỡng MSD chặt, bỏ vùng đệm ngoài công thức và dùng khoảng HCO₃⁻ 1 đến 2 mEq/L trong toan hô hấp cấp. Cách này giảm nguy cơ bỏ sót rối loạn phối hợp nhưng có thể cảnh báo nhiều hơn ở ca sát ngưỡng, số liệu làm tròn hoặc chưa rõ cấp tính hay mạn tính. Đây là đánh đổi một phần độ đặc hiệu để tăng độ nhạy.</div>
+        <div class="usage-limit-row"><strong>Kiểm thử nội bộ.</strong> Phiên bản 08.26, kiểm thử lúc 09:56 ngày 23/08/2026 (GMT+7) trên 100 tình huống khí máu. Trong bộ kiểm thử này, app nhận diện đầy đủ các rối loạn có trong đáp án gốc: 87 tình huống trùng hoàn toàn và 6 tình huống khác biệt nhẹ nhưng vẫn chấp nhận được. Ở 7 tình huống còn lại, app không bỏ sót đáp án mà cảnh báo thêm một rối loạn phối hợp do dùng ngưỡng bù trừ nghiêm ngặt hơn. Đây là kiểm thử kỹ thuật nội bộ, không phải nghiên cứu xác nhận lâm sàng và không thể dùng để suy ra độ nhạy hoặc độ đặc hiệu thực tế.</div>
+        <div class="usage-limit-row"><strong>Áp dụng lâm sàng.</strong> Công cụ hỗ trợ định hướng, không thay thế quyết định lâm sàng. Cần diễn giải cùng bệnh cảnh, thời điểm lấy mẫu, xu hướng xét nghiệm, thông khí, chức năng thận và khoảng tham chiếu của labo.</div>
+      </div>
+    </div>
+
+    <details class="formula sources">
+      <summary>Nguồn tham khảo</summary>
+      <div class="formula-body">
+        <ol class="bullets">
+          <li><a href="https://www.mdcalc.com/calc/1741/arterial-blood-gas-abg-analyzer" target="_blank" rel="noopener">MDCalc: Arterial Blood Gas Analyzer</a></li>
+          <li><a href="https://www.msdmanuals.com/professional/nephrology/acid-base-regulation-and-disorders/acid-base-disorders" target="_blank" rel="noopener">MSD Manual: Acid-Base Disorders</a></li>
+          <li><a href="https://courses.washington.edu/med610/abg/abg_primer.html" target="_blank" rel="noopener">University of Washington: A Primer on Arterial Blood Gas Analysis</a></li>
+          <li><a href="https://hospitalhandbook.ucsf.edu/01-algorithm-acid-base-disorders/01-algorithm-acid-base-disorders" target="_blank" rel="noopener">UCSF Hospital Handbook: Algorithm for Acid-Base Disorders</a></li>
+          <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10101555/" target="_blank" rel="noopener">Acid-Base Disorders in the Critically Ill Patient</a></li>
+          <li><a href="https://pubmed.ncbi.nlm.nih.gov/9824071/" target="_blank" rel="noopener">Figge và cộng sự</a></li>
+          <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3681403/" target="_blank" rel="noopener">Clinical Usefulness of the Serum Anion Gap</a></li>
+          <li><a href="https://pubmed.ncbi.nlm.nih.gov/25552544/" target="_blank" rel="noopener">So sánh khí máu tĩnh mạch và động mạch trong cấp cứu</a></li>
+        </ol>
+      </div>
+    </details>`;
+
+  try{window.dispatchEvent(new CustomEvent('vdoctor:calc-done',{detail:{item:dx.label}}))}catch(e){}
+  $('right-panel').scrollTo({top:0,behavior:'smooth'});
+  focusOutput();
+}
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(window.__tt);window.__tt=setTimeout(()=>el.classList.remove('show'),1500)}
+function resetAll(){
+  ['ph','paco2','hco3','na','cl','albumin'].forEach(id=>$(id).value='');
+  $('aglow').value=REF.AGL;$('aghigh').value=REF.AGH;
+  closeWizard();setChronicity('unknown');updateWizardLaunch();$('result-area').style.display='none';$('result-area').innerHTML='';$('empty-state').style.display='flex';
+  try{$('ph').focus({preventScroll:true})}catch(e){$('ph').focus()}
+  const scrollTop=()=>{
+    window.scrollTo({top:0,left:0,behavior:'smooth'});
+    document.documentElement.scrollTop=0;
+    document.body.scrollTop=0;
+    $('left-panel')?.scrollTo({top:0,behavior:'smooth'});
+    $('right-panel')?.scrollTo({top:0,behavior:'smooth'});
+  };
+  requestAnimationFrame(scrollTop);
+  toast('Đã xóa dữ liệu');
+}
+document.querySelectorAll('[data-wizard-step]').forEach(input=>{
+  const open=()=>openWizard(Number(input.dataset.wizardStep));
+  input.addEventListener('click',open);
+  input.addEventListener('keydown',event=>{
+    if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();open()}
+  });
+});
+['paco2','hco3','na','cl','albumin'].forEach(id=>$(id).addEventListener('input',updateWizardLaunch));
+$('wizard-modal').addEventListener('click',event=>{if(event.target===$('wizard-modal'))closeWizard()});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!$('wizard-modal').hidden)closeWizard()});
+if(window.addEventListener){
+  window.addEventListener('resize',syncWizardViewport);
+}
+if(window.visualViewport&&window.visualViewport.addEventListener){
+  window.visualViewport.addEventListener('resize',syncWizardViewport);
+  window.visualViewport.addEventListener('scroll',syncWizardViewport);
+}
+updateWizardLaunch();
+function visibleNumberInputs(){
+  return [...document.querySelectorAll('.left-panel input[type=number]')]
+    .filter(input=>!input.disabled&&input.offsetParent!==null);
+}
+function syncEnterKeyHints(){
+  const visible=visibleNumberInputs();
+  document.querySelectorAll('.left-panel input[type=number]').forEach(input=>input.setAttribute('enterkeyhint','next'));
+  if(visible.length)visible[visible.length-1].setAttribute('enterkeyhint','done');
+}
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||e.isComposing)return;
+  const current=e.target.closest?.('.left-panel input[type=number]');
+  if(!current)return;
+  const inputs=visibleNumberInputs(),i=inputs.indexOf(current);
+  if(i<0)return;
+  e.preventDefault();
+  if(i<inputs.length-1){
+    const next=inputs[i+1];
+    next.focus();
+    next.select();
+  }else calculate();
+});
+$('ag-reference').addEventListener('toggle',syncEnterKeyHints);
+syncEnterKeyHints();
+
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('/khimaudongmach/sw.js').then(reg=>{
+      if(reg.waiting)$('update-banner')?.classList.add('show');
+      reg.addEventListener('updatefound',()=>{
+        const worker=reg.installing;
+        if(!worker)return;
+        worker.addEventListener('statechange',()=>{
+          if(worker.state==='installed'&&navigator.serviceWorker.controller)$('update-banner')?.classList.add('show');
+        });
+      });
+    }).catch(()=>{});
+  });
+}
+
+(function syncAuth(){
+  const btn=$('authBtn');
+  if(!btn||typeof location==='undefined'||location.protocol==='file:')return;
+  btn.href='/api/auth/login?next='+encodeURIComponent(location.pathname);
+  fetch('/api/me',{credentials:'same-origin'}).then(response=>{
+    const type=response.headers.get('content-type')||'';
+    if(!response.ok||!type.includes('application/json'))throw new Error('Auth API unavailable');
+    return response.json();
+  }).then(data=>{
+    const user=data&&data.ok&&data.user?data.user:null;
+    if(user){
+      btn.classList.add('logged-in');btn.removeAttribute('href');
+      btn.textContent='';
+      const pic=user.avatar_url||user.picture;
+      if(pic&&/^https?:\/\//.test(pic)){const image=document.createElement('img');image.className='avatar';image.src=pic;image.alt='';btn.appendChild(image)}
+      const name=document.createElement('span');name.textContent=user.name||user.email||'Tài khoản';btn.appendChild(name);
+      btn.addEventListener('click',()=>{fetch('/api/auth/logout',{method:'POST',credentials:'same-origin'}).then(()=>location.reload()).catch(()=>{})});
+    }else btn.textContent='Đăng nhập';
+    btn.classList.remove('hidden');
+  }).catch(()=>{}); // mo thang kmdm.*.workers.dev: khong co /api/me, giu an nut
+})();
+
+(function initPullToRefresh(){
+  const indicator=$('ptrIndicator'),spinner=$('ptrSpinner');
+  if(!indicator||!spinner)return;
+  const threshold=70,maxPull=120;
+  let startY=0,pull=0,pulling=false,refreshing=false;
+  const topNow=()=>window.scrollY||document.documentElement.scrollTop||0;
+  const setPull=(px,animate)=>{pull=px;indicator.classList.toggle('animate',!!animate);indicator.style.transform=`translate(-50%,${px-60}px)`};
+  document.addEventListener('touchstart',event=>{if(refreshing)return;pulling=topNow()<=0;startY=event.touches[0].clientY},{passive:true});
+  document.addEventListener('touchmove',event=>{
+    if(!pulling||refreshing)return;
+    const dy=event.touches[0].clientY-startY;
+    if(dy<=0||topNow()>0){pulling=false;indicator.classList.remove('visible');setPull(0,true);return}
+    indicator.classList.add('visible');setPull(Math.min(dy*.5,maxPull),false);
+  },{passive:true});
+  document.addEventListener('touchend',()=>{
+    if(!pulling||refreshing)return;pulling=false;
+    if(pull>=threshold){refreshing=true;spinner.classList.add('spin');setPull(46,true);setTimeout(()=>location.reload(),200)}
+    else{indicator.classList.remove('visible');setPull(0,true)}
+  },{passive:true});
+})();
+</script>
+<meta charset="utf-8">
+<!-- Cloudflare Web Analytics — nhúng qua platform-ui-snippet.html nên tự
+     động có mặt trên Hub và mọi app con (không cần gắn riêng từng app). -->
+<script type="module" src="../_external/static.cloudflareinsights.com/beacon.min.js" data-cf-beacon="{&quot;token&quot;: &quot;23b834812090453fa67073d8e8262cfe&quot;}"></script>
+<!-- ============================================================
+     VDOCTOR PLATFORM UI (dùng chung toàn nền tảng — nhúng thẳng vào
+     vdoctor-hub.html VÀ tiêm qua proxy vào mọi app con, xem
+     build_pwa_worker_vdoctor.py hàm proxyApp()/injectPlatformUI()).
+     Gồm: (1) popup tuyên bố y khoa mỗi lần vào app/web, (2) banner
+     nhắc cài PWA sau khi dùng xong 1 lượt tính toán trong app con —
+     bấm "Cài đặt" sẽ điều hướng sang trang cố định /tai-xuong (xem
+     build_pwa_worker_vdoctor.py) thay vì mở modal. Thanh nav chân
+     trang (Trang chủ/Chính sách/Vdoctor/Tải xuống/Thống kê) là 1
+     snippet RIÊNG — xem vdoctor-nav-snippet.html — không nằm trong
+     file này. Toàn bộ CSS/JS ở đây đặt tên tiền tố "vdp-"/"vdp"/"VDP"
+     để không đụng biến/class của từng app con.
+     ============================================================ -->
+<style>
+:root{
+  --vdp-primary:#1f6feb;
+  --vdp-primary-dark:#1757b8;
+  --vdp-card:#ffffff;
+  --vdp-border:#e4e7ec;
+  --vdp-text:#152033;
+  --vdp-muted:#667085;
+  --vdp-warn-bg:#fff8e6;
+  --vdp-warn-text:#7a4b00;
+  --vdp-shadow:0 18px 60px rgba(16,24,40,.20);
+}
+.vdp-overlay{
+  position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;
+  padding:20px;background:rgba(15,23,42,.54);backdrop-filter:blur(4px);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+}
+.vdp-overlay.open{display:flex;}
+/* Logo / ten app o dau trang app-mini: bam la ve trang chu Vdoctor.
+   :focus-visible chu khong phai :focus — the nay gio co tabindex nen bam
+   chuot vao cung "focus", ve vien moi lan bam thi nhin nhu loi. */
+.vdp-ve-nha{cursor:pointer;}
+.vdp-ve-nha:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:6px;}
+.vdp-modal{
+  width:min(620px,100%);max-height:calc(100vh - 40px);overflow:auto;
+  background:var(--vdp-card);border-radius:18px;box-shadow:var(--vdp-shadow);
+  border:1px solid rgba(255,255,255,.4);color:var(--vdp-text);
+}
+.vdp-modal-head{padding:24px 24px 16px;border-bottom:1px solid var(--vdp-border);}
+.vdp-eyebrow{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--vdp-primary);margin-bottom:7px;}
+.vdp-modal-head h2{margin:0;font-size:22px;line-height:1.25;}
+.vdp-modal-body{padding:20px 24px 8px;}
+.vdp-lead{margin:0 0 16px;font-size:15px;line-height:1.65;}
+.vdp-notice{background:var(--vdp-warn-bg);color:var(--vdp-warn-text);border-radius:14px;padding:14px 15px;font-size:14px;line-height:1.55;margin-bottom:18px;}
+.vdp-points{margin:0;padding-left:20px;}
+.vdp-points li{margin:0 0 10px;line-height:1.55;color:#344054;font-size:14px;}
+.vdp-checks{margin-top:18px;border-top:1px solid var(--vdp-border);padding-top:17px;}
+.vdp-check-row{display:flex;gap:11px;align-items:flex-start;margin-bottom:12px;cursor:pointer;user-select:none;}
+.vdp-check-row input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--vdp-primary);flex:0 0 auto;}
+.vdp-check-main{font-weight:700;font-size:14px;line-height:1.5;}
+.vdp-check-sub{display:block;margin-top:2px;color:var(--vdp-muted);font-weight:400;}
+.vdp-modal-actions{display:flex;gap:10px;justify-content:flex-end;padding:16px 24px 24px;}
+/* Nut phu cho cac hop co HAI lua chon. Hub co san lop nay trong file
+   rieng cua no; snippet dung chung thi phai tu mang theo. */
+.vdp-btn-phu{border-radius:12px;padding:11px 16px;font-weight:700;font-size:14px;
+  cursor:pointer;border:1px solid var(--vdp-border);background:transparent;
+  color:inherit;font-family:inherit;flex:0 0 auto;}
+.vdp-btn{border-radius:12px;padding:11px 16px;font-weight:750;font-size:14px;cursor:pointer;border:1px solid var(--vdp-primary);background:var(--vdp-primary);color:#fff;font-family:inherit;}
+.vdp-btn:hover:not(:disabled){background:var(--vdp-primary-dark);border-color:var(--vdp-primary-dark);}
+.vdp-btn:disabled{opacity:.45;cursor:not-allowed;}
+.vdp-modal-x{border:none;background:none;font-size:18px;line-height:1;cursor:pointer;color:var(--vdp-muted);padding:4px;}
+
+@media (max-width:560px){
+  .vdp-modal-head,.vdp-modal-body{padding-left:18px;padding-right:18px;}
+  .vdp-modal-actions{padding-left:18px;padding-right:18px;}
+  .vdp-modal-head h2{font-size:19px;}
+}
+
+/* ── Banner nhắc cài PWA ── */
+.vdp-install-banner{
+  position:fixed;left:0;right:0;bottom:0;z-index:9998;
+  display:none;align-items:flex-start;gap:12px;
+  background:var(--vdp-card);border-top:1px solid var(--vdp-border);
+  box-shadow:0 -8px 28px rgba(16,24,40,.16);
+  padding:16px 44px 16px 16px;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  color:var(--vdp-text);
+  transform:translateY(100%);transition:transform .28s ease;
+}
+.vdp-install-banner.open{display:flex;transform:translateY(0);}
+@media (min-width:560px){
+  .vdp-install-banner{
+    left:auto;right:20px;bottom:20px;max-width:380px;border-radius:16px;border:1px solid var(--vdp-border);
+    box-shadow:var(--vdp-shadow);transform:translateY(18px) scale(.98);opacity:0;
+  }
+  .vdp-install-banner.open{transform:translateY(0) scale(1);opacity:1;}
+}
+.vdp-banner-icon{font-size:26px;line-height:1;flex-shrink:0;}
+.vdp-banner-body{flex:1;min-width:0;}
+.vdp-banner-title{font-weight:800;font-size:14.5px;margin-bottom:2px;}
+.vdp-banner-desc{font-size:12.5px;color:var(--vdp-muted);line-height:1.5;margin-bottom:10px;}
+.vdp-banner-remember{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--vdp-muted);cursor:pointer;user-select:none;margin-bottom:10px;}
+.vdp-banner-remember input{width:14px;height:14px;accent-color:var(--vdp-primary);}
+.vdp-banner-cta{border:none;background:var(--vdp-primary);color:#fff;font-weight:750;font-size:13px;border-radius:10px;padding:8px 14px;cursor:pointer;font-family:inherit;}
+.vdp-banner-cta:hover{background:var(--vdp-primary-dark);}
+.vdp-banner-close{position:absolute;top:10px;right:10px;border:none;background:none;font-size:15px;color:var(--vdp-muted);cursor:pointer;padding:6px;line-height:1;}
+
+/* Modal hướng dẫn cài đặt (vdp-install-*) đã chuyển thành 1 trang cố định
+   /tai-xuong (xem build_pwa_worker_vdoctor.py) — không còn mở modal ở đây
+   nữa, banner bên dưới điều hướng thẳng tới trang đó. */
+
+/* ── Banner báo đổi tên miền (chỉ hiện trên *.workers.dev cũ) ── */
+.vdp-migrate{
+  position:fixed;top:0;left:0;right:0;z-index:10001;
+  display:none;gap:11px;align-items:flex-start;
+  background:linear-gradient(135deg,#0F172A,#1E3A8A);color:#fff;
+  padding:12px 42px 12px 14px;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  box-shadow:0 4px 18px rgba(16,24,40,.28);
+}
+.vdp-migrate.open{display:flex;}
+.vdp-migrate-icon{font-size:20px;line-height:1.15;flex-shrink:0;}
+.vdp-migrate-body{flex:1;min-width:0;}
+.vdp-migrate-title{font-weight:800;font-size:14px;margin-bottom:3px;}
+.vdp-migrate-desc{font-size:12.5px;line-height:1.5;opacity:.93;margin-bottom:9px;}
+.vdp-migrate-cta{
+  display:inline-block;background:#fff;color:#1E3A8A;font-weight:800;font-size:13px;
+  border-radius:9px;padding:8px 14px;text-decoration:none;font-family:inherit;white-space:nowrap;
+}
+.vdp-migrate-cta:hover{background:#EAF1FF;}
+.vdp-migrate-x{
+  position:absolute;top:8px;right:10px;border:none;background:none;color:#fff;opacity:.7;
+  font-size:15px;cursor:pointer;padding:6px;line-height:1;font-family:inherit;
+}
+.vdp-migrate-x:hover{opacity:1;}
+@media (min-width:760px){
+  .vdp-migrate{align-items:center;}
+  .vdp-migrate-body{display:flex;align-items:center;gap:16px;}
+  .vdp-migrate-desc{margin-bottom:0;}
+}
+/* ── Pop-up "Mở bằng trình duyệt" (18/12/2026, vòng 2 19/12/2026) — chỉ
+   khi đang ở trong app trung gian (Zalo, Messenger...). Nằm TRÊN mọi lớp. ── */
+#vdpMoTrinhDuyet{z-index:10003;}
+.vdp-mtd{width:min(440px,100%);position:relative;}
+.vdp-mtd .vdp-modal-head{padding-right:52px;}
+.vdp-mtd-x{position:absolute;top:14px;right:14px;font-size:20px;padding:8px;}
+.vdp-mtd-buoc{margin:2px 0 0;padding-left:22px;display:none;}
+.vdp-mtd-buoc.chon{display:block;}
+.vdp-mtd-buoc li{margin:0 0 9px;line-height:1.55;font-size:14.5px;color:#344054;}
+.vdp-mtd-ghi{margin:10px 0 0;font-size:13.5px;line-height:1.5;color:var(--vdp-warn-text);
+  background:var(--vdp-warn-bg);border-radius:10px;padding:9px 11px;}
+/* Hai che do: "chinh" (moi vao) va "dang-nhap" (bam Dang nhap). */
+.vdp-mtd-dn{display:none;}
+.vdp-mtd.dang-nhap .vdp-mtd-dn{display:block;}
+.vdp-mtd.dang-nhap span.vdp-mtd-dn{display:inline;}
+.vdp-mtd.dang-nhap .vdp-mtd-chinh{display:none;}
+.vdp-mtd .vdp-modal-actions{flex-wrap:wrap;position:sticky;bottom:0;background:var(--vdp-card);
+  border-top:1px solid var(--vdp-border);padding-top:14px;padding-bottom:18px;}
+.vdp-mtd .vdp-modal-actions button{flex:1 1 120px;white-space:nowrap;padding-left:10px;padding-right:10px;}
+</style>
+
+<div class="vdp-overlay" id="vdpDisclaimerOverlay" role="dialog" aria-modal="true" aria-labelledby="vdpDisclaimerTitle">
+  <div class="vdp-modal">
+    <div class="vdp-modal-head">
+      <div class="vdp-eyebrow">Xác nhận trước khi sử dụng</div>
+      <h2 id="vdpDisclaimerTitle">Công cụ hỗ trợ, không thay thế đánh giá lâm sàng</h2>
+    </div>
+    <div class="vdp-modal-body">
+      <p class="vdp-lead">Các thang điểm và gợi ý trên Hỗ trợ LS được thiết kế để <strong>hỗ trợ tra cứu và ra quyết định</strong>, không nên được sử dụng như một chỉ định điều trị độc lập.</p>
+      <ul class="vdp-points">
+        <li><strong>Công cụ chỉ là công cụ.</strong> Một thang điểm không thể phản ánh đầy đủ toàn bộ tình trạng của từng người bệnh.</li>
+        <li><strong>Phác đồ có thể khác nhau giữa các cơ sở.</strong> Không nên áp dụng máy móc một kết quả cho mọi bệnh nhân.</li>
+        <li><strong>Người sử dụng cần tự kiểm chứng và chịu trách nhiệm chuyên môn</strong> khi diễn giải kết quả, bao gồm kiểm tra dữ liệu đầu vào, chống chỉ định và khuyến cáo liên quan.</li>
+      </ul>
+      <div class="vdp-checks">
+        <label class="vdp-check-row">
+          <input type="checkbox" id="vdpProCheck">
+          <span class="vdp-check-main">Tôi xác nhận mình có kiến thức chuyên môn y tế phù hợp để sử dụng và diễn giải kết quả từ công cụ này.</span>
+        </label>
+        <label class="vdp-check-row">
+          <input type="checkbox" id="vdpRememberCheck">
+          <span class="vdp-check-main">Không nhắc lại trên thiết bị này</span>
+        </label>
+      </div>
+    </div>
+    <div class="vdp-modal-actions">
+      <button class="vdp-btn" id="vdpContinueBtn" type="button" disabled="">Tôi hiểu và tiếp tục</button>
+    </div>
+  </div>
+</div>
+
+<!-- Cong dang nhap DUNG CHUNG cho app con. Id co y KHAC
+     #vdpMemberGateOverlay cua vdoctor-hub.html: snippet nay duoc nhet vao
+     chinh hub nua, trung id la hai phan tu cung ten trong mot trang. -->
+<div class="vdp-overlay" id="vdpGateDangNhap" role="dialog" aria-modal="true" aria-labelledby="vdpGateDangNhapTitle">
+  <div class="vdp-modal" style="width:min(420px,100%)">
+    <div class="vdp-modal-head">
+      <div class="vdp-eyebrow" id="vdpGateDangNhapEyebrow">Chỉ dành cho thành viên</div>
+      <h2 id="vdpGateDangNhapTitle">Cần đăng nhập để tiếp tục</h2>
+    </div>
+    <div class="vdp-modal-body">
+      <p class="vdp-lead" id="vdpGateDangNhapLead">Tính năng này chỉ sử dụng cho member, vui lòng
+        đăng nhập bằng Google để tiếp tục sử dụng.</p>
+    </div>
+    <div class="vdp-modal-actions">
+      <button class="vdp-btn-phu" id="vdpGateDangNhapSau" type="button">Để sau</button>
+      <button class="vdp-btn" id="vdpGateDangNhapVao" type="button">Đăng nhập</button>
+    </div>
+  </div>
+</div>
+
+<!-- Pop-up "Mo bang trinh duyet" (18/12/2026, vong 2 19/12/2026 —
+     patch-mo-trinh-duyet-2.py). Hai che do: chinh (moi vao, moi tab mot lan)
+     va dang-nhap (bam Dang nhap, moi lan bam). Chu dien bang JS. -->
+<div class="vdp-overlay" id="vdpMoTrinhDuyet" role="dialog" aria-modal="true" aria-labelledby="vdpMtdTieuDe">
+  <div class="vdp-modal vdp-mtd" id="vdpMtdHop">
+    <button class="vdp-modal-x vdp-mtd-x" id="vdpMtdDong" aria-label="Đóng" type="button">✕</button>
+    <div class="vdp-modal-head">
+      <div class="vdp-eyebrow">Mở bằng trình duyệt</div>
+      <h2 id="vdpMtdTieuDe"><span class="vdp-mtd-chinh">Bạn đang mở ứng dụng trong <span class="vdp-mtd-app">một ứng dụng khác</span></span><span class="vdp-mtd-dn">Vui lòng truy cập bằng trình duyệt để đăng nhập</span></h2>
+    </div>
+    <div class="vdp-modal-body">
+      <div class="vdp-mtd-chinh">
+        <p class="vdp-lead">Trình duyệt bên trong <b class="vdp-mtd-app">ứng dụng này</b> không cài được ứng dụng
+          và không nhận được thông báo bài mới. Mở bằng <b class="vdp-mtd-td">trình duyệt</b> để dùng đầy đủ.</p>
+        <ol class="vdp-mtd-buoc" data-he="ios">
+          <li>Bấm nút <b>•••</b> ở góc màn hình.</li>
+          <li>Chọn <b>Mở bằng trình duyệt</b>.</li>
+          <li>Bấm nút Chia sẻ <b>⬆︎</b> → <b>Thêm vào MH chính</b> để cài app.</li>
+        </ol>
+        <ol class="vdp-mtd-buoc" data-he="android">
+          <li>Bấm nút <b>⋮</b> ở góc trên bên phải.</li>
+          <li>Chọn <b>Mở bằng trình duyệt</b>.</li>
+          <li>Bấm <b>⋮</b> → <b>Cài đặt ứng dụng</b>.</li>
+        </ol>
+      </div>
+      <p class="vdp-lead vdp-mtd-dn">Google không cho đăng nhập bên trong <b class="vdp-mtd-app">ứng dụng này</b>.
+        Bấm <b>Mở trình duyệt</b> để đăng nhập ở đó.</p>
+      <p class="vdp-mtd-ghi" id="vdpMtdGhi" hidden=""></p>
+    </div>
+    <div class="vdp-modal-actions">
+      <button class="vdp-btn-phu" id="vdpMtdThoi" type="button">Để sau</button>
+      <button class="vdp-btn" id="vdpMtdMo" type="button">Mở trình duyệt</button>
+    </div>
+  </div>
+</div>
+<div class="vdp-migrate" id="vdpMigrateBanner" role="alert">
+  <button class="vdp-migrate-x" id="vdpMigrateClose" aria-label="Đóng" type="button">✕</button>
+  <div class="vdp-migrate-icon">📢</div>
+  <div class="vdp-migrate-body">
+    <div>
+      <div class="vdp-migrate-title">Ứng dụng đã chuyển sang địa chỉ mới</div>
+      <div class="vdp-migrate-desc" id="vdpMigrateDesc"></div>
+    </div>
+    <a class="vdp-migrate-cta" id="vdpMigrateCta" href="index.html">Mở địa chỉ mới ›</a>
+  </div>
+</div>
+
+<div class="vdp-install-banner" id="vdpInstallBanner" role="dialog" aria-live="polite">
+  <button class="vdp-banner-close" id="vdpBannerClose" aria-label="Đóng" type="button">✕</button>
+  <div class="vdp-banner-icon">📲</div>
+  <div class="vdp-banner-body">
+    <div class="vdp-banner-title">Cài ứng dụng trên điện thoại</div>
+    <div class="vdp-banner-desc">để dùng công cụ lâm sàng và nhận thông báo về cập nhật điều trị mới nhất!</div>
+    <label class="vdp-banner-remember"><input type="checkbox" id="vdpBannerRememberCheck"> Không nhắc lại</label>
+    <button class="vdp-banner-cta" id="vdpBannerCta" type="button">Cài đặt ›</button>
+  </div>
+</div>
+
+<style>
+/* Khoa cuon dung chung — xem bo dem ngay ben duoi. */
+html.scroll-locked{overflow:hidden;}
+</style>
+<script>
+/* ── KHOÁ CUỘN DÙNG CHUNG ────────────────────────────────────────────
+   Trước đây bốn popup mỗi cái tự bật tắt document.body.style.overflow.
+   Hai popup chồng nhau thì đóng cái sau xoá luôn khoá của cái trước;
+   một popup bị gỡ khỏi DOM mà không chạy nhánh đóng thì khoá nằm lại
+   vĩnh viễn và không có gì gỡ ra được.
+   Bộ đếm này giữ danh sách mã đang khoá, chỉ nhả khi danh sách rỗng.
+   Đặt lớp lên thẻ html chứ không viết inline style lên body, nên đóng
+   popup xong thuộc tính style của body sạch trơn. */
+window.VdoctorKhoaCuon = window.VdoctorKhoaCuon || (function(){
+  /* Dùng object chứ không dùng Set: Set có sẵn ở mọi máy đang hỗ trợ,
+     nhưng object thì không phải nghĩ tới chuyện đó bao giờ nữa. */
+  var dang = {}, dem = 0;
+  function lop(bat){
+    try{ document.documentElement.classList[bat ? 'add' : 'remove']('scroll-locked'); }catch(e){}
+  }
+  return {
+    khoa: function(ma){
+      if(!ma || dang[ma]) return;
+      dang[ma] = 1; dem++; lop(true);
+    },
+    mo: function(ma){
+      if(!ma || !dang[ma]) return;
+      delete dang[ma]; dem--;
+      if(dem <= 0){ dem = 0; lop(false); }
+    },
+    moHet: function(){ dang = {}; dem = 0; lop(false); },
+    dem: function(){ return dem; }
+  };
+})();
+</script>
+<script>
+(function(){
+  'use strict';
+  var LS_DISCLAIMER = 'vdoctor_disclaimer_ack_v1';
+  var LS_BANNER_DISMISS = 'vdoctor_install_banner_dismissed_v1';
+  // Đổi tên miền: địa chỉ chính thức mới + cờ tắt nhắc trong phiên hiện tại
+  // (dùng sessionStorage chứ không localStorage: mỗi lần mở lại app bằng
+  // địa chỉ cũ vẫn nhắc, vì đây là việc bắt buộc phải làm chứ không phải
+  // lời mời có thể bỏ qua vĩnh viễn).
+  var NEW_ORIGIN = 'https://vdoctor.icu';
+  var SS_MIGRATE_DISMISS = 'vdoctor_migrate_dismissed_session';
+  function isLegacyHost(){
+    try{ return /(^|\.)workers\.dev$/i.test(location.hostname); }catch(e){ return false; }
+  }
+  // Cờ theo PHIÊN (sessionStorage) — Hub và mọi app con cùng origin (proxy
+  // qua Hub) nên cùng chia sẻ 1 sessionStorage trong cùng 1 tab: xác nhận 1
+  // lần ở Hub thì đi vào app con trong cùng phiên KHÔNG bị hỏi lại, kể cả khi
+  // không tick "Không nhắc lại" (cái đó chỉ điều khiển việc nhớ VĨNH VIỄN).
+  // Mở tab mới / phiên mới -> sessionStorage rỗng -> hỏi lại như thiết kế gốc.
+  var SS_DISCLAIMER_SESSION = 'vdoctor_disclaimer_ack_session';
+
+  function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
+  function ssGet(k){ try{ return sessionStorage.getItem(k); }catch(e){ return null; } }
+  function ssSet(k, v){ try{ sessionStorage.setItem(k, v); }catch(e){} }
+
+  function isStandalone(){
+    try{
+      return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+    }catch(e){ return false; }
+  }
+
+  /* ============================================================
+     TRONG APP TRUNG GIAN (18/12/2026) — Zalo, Messenger, Facebook...
+     Xem patch-mo-trinh-duyet.py. Chi xet dien thoai: tren may tinh cac
+     app nay mo link bang trinh duyet that. Ban da cai (standalone) thi
+     chac chan khong o trong app nao.
+     Danh sach khop phanLoaiUA() phia may chu; them hai nhanh "khong ro
+     ten": webview Android co "; wv)" va WKWebView iOS khong co "Safari/"
+     (Chrome, Firefox, Edge tren iPhone deu CO "Safari/" nen khong dinh).
+     ============================================================ */
+  function nhanDienTrongApp(){
+    var ua = '';
+    try{ ua = String(navigator.userAgent || ''); }catch(e){}
+    if(!ua) return null;
+    var ios = /iPhone|iPad|iPod/i.test(ua);
+    var android = /Android/i.test(ua);
+    if(!ios && !android) return null;
+    if(isStandalone()) return null;
+    var ten = null;
+    if(/zalo/i.test(ua)) ten = 'Zalo';
+    else if(/FBAN\/Messenger|FB_IAB\/MESSENGER|FB_IAB\/Orca|MessengerForiOS|MessengerLite/i.test(ua)) ten = 'Messenger';
+    else if(/FBAN|FBAV|FB_IAB|FBIOS|FB4A/i.test(ua)) ten = 'Facebook';
+    else if(/Instagram/i.test(ua)) ten = 'Instagram';
+    else if(/TikTok|musical_ly|BytedanceWebview|trill_/i.test(ua)) ten = 'TikTok';
+    else if(/(^|[^a-z])Line\//i.test(ua)) ten = 'LINE';
+    else if(/Telegram/i.test(ua)) ten = 'Telegram';
+    else if(android && /;\s*wv\)/i.test(ua)) ten = '';
+    else if(ios && /AppleWebKit/i.test(ua) && !/Safari\//i.test(ua)) ten = '';
+    if(ten === null) return null;
+    return { ten: ten, he: ios ? 'ios' : 'android' };
+  }
+  var TRONG_APP = nhanDienTrongApp();
+  // App tin (/article...): trong app trung gian KHONG hien pop-up mo trinh
+  // duyet, chi banner moi cai nhu truoc (Sep chot 19/12/2026).
+  var LA_ARTICLE = /^\/article(\/|$)/.test(String(location.pathname || ''));
+
+  /* ============================================================
+     0) TRACKING — đếm lượt vào app (app_open) và lượt dùng công cụ cụ
+     thể (tool_use, target='<app>:<mục>' vd 'thangdiem:chadsvasc'). Ghi
+     vào bảng "events" qua /api/track. Không bắt đăng nhập, không chặn
+     UI khi lỗi mạng/D1 — bắn rồi quên (fire-and-forget).
+     ============================================================ */
+  function appSlugFromPath(){
+    var seg = (location.pathname || '').split('/').filter(Boolean)[0];
+    return seg || 'hub';
+  }
+  function track(eventName, target){
+    try{
+      fetch('/api/track', {
+        method: 'POST',
+        credentials: 'same-origin',
+        keepalive: true,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ event: eventName, target: target })
+      }).catch(function(){});
+    }catch(e){}
+  }
+  track('app_open', appSlugFromPath());
+
+  /* ============================================================
+     1) POPUP TUYÊN BỐ Y KHOA — hiện mỗi lần vào app/web (kể cả app
+     con), trừ khi người dùng đã tick "Không nhắc lại" (lưu vĩnh viễn
+     trên localStorage của thiết bị này). Bắt buộc tick ô "có chuyên
+     môn" mới bấm tiếp tục được — xem file mẫu Sếp gửi.
+     ============================================================ */
+  var disclaimerOverlay = document.getElementById('vdpDisclaimerOverlay');
+  var proCheck = document.getElementById('vdpProCheck');
+  var rememberCheck = document.getElementById('vdpRememberCheck');
+  var continueBtn = document.getElementById('vdpContinueBtn');
+  var disclaimerHandledThisLoad = false;
+  var pendingBannerShow = false;
+  // Danh sách callback chờ popup tuyên bố y khoa đóng lại — dùng bởi modal
+  // onboarding hồ sơ (Analytics V2 Release B, xem khối script riêng chèn
+  // vào vdoctor-hub.html giữa platform-ui và bottom-nav) để không hiện
+  // chồng 2 modal cùng lúc: luôn nhường popup y khoa trước, chỉ hiện
+  // onboarding sau khi popup này đã đóng (hoặc ngay lập tức nếu popup y
+  // khoa không hiện lần này vì đã "không nhắc lại"). Xem
+  // window.VdoctorPlatformUI bên dưới.
+  var disclaimerClosedCallbacks = [];
+
+  // Lan tai trang NAY tuyen bo y khoa co hien khong — khao sat nguoi dung
+  // quay lai (04/11/2026) chi hien khi khong co pop-up nao khac. Khai bao
+  // O DAY (truoc tryShowDisclaimer) chu khong o cho hang doi ben duoi:
+  // tryShowDisclaimer co the chay ngay trong luc IIFE nay dang chay, khai
+  // bao muon hon thi dong "var ... = false" se xoa mat dau vua ghi.
+  var tuyenBoDaHienLanTai = false;
+  // Ghi su kien qua tracker V2. Tuyen bo hien NGAY khi trang vua chay, luc
+  // do tracker (nhung SAU khoi nay) co the chua co -> thu lai toi ~5 giay.
+  function ghiTuyenBo(ten, item){
+    var lan = 0;
+    (function thu(){
+      var T = window.VdoctorTrackerV2;
+      if(T && T.track){ try{ T.track(ten, { item_key: item || null, guiNgay: true }); }catch(e){} return; }
+      if(++lan < 20) setTimeout(thu, 250);
+    })();
+  }
+  function disclaimerShown(){
+    return !!disclaimerOverlay && disclaimerOverlay.classList.contains('open');
+  }
+
+  function tryShowDisclaimer(){
+    // Trong app trung gian chi hien pop-up "Mo bang trinh duyet" (Sep chot
+    // 18/12/2026). Tuyen bo se hien khi ho mo lai bang Safari/Chrome.
+    if(TRONG_APP) return;
+    if(!disclaimerOverlay || disclaimerHandledThisLoad || disclaimerShown()) return;
+    if(lsGet(LS_DISCLAIMER) === '1' || ssGet(SS_DISCLAIMER_SESSION) === '1'){ disclaimerHandledThisLoad = true; return; }
+    if(proCheck) proCheck.checked = false;
+    if(rememberCheck) rememberCheck.checked = false;
+    if(continueBtn) continueBtn.disabled = true;
+    disclaimerOverlay.classList.add('open');
+    tuyenBoDaHienLanTai = true;
+    ghiTuyenBo('disclaimer_view');
+    window.VdoctorKhoaCuon.khoa('tuyen-bo');
+  }
+
+  function closeDisclaimer(){
+    disclaimerOverlay.classList.remove('open');
+    disclaimerHandledThisLoad = true;
+    window.VdoctorKhoaCuon.mo('tuyen-bo');
+    if(pendingBannerShow){ pendingBannerShow = false; actuallyShowBanner(); }
+    if(disclaimerClosedCallbacks.length){
+      var cbs = disclaimerClosedCallbacks.slice();
+      disclaimerClosedCallbacks.length = 0;
+      cbs.forEach(function(fn){ try{ fn(); }catch(e){} });
+    }
+  }
+
+  if(proCheck) proCheck.addEventListener('change', function(){ if(continueBtn) continueBtn.disabled = !proCheck.checked; });
+  if(continueBtn) continueBtn.addEventListener('click', function(){
+    if(!proCheck || !proCheck.checked) return;
+    ssSet(SS_DISCLAIMER_SESSION, '1'); // luôn nhớ trong phiên này, dù có tick "không nhắc lại" hay không
+    if(rememberCheck && rememberCheck.checked) lsSet(LS_DISCLAIMER, '1');
+    ghiTuyenBo('disclaimer_ok', rememberCheck && rememberCheck.checked ? 'nho' : 'phien');
+    closeDisclaimer();
+  });
+
+  // Trigger kép: ngay khi trang vừa vào (thường là do bấm từ Hub, hoặc mở
+  // thẳng PWA) + lưới an toàn 5 giây sau — cả 2 gọi cùng 1 hàm idempotent
+  // nên không lo hiện 2 lần hay xung đột với banner cài đặt bên dưới.
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', tryShowDisclaimer);
+  } else {
+    tryShowDisclaimer();
+  }
+  setTimeout(tryShowDisclaimer, 5000);
+
+  /* ============================================================
+     2) BANNER NHẮC CÀI PWA — chỉ có ý nghĩa trong app con, sau khi
+     người dùng đã dùng xong 1 lượt tính toán (app con tự bắn sự kiện
+     "vdoctor:calc-done" — xem thang-diem-lam-sang.html/renderReview()
+     làm ví dụ). Đợi 15s im lặng rồi mới hiện; tự tắt sau 15s nếu không
+     ai đụng vào; luôn nhường popup tuyên bố y khoa nếu 2 bên trùng lúc.
+     ============================================================ */
+  var banner = document.getElementById('vdpInstallBanner');
+  var bannerRememberCheck = document.getElementById('vdpBannerRememberCheck');
+  var bannerCloseBtn = document.getElementById('vdpBannerClose');
+  var bannerCtaBtn = document.getElementById('vdpBannerCta');
+  var bannerAutoTimer = null;
+  var bannerTriggeredThisLoad = false;
+  // Chặn trường hợp banner được mở NGAY TRONG cùng 1 sự kiện click đang lan
+  // truyền lên document (ví dụ: bấm "Tôi hiểu và tiếp tục" ở popup tuyên bố
+  // -> banner đang chờ tự bật lên -> cùng click đó lan tới listener "click ra
+  // ngoài" của banner bên dưới -> tự tắt ngay lập tức). Chỉ bắt đầu tính
+  // "click ra ngoài" từ tick kế tiếp trở đi, không tính click đã mở banner.
+  var bannerJustOpenedGuard = false;
+
+  function dismissBanner(persist){
+    if(!banner) return;
+    banner.classList.remove('open');
+    clearTimeout(bannerAutoTimer);
+    if(persist || (bannerRememberCheck && bannerRememberCheck.checked)) lsSet(LS_BANNER_DISMISS, '1');
+  }
+
+  function actuallyShowBanner(){
+    if(!banner || (TRONG_APP && !LA_ARTICLE)) return;
+    if(isStandalone() || lsGet(LS_BANNER_DISMISS) === '1') return;
+    if(disclaimerShown()){ pendingBannerShow = true; return; }
+    if(bannerRememberCheck) bannerRememberCheck.checked = false;
+    banner.classList.add('open');
+    bannerJustOpenedGuard = true;
+    setTimeout(function(){ bannerJustOpenedGuard = false; }, 0);
+    bannerAutoTimer = setTimeout(function(){ dismissBanner(false); }, 15000);
+  }
+
+  function scheduleBannerAfterCalc(){
+    if(bannerTriggeredThisLoad) return;
+    bannerTriggeredThisLoad = true;
+    // Đang ở tên miền cũ thì KHÔNG mời cài PWA nữa — cài từ đây sẽ tạo ra 1
+    // icon trỏ mãi về domain cũ, đúng thứ đang muốn người dùng bỏ đi.
+    if(isLegacyHost() || isStandalone() || lsGet(LS_BANNER_DISMISS) === '1') return;
+    setTimeout(actuallyShowBanner, 15000);
+  }
+  // Mỗi app con tự bắn "vdoctor:calc-done" khi vừa tính ra 1 kết quả mới
+  // (vd renderReview() trong thang-diem-lam-sang.html), kèm theo
+  // detail.item = mục cụ thể vừa dùng (vd 'chadsvasc') nếu có. Sự kiện
+  // này vừa để đếm ngược hiện banner cài PWA, vừa để ghi nhận đã dùng
+  // công cụ nào — target log = '<app>:<item>' (vd 'thangdiem:chadsvasc').
+  window.addEventListener('vdoctor:calc-done', function(e){
+    scheduleBannerAfterCalc();
+    var item = (e && e.detail && e.detail.item) ? String(e.detail.item) : '';
+    track('tool_use', appSlugFromPath() + (item ? ':' + item : ''));
+  });
+
+  if(bannerCloseBtn) bannerCloseBtn.addEventListener('click', function(){ dismissBanner(false); });
+  document.addEventListener('click', function(e){
+    if(bannerJustOpenedGuard) return;
+    if(!banner || !banner.classList.contains('open')) return;
+    if(banner.contains(e.target)) return;
+    dismissBanner(false);
+  });
+  // CTA "Cài đặt ›" giờ điều hướng thẳng tới trang cố định /tai-xuong
+  // (thay vì mở modal — xem trang đó trong build_pwa_worker_vdoctor.py,
+  // cũng chính là tab "Tải xuống" trên thanh nav chân trang).
+  if(bannerCtaBtn) bannerCtaBtn.addEventListener('click', function(){
+    var persistChecked = !!(bannerRememberCheck && bannerRememberCheck.checked);
+    dismissBanner(persistChecked);
+    location.href = '/tai-xuong';
+  });
+
+  /* ============================================================
+     4) BÁO ĐỔI TÊN MIỀN — chỉ hiện khi người dùng còn vào bằng địa chỉ
+     CŨ *.workers.dev. Địa chỉ chính thức nay là vdoctor.icu.
+     Trình duyệt cô lập service worker / cache / cookie theo từng origin,
+     nên KHÔNG có cách nào "di cư" bản PWA đã cài: người đã cài từ domain
+     cũ phải gỡ icon và cài lại từ domain mới, còn người dùng web thì chỉ
+     cần đổi bookmark. Vì vậy nội dung nhắc được viết khác nhau cho 2
+     nhóm đó. Giữ nguyên đường dẫn đang xem khi chuyển sang domain mới
+     để không đá người ta về trang chủ.
+     ============================================================ */
+  var migrateBanner = document.getElementById('vdpMigrateBanner');
+  var migrateDesc = document.getElementById('vdpMigrateDesc');
+  var migrateCta = document.getElementById('vdpMigrateCta');
+  var migrateClose = document.getElementById('vdpMigrateClose');
+
+  function hideMigrate(){
+    if(!migrateBanner) return;
+    migrateBanner.classList.remove('open');
+    try{ document.body.style.paddingTop = migratePrevPadTop || ''; }catch(e){}
+    try{ sessionStorage.setItem(SS_MIGRATE_DISMISS, '1'); }catch(e){}
+  }
+  var migratePrevPadTop = '';
+
+  if(migrateBanner && isLegacyHost()){
+    var dismissed = false;
+    try{ dismissed = sessionStorage.getItem(SS_MIGRATE_DISMISS) === '1'; }catch(e){}
+    if(!dismissed){
+      var installed = isStandalone();
+      if(migrateDesc){
+        migrateDesc.textContent = installed
+          ? 'Bạn đang mở bản đã cài từ địa chỉ cũ. Vui lòng gỡ biểu tượng cũ trên màn hình chính và cài lại từ địa chỉ mới để tiếp tục nhận cập nhật.'
+          : 'Địa chỉ cũ vẫn chạy tạm thời nhưng sẽ ngừng dùng. Hãy chuyển sang địa chỉ mới và cập nhật lại bookmark.';
+      }
+      if(migrateCta){
+        // Giữ nguyên trang đang xem (kèm query) khi sang domain mới.
+        var keepPath = (location.pathname || '/') + (location.search || '');
+        migrateCta.setAttribute('href', NEW_ORIGIN + keepPath);
+        migrateCta.textContent = installed ? 'Mở địa chỉ mới để cài lại ›' : 'Chuyển sang địa chỉ mới ›';
+      }
+      migrateBanner.classList.add('open');
+      // Đẩy nội dung trang xuống đúng bằng chiều cao banner để không che
+      // mất header của Hub/app con (banner là position:fixed).
+      try{
+        migratePrevPadTop = document.body.style.paddingTop || '';
+        var applyPad = function(){
+          if(!migrateBanner.classList.contains('open')) return;
+          document.body.style.paddingTop = migrateBanner.offsetHeight + 'px';
+        };
+        applyPad();
+        window.addEventListener('resize', applyPad);
+      }catch(e){}
+    }
+  }
+  if(migrateClose) migrateClose.addEventListener('click', hideMigrate);
+
+  // ── Logo / tên app -> trang chủ Vdoctor (09/09/2026) ─────────────────
+  // Tam app-mini dung chung "banner chuan Vdoctor": .app-header chua .icon
+  // (anh) va .header-text > h1 (ten app). Doan nay bien hai cho do thanh
+  // duong ve trang chu — khong phai sua source cua app con nao, vi chinh
+  // tep nay duoc proxyApp() tiem vao moi app tren duong ve.
+  (function veNha(){
+    // Dang o trang chu roi thi thoi: bam logo de nap lai trang chu la mot
+    // cu nhap phi.
+    if(location.pathname === '/') return;
+
+    var chon = ['.app-header .icon',
+                '.app-header .header-text h1',
+                '.app-header h1'];
+    var ds = [];
+    for(var i = 0; i < chon.length; i++){
+      var n = document.querySelectorAll(chon[i]);
+      for(var j = 0; j < n.length; j++) if(ds.indexOf(n[j]) === -1) ds.push(n[j]);
+    }
+    if(!ds.length) return;
+
+    function di(e){
+      if(e) e.preventDefault();
+      location.href = '/';
+    }
+
+    for(var k = 0; k < ds.length; k++){
+      var el = ds[k];
+      // DA NAM TRONG MOT <a> thi khong dung toi. Day chinh la cach chua
+      // /article ra: header cua app tin dung <a class="icon"
+      // href="/article/"> — co y, de ve trang chu CUA APP TIN. Cuop cu
+      // bam do la lam hong dieu huong cua no. Luat "da co link thi ton
+      // trong link san co" dung cho moi app sau nay, khong phai liet ke
+      // ten app nao.
+      if(el.closest && el.closest('a')) continue;
+      if(el.getAttribute('data-vdp-ve-nha')) continue;
+      el.setAttribute('data-vdp-ve-nha', '1');
+      el.classList.add('vdp-ve-nha');
+      el.setAttribute('title', 'Về trang chủ');
+      // The dong vai link thi phai cu xu nhu link: gan onclick tran vao
+      // mot <div> la lam ra cai nut ma ban phim khong toi duoc va trinh
+      // doc man hinh khong doc ra.
+      el.setAttribute('role', 'link');
+      el.setAttribute('tabindex', '0');
+      el.addEventListener('click', di);
+      el.addEventListener('keydown', function(e){
+        if(e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') di(e);
+      });
+    }
+  })();
+
+  // Lối vào công khai cho code khác trên trang (vd thanh nav chân trang)
+  // kiểm tra đã cài đặt PWA hay chưa.
+  /* ============================================================
+     5) HÀNG ĐỢI POP-UP — xem đầu tệp patch-popup-1.py.
+     Ai muốn hiện thì XIN CHỖ, không tự mở.
+     ============================================================ */
+  var SS_LOI_MOI = 'vdoctor_popup_loi_moi_phien_v1';
+  var hangCho = [];
+  var dangMo = null;
+  var dangChoTuyenBo = false;
+  var daMoLanTai = [];   // ma cac pop-up da mo trong lan tai trang nay
+
+  function daCoLoiMoiTrongPhien(){ return ssGet(SS_LOI_MOI) === '1'; }
+
+  function xetHang(){
+    if(dangMo || !hangCho.length) return;
+    // Nhuong pop-up tuyen bo y khoa. Co co dangChoTuyenBo de khong xep chong
+    // nhieu callback vao cung mot hang doi khi xetHang() duoc goi lai.
+    if(disclaimerShown()){
+      if(dangChoTuyenBo) return;
+      dangChoTuyenBo = true;
+      disclaimerClosedCallbacks.push(function(){
+        dangChoTuyenBo = false;
+        setTimeout(xetHang, 0);
+      });
+      return;
+    }
+    hangCho.sort(function(a, b){ return a.uuTien - b.uuTien; });
+    while(hangCho.length){
+      var y = hangCho.shift();
+      // Da co mot loi moi trong phien nay roi thi cai nay lui sang phien sau.
+      if(y.laLoiMoi && daCoLoiMoiTrongPhien()) continue;
+      dangMo = y.ma;
+      if(y.laLoiMoi) ssSet(SS_LOI_MOI, '1');
+      daMoLanTai.push(y.ma);
+      var daXong = false;
+      var xong = function(){
+        if(daXong) return;
+        daXong = true;
+        dangMo = null;
+        setTimeout(xetHang, 0);
+      };
+      try{ y.mo(xong); }
+      catch(e){ dangMo = null; setTimeout(xetHang, 0); }
+      return;
+    }
+  }
+
+  window.VdoctorHangPopup = {
+    // { ma, uuTien, laLoiMoi, mo(xong) } — PHAI goi xong() khi dong lai,
+    // khong thi hang doi ket vinh vien o cai do.
+    xin: function(y){
+      if(!y || !y.ma || typeof y.mo !== 'function') return;
+      // Trong app trung gian: khong pop-up nao duoc xin cho (18/12/2026).
+      if(TRONG_APP) return;
+      if(dangMo === y.ma) return;
+      for(var i = 0; i < hangCho.length; i++) if(hangCho[i].ma === y.ma) return;
+      hangCho.push({ ma: y.ma, uuTien: y.uuTien || 9,
+                     laLoiMoi: !!y.laLoiMoi, mo: y.mo });
+      xetHang();
+    },
+    dangMo: function(){ return dangMo; },
+    daCoLoiMoiTrongPhien: daCoLoiMoiTrongPhien,
+    // true neu lan tai trang nay da co pop-up nao mo (tru cai ten "tru")
+    // hoac tuyen bo y khoa da hien.
+    daCoPopupLanTai: function(tru){
+      if(tuyenBoDaHienLanTai) return true;
+      for(var i = 0; i < daMoLanTai.length; i++) if(daMoLanTai[i] !== tru) return true;
+      return false;
+    }
+  };
+
+  /* ============================================================
+     5) CỔNG ĐĂNG NHẬP DÙNG CHUNG — app con gọi
+        VdoctorPlatformUI.congDangNhap({...}) khi khách chưa đăng nhập
+        chạm vào thứ đòi đăng nhập.
+     ============================================================ */
+  var gateOv   = document.getElementById('vdpGateDangNhap');
+  var gateVao  = document.getElementById('vdpGateDangNhapVao');
+  var gateSau  = document.getElementById('vdpGateDangNhapSau');
+  var gateLead = document.getElementById('vdpGateDangNhapLead');
+  var gateEye  = document.getElementById('vdpGateDangNhapEyebrow');
+  var gateTit  = document.getElementById('vdpGateDangNhapTitle');
+  var gateQuayVe = null;
+  var gateLeadGoc = gateLead ? gateLead.innerHTML : '';
+  var gateEyeGoc  = gateEye ? gateEye.textContent : '';
+  var gateTitGoc  = gateTit ? gateTit.textContent : '';
+
+  function gateDong(){
+    if(!gateOv) return;
+    gateOv.classList.remove('open');
+    window.VdoctorKhoaCuon.mo('cong-dang-nhap');
+    gateQuayVe = null;
+  }
+  if(gateSau) gateSau.addEventListener('click', gateDong);
+  if(gateOv) gateOv.addEventListener('click', function(ev){
+    if(ev.target === gateOv) gateDong();
+  });
+  if(gateVao) gateVao.addEventListener('click', function(){
+    // Mac dinh quay lai DUNG trang dang dung, ke ca phan ?query — bo no la
+    // nguoi ta dang nhap xong roi lac sang mot trang khac ma khong hieu vi sao.
+    var ve = gateQuayVe || (location.pathname + location.search);
+    location.href = '/api/auth/login?next=' + encodeURIComponent(ve);
+  });
+
+  /* ============================================================
+     6) POP-UP "MỞ BẰNG TRÌNH DUYỆT" — chỉ khi TRONG_APP.
+        · Chế độ chính: tự hiện MỘT lần mỗi tab (sessionStorage), không hiện
+          ở /article. Hai nút: "Tiếp tục" (đóng) và mở trình duyệt.
+        · Chế độ đăng nhập: bấm Đăng nhập -> "Vui lòng truy cập bằng trình
+          duyệt để đăng nhập", nút "Mở trình duyệt" đi thẳng tới trang đăng
+          nhập trong trình duyệt mặc định, "Để sau" đóng. Hiện MỖI lần bấm.
+     ============================================================ */
+  var SS_MTD = 'vdoctor_mo_trinh_duyet_da_hien_v1';
+  var mtdOv = document.getElementById('vdpMoTrinhDuyet');
+  var mtdHop = document.getElementById('vdpMtdHop');
+  var mtdGhi = document.getElementById('vdpMtdGhi');
+  var mtdMo = document.getElementById('vdpMtdMo');
+  var mtdThoi = document.getElementById('vdpMtdThoi');
+  var mtdHe = TRONG_APP ? TRONG_APP.he : 'ios';
+  var mtdCheDo = 'chinh';
+  var mtdDich = '';   // dia chi se mo trong trinh duyet
+
+  function mtdBao(chu){
+    if(!mtdGhi) return;
+    mtdGhi.textContent = chu || '';
+    mtdGhi.hidden = !chu;
+  }
+  function mtdDienChu(){
+    if(!mtdOv) return;
+    var ten = TRONG_APP ? TRONG_APP.ten : '';
+    var ns = mtdOv.querySelectorAll('.vdp-mtd-app');
+    for(var i = 0; i < ns.length; i++){
+      // Tieu de: "trong Zalo". Webview khong ro ten: "trong mot ung dung khac".
+      var laTieuDe = !!(ns[i].closest && ns[i].closest('h2'));
+      ns[i].textContent = ten ? ten : (laTieuDe ? 'một ứng dụng khác' : 'ứng dụng này');
+    }
+    // CHI hien cac buoc cua dung loai may — khong cho bam qua lai.
+    var ol = mtdOv.querySelectorAll('.vdp-mtd-buoc');
+    for(var j = 0; j < ol.length; j++) ol[j].classList.toggle('chon', ol[j].getAttribute('data-he') === mtdHe);
+    // Vong 3: moi may deu noi "trinh duyet" (iPhone van tu mo bang Safari).
+    var td = 'trình duyệt';
+    var tds = mtdOv.querySelectorAll('.vdp-mtd-td');
+    for(var k = 0; k < tds.length; k++) tds[k].textContent = td;
+    var dn = mtdCheDo === 'dang_nhap';
+    if(mtdHop) mtdHop.classList.toggle('dang-nhap', dn);
+    if(mtdThoi) mtdThoi.textContent = 'Để sau';
+    if(mtdMo) mtdMo.textContent = 'Mở trình duyệt';
+  }
+  // lyDo: 'dang_nhap' hoac rong. dich: dia chi mo trong trinh duyet (mac
+  // dinh: trang dang xem; che do dang nhap: trang dang nhap, quay ve trang nay).
+  function moTrinhDuyet(lyDo, dich){
+    if(!mtdOv) return false;
+    mtdCheDo = lyDo === 'dang_nhap' ? 'dang_nhap' : 'chinh';
+    if(dich) mtdDich = dich;
+    else if(mtdCheDo === 'dang_nhap')
+      mtdDich = '/api/auth/login?next=' + encodeURIComponent(location.pathname + location.search);
+    else mtdDich = location.pathname + location.search;
+    mtdDienChu();
+    mtdBao('');
+    if(mtdCheDo === 'chinh') ssSet(SS_MTD, '1');
+    if(!mtdOv.classList.contains('open')){
+      mtdOv.classList.add('open');
+      window.VdoctorKhoaCuon.khoa('mo-trinh-duyet');
+    }
+    return true;
+  }
+  function dongTrinhDuyet(){
+    if(!mtdOv) return;
+    mtdOv.classList.remove('open');
+    window.VdoctorKhoaCuon.mo('mo-trinh-duyet');
+  }
+  function mtdMoNgoai(){
+    var u;
+    try{ u = new URL(mtdDich || location.href, location.href); }catch(e){ u = new URL(location.href); }
+    var dich;
+    if(mtdHe === 'android'){
+      // intent:// KHONG ghim goi nao: he dieu hanh mo trinh duyet MAC DINH
+      // cua may (Sep chot 19/12/2026). App nao chan thi khong co gi xay ra —
+      // loi nhac ben duoi hien ra sau 1,5 giay.
+      dich = 'intent://' + u.host + u.pathname + u.search +
+             '#Intent;scheme=' + u.protocol.replace(':', '') +
+             ';action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;end';
+    }else{
+      // iPhone: x-safari-https:// chay tu iOS 17; app nao chan thi thoi.
+      dich = 'x-safari-' + u.href;
+    }
+    try{ location.href = dich; }catch(e){}
+    setTimeout(function(){
+      if(document.hidden) return;
+      var nut = mtdHe === 'android' ? '⋮' : '•••';
+      mtdBao(mtdCheDo === 'dang_nhap'
+        ? 'Chưa mở được trình duyệt. Bấm ' + nut + ' → Mở bằng trình duyệt, rồi đăng nhập.'
+        : 'Chưa mở được trình duyệt. Bạn làm theo các bước ở trên nhé.');
+    }, 1500);
+  }
+
+  if(mtdOv){
+    var mtdX = document.getElementById('vdpMtdDong');
+    if(mtdX) mtdX.addEventListener('click', dongTrinhDuyet);
+    if(mtdThoi) mtdThoi.addEventListener('click', dongTrinhDuyet);
+    if(mtdMo) mtdMo.addEventListener('click', mtdMoNgoai);
+  }
+
+  if(TRONG_APP){
+    // Nut/link "Dang nhap" (header, the thanh vien...) di thang
+    // /api/auth/login -> Google tra 403 trong webview. Chan o pha bat
+    // (capture) de chay truoc moi xu ly cua trang. Ca o app tin.
+    document.addEventListener('click', function(e){
+      var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+      if(!a) return;
+      var h = String(a.getAttribute('href') || '');
+      if(h.indexOf('/api/auth/login') === -1) return;
+      e.preventDefault();
+      e.stopPropagation();
+      moTrinhDuyet('dang_nhap', h);
+    }, true);
+    // Che do chinh: moi tab MOT lan, va khong o app tin.
+    if(!LA_ARTICLE && ssGet(SS_MTD) !== '1'){
+      if(document.readyState === 'loading'){
+        document.addEventListener('DOMContentLoaded', function(){ moTrinhDuyet(); });
+      }else{
+        moTrinhDuyet();
+      }
+    }
+  }
+
+  window.VdoctorPlatformUI = {
+    isStandalone: isStandalone,
+    // { ten, he } khi dang o trong app trung gian (Zalo, Messenger...), null
+    // khi la trinh duyet that hoac ban da cai.
+    trongApp: function(){ return TRONG_APP; },
+    moTrinhDuyet: moTrinhDuyet,
+    isLegacyHost: isLegacyHost,
+    disclaimerShown: disclaimerShown,
+    onDisclaimerClosed: function(fn){
+      if(typeof fn !== 'function') return;
+      if(disclaimerShown()) disclaimerClosedCallbacks.push(fn);
+      else fn();
+    },
+    // o = { quayVe, tieuDe, loi, nhan }. Thieu truong nao thi dung chu goc.
+    congDangNhap: function(o){
+      // Trong app trung gian Google chan dang nhap — chi ra duong mo trinh duyet.
+      if(TRONG_APP) return moTrinhDuyet('dang_nhap', '/api/auth/login?next=' +
+        encodeURIComponent((o && o.quayVe) || (location.pathname + location.search)));
+      if(!gateOv) return false;
+      o = o || {};
+      gateQuayVe = o.quayVe || null;
+      if(gateEye) gateEye.textContent = o.nhan   || gateEyeGoc;
+      if(gateTit) gateTit.textContent = o.tieuDe || gateTitGoc;
+      if(gateLead) gateLead.innerHTML = o.loi    || gateLeadGoc;
+      gateOv.classList.add('open');
+      window.VdoctorKhoaCuon.khoa('cong-dang-nhap');
+      return true;
+    },
+    dongCongDangNhap: gateDong,
+    // App con hen gio moi cai app ma KHONG phai ban 'vdoctor:calc-done'
+    // gia — app tin dau co "tinh xong mot ket qua" nao de ban. Moi cua
+    // chan cua duong cu giu nguyen; cho=0 nghia la moi ngay.
+    moiCaiApp: function(cho){
+      if(bannerTriggeredThisLoad) return false;
+      bannerTriggeredThisLoad = true;
+      if(isLegacyHost() || isStandalone() || lsGet(LS_BANNER_DISMISS) === '1') return false;
+      var n = (typeof cho === 'number' && cho >= 0) ? cho : 15000;
+      if(n === 0) actuallyShowBanner();
+      else setTimeout(actuallyShowBanner, n);
+      return true;
+    }
+  };
+})();
+</script>
+<!-- ============================================================
+     VDOCTOR TRACKER V2 (Analytics V2 — Release C, 30/08/2026). Dùng
+     CHUNG toàn nền tảng — Hub tự nhúng thẳng bản này (xem
+     inject_tracker_v2() trong build_pwa_worker_vdoctor.py), và được
+     TIÊM vào HTML mọi app con lúc proxy (xem injectTrackerV2() +
+     proxyApp() trong WORKER_TMPL) — giống hệt cơ chế đã dùng cho
+     platform-ui-snippet.html, nên sửa file NÀY rồi build lại là áp
+     dụng cho toàn bộ app con, không cần đụng vào source của từng app.
+
+     Nhiệm vụ: sinh visitor_id/session_id (DÙNG CHUNG 1 khoá localStorage/
+     sessionStorage với modal onboarding ở vdoctor-hub.html — 2 bên luôn
+     ra cùng 1 giá trị vì chạy chung 1 origin vdoctor.icu sau khi proxy),
+     ghi event vào hàng đợi IndexedDB TRƯỚC khi gửi (không mất event khi
+     mất mạng), rồi gửi theo lô qua POST /api/track/batch khi: vừa mở
+     trang, có mạng lại, hàng đợi cục bộ đạt 20 event, hoặc trang chuyển
+     nền. Tự bắn "app_open" ngay khi tải xong — mọi app (Hub + app con)
+     đều được đếm mà KHÔNG cần sửa source riêng của app đó.
+
+     KHÔNG đụng /api/track cũ (route + bảng "events" cũ vẫn chạy song
+     song, xem apiTrack()) — đây là pipeline HOÀN TOÀN MỚI, độc lập.
+     ============================================================ -->
+<script>
+(function(){
+  'use strict';
+  // Chặn tiêm/khởi tạo 2 lần trên cùng 1 trang (vd lỡ nhúng trùng lúc
+  // build) — theo đúng khuyến nghị "idempotency guard toàn cục" trong
+  // VDOCTOR_ANALYTICS_V2_IMPLEMENTATION_PLAN.md mục 12.2.
+  if(window.__VD_ANALYTICS_V2__) return;
+  window.__VD_ANALYTICS_V2__ = true;
+
+  var DB_NAME = 'vdoctor_analytics_v1';
+  var STORE = 'events';
+  var LS_VISITOR = 'vdoctor_visitor_id_v1';   // CHUNG với modal onboarding — không đổi tên riêng
+  var SS_SESSION = 'vdoctor_session_id_v1';   // CHUNG với modal onboarding — không đổi tên riêng
+  var LS_VISITOR_FIRST_SEEN = 'vdoctor_visitor_first_seen_v1'; // CHUNG với modal onboarding — mốc "lần đầu ghé thăm" theo NGÀY LỊCH ĐỊA PHƯƠNG (không phải UTC/ISO), dùng để modal onboarding xác định "quay lại lần 2" cho khách ẩn danh
+  var EVENT_ALLOWLIST = ['app_open','tool_use','login_success','profile_prompt_viewed','profile_completed','share_opened','feedback_sent','article_gate_view','article_read','cheer_click','donate_click','banner_view','banner_click','layout_switch',
+    // Pheu pop-up moi bat thong bao (12/09/2026) — khop voi
+    // ANALYTICS_EVENT_ALLOWLIST trong build_pwa_worker_vdoctor.py.
+    'push_prompt_view','push_prompt_accept','push_prompt_later','push_prompt_deny',
+    // Tuyen bo y khoa (06/11/2026) — tab Pop-up o /thongke dem so lan hien.
+    'disclaimer_view','disclaimer_ok'];
+  var MAX_QUEUE = 1000;                 // giới hạn hàng đợi — vượt thì xoá event CŨ NHẤT trước
+  var MAX_QUEUE_AGE_MS = 7 * 86400000;  // event tồn hơn 7 ngày không gửi được -> bỏ, coi như đã lỗi thời
+  var FLUSH_BATCH_MAX = 50;             // khớp ANALYTICS_BATCH_MAX phía server
+  var FLUSH_ON_QUEUE_SIZE = 20;
+
+  function uuid(){
+    try{ if(window.crypto && crypto.randomUUID) return crypto.randomUUID(); }catch(e){}
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c){
+      var r = Math.random() * 16 | 0, v = c === 'x' ? r : (r & 0x3 | 0x8);
+      return v.toString(16);
+    });
+  }
+  function todayLocalStr(){
+    var d = new Date();
+    function pad(n){ return (n < 10 ? '0' : '') + n; }
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+  function visitorId(){
+    var id = null;
+    try{ id = localStorage.getItem(LS_VISITOR); }catch(e){}
+    if(!id){
+      id = uuid();
+      try{ localStorage.setItem(LS_VISITOR, id); }catch(e){}
+      // Ghi mốc "lần đầu ghé thăm" NGAY khi visitor_id được sinh mới — modal
+      // onboarding (vdoctor-hub.html) đọc lại giá trị này để tính "quay lại
+      // lần 2" cho khách ẩn danh (so sánh với ngày hôm nay, khác ngày lịch
+      // địa phương = coi là lần quay lại kế tiếp).
+      try{ if(!localStorage.getItem(LS_VISITOR_FIRST_SEEN)) localStorage.setItem(LS_VISITOR_FIRST_SEEN, todayLocalStr()); }catch(e){}
+    }
+    return id;
+  }
+  function sessionIdVal(){
+    var id = null;
+    try{ id = sessionStorage.getItem(SS_SESSION); }catch(e){}
+    if(!id){ id = uuid(); try{ sessionStorage.setItem(SS_SESSION, id); }catch(e){} }
+    return id;
+  }
+  function isPwaNow(){
+    try{ return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
+    catch(e){ return false; }
+  }
+  function appSlugFromPath(){
+    var seg = (location.pathname || '').split('/').filter(Boolean)[0];
+    return seg || 'hub';
+  }
+  // Nguồn truy cập — suy đoán tốt nhất có thể (best-effort), KHÔNG chính
+  // xác tuyệt đối: ưu tiên ?utm_source=/?ref= nếu link chia sẻ có gắn sẵn,
+  // sau đó tới document.referrer khác origin (vào từ nơi khác dẫn tới),
+  // còn lại coi là "direct" (gõ thẳng URL/mở từ màn hình chính đã cài PWA).
+  //
+  // Gắn "first-touch" cho CẢ PHIÊN (30/08/2026, theo yêu cầu Sếp): chỉ tính
+  // 1 LẦN DUY NHẤT ở lượt tải trang ĐẦU TIÊN của phiên (sessionStorage —
+  // dùng chung 1 origin vdoctor.icu nên Hub + mọi app con proxy đều đọc
+  // được), rồi ghim lại dùng cho MỌI event còn lại trong cùng phiên. Khi
+  // người dùng vào 1 app con, quay lại trang chủ, rồi vào tiếp app con
+  // khác — những lượt điều hướng NỘI BỘ này KHÔNG được tính lại nguồn (nếu
+  // tính lại sẽ bị đè sai thành "direct"/"referral" vì referrer lúc đó là
+  // chính vdoctor.icu), mà chỉ lấy lại đúng giá trị đã ghim từ đầu phiên.
+  //
+  // NHƯNG: 1 utm_source TƯỜNG MINH trên URL (link Custom Link Sếp tự tạo
+  // và chia sẻ) luôn được ưu tiên VÀ GHI ĐÈ cache cũ (fix 01/09/2026 — trước
+  // đó nếu tab đã có cache từ lượt ghé trước, vd "direct", thì bấm 1 link
+  // ?utm_source=... mới trong CÙNG tab sẽ bị bỏ qua, lượt vào vẫn bị tính
+  // nhầm về nguồn cũ khiến "test link không thấy tăng lượt"). Chỉ nhánh suy
+  // đoán ngầm (direct/referral, không có ?utm_source=/?ref= rõ ràng) mới
+  // dùng cache first-touch như cũ.
+  var SS_SOURCE = 'vdoctor_source_v1';
+  function guessSource(){
+    var explicit = null;
+    try{
+      var qs = new URLSearchParams(location.search || '');
+      explicit = qs.get('utm_source') || qs.get('ref');
+    }catch(e){}
+    if(explicit){
+      // 64 ký tự (khớp ANALYTICS_SOURCE_MAX_LEN phía server) — đủ chứa
+      // utm_source của tính năng Custom Link (vd "ctv2026_zalo_nguyenvana").
+      var explicitResult = String(explicit).slice(0, 64);
+      try{ sessionStorage.setItem(SS_SOURCE, explicitResult); }catch(e){}
+      return explicitResult;
+    }
+    var cached = null;
+    try{ cached = sessionStorage.getItem(SS_SOURCE); }catch(e){}
+    if(cached) return cached;
+    var result = 'direct';
+    try{
+      if(document.referrer){
+        var refOrigin = new URL(document.referrer).origin;
+        if(refOrigin !== location.origin) result = 'referral';
+      }
+    }catch(e){}
+    try{ sessionStorage.setItem(SS_SOURCE, result); }catch(e){}
+    return result;
+  }
+
+  // ── IndexedDB — hàng đợi offline. Mọi thao tác đều best-effort: không có
+  // IndexedDB (trình duyệt cũ/chế độ riêng tư chặn) -> track() vẫn không
+  // throw, chỉ là event không được lưu/gửi, KHÔNG BAO GIỜ được làm hỏng
+  // trải nghiệm chính của app (calculator...). ──
+  var dbPromise = null;
+  function openDb(){
+    if(dbPromise) return dbPromise;
+    dbPromise = new Promise(function(resolve){
+      try{
+        if(!window.indexedDB){ resolve(null); return; }
+        var req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = function(){
+          var db = req.result;
+          if(!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: 'event_id' });
+        };
+        req.onsuccess = function(){ resolve(req.result); };
+        req.onerror = function(){ resolve(null); };
+        req.onblocked = function(){ resolve(null); };
+      }catch(e){ resolve(null); }
+    });
+    return dbPromise;
+  }
+  function idbAdd(ev){
+    return openDb().then(function(db){
+      if(!db) return;
+      return new Promise(function(resolve){
+        try{
+          var tx = db.transaction(STORE, 'readwrite');
+          tx.objectStore(STORE).put(ev);
+          tx.oncomplete = function(){ resolve(); };
+          tx.onerror = function(){ resolve(); };
+        }catch(e){ resolve(); }
+      });
+    });
+  }
+  function idbAll(){
+    return openDb().then(function(db){
+      if(!db) return [];
+      return new Promise(function(resolve){
+        try{
+          var tx = db.transaction(STORE, 'readonly');
+          var req = tx.objectStore(STORE).getAll();
+          req.onsuccess = function(){ resolve(req.result || []); };
+          req.onerror = function(){ resolve([]); };
+        }catch(e){ resolve([]); }
+      });
+    });
+  }
+  function idbDelete(ids){
+    if(!ids || !ids.length) return Promise.resolve();
+    return openDb().then(function(db){
+      if(!db) return;
+      return new Promise(function(resolve){
+        try{
+          var tx = db.transaction(STORE, 'readwrite');
+          var st = tx.objectStore(STORE);
+          ids.forEach(function(id){ try{ st.delete(id); }catch(e){} });
+          tx.oncomplete = function(){ resolve(); };
+          tx.onerror = function(){ resolve(); };
+        }catch(e){ resolve(); }
+      });
+    });
+  }
+  function idbTrim(){
+    // Giới hạn 1.000 event hoặc 7 ngày (xem mục 9 kế hoạch) — chỉ chạy nền,
+    // không chặn track()/flush() nào cả.
+    return idbAll().then(function(all){
+      var now = Date.now();
+      var toDelete = all.filter(function(e){ return (now - e.occurred_at) > MAX_QUEUE_AGE_MS; }).map(function(e){ return e.event_id; });
+      var remainingCount = all.length - toDelete.length;
+      if(remainingCount > MAX_QUEUE){
+        var deletedSet = {};
+        toDelete.forEach(function(id){ deletedSet[id] = true; });
+        var remaining = all.filter(function(e){ return !deletedSet[e.event_id]; })
+          .sort(function(a, b){ return a.occurred_at - b.occurred_at; });
+        var excess = remaining.length - MAX_QUEUE;
+        for(var i = 0; i < excess; i++) toDelete.push(remaining[i].event_id);
+      }
+      if(toDelete.length) return idbDelete(toDelete);
+    }).catch(function(){});
+  }
+
+  // ── Gửi theo lô — xoá khỏi hàng đợi những event server trả accepted/
+  // duplicate/rejected (đã xử lý xong, dù thành công hay bị từ chối, đều
+  // không cần giữ lại nữa — "rejected" ghi lý do ra console rồi bỏ, KHÔNG
+  // retry vô hạn theo đúng mục 9). Lỗi mạng/5xx -> giữ nguyên toàn bộ để
+  // thử lại lần flush kế tiếp. ──
+  var flushing = false;
+  var pendingSinceFlush = 0;
+  function flush(){
+    if(flushing) return Promise.resolve();
+    flushing = true;
+    return idbAll().then(function(all){
+      if(!all.length) return;
+      var batch = all
+        .sort(function(a, b){ return a.occurred_at - b.occurred_at; })
+        .slice(0, FLUSH_BATCH_MAX)
+        .map(function(e){
+          return { event_id: e.event_id, event_name: e.event_name, visitor_id: e.visitor_id, session_id: e.session_id,
+            app_slug: e.app_slug, item_key: e.item_key, source: e.source, is_pwa: e.is_pwa, occurred_at: e.occurred_at };
+        });
+      if(!batch.length) return;
+      return fetch('/api/track/batch', {
+        method: 'POST', credentials: 'same-origin', keepalive: true,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ events: batch })
+      }).then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(data){
+          if(!data || !data.ok || !Array.isArray(data.results)) return; // lỗi mạng/server -> giữ nguyên queue
+          var toDelete = [];
+          data.results.forEach(function(res, i){
+            var item = batch[i];
+            if(!item) return;
+            if(res.status === 'rejected'){
+              try{ console.debug('[vdoctor-tracker-v2] event bi tu choi:', item.event_id, item.event_name, res.reason); }catch(e){}
+            }
+            if(res.status === 'accepted' || res.status === 'duplicate' || res.status === 'rejected'){
+              toDelete.push(item.event_id);
+            }
+          });
+          return idbDelete(toDelete);
+        })
+        .catch(function(){ /* lỗi mạng: giữ nguyên hàng đợi, thử lại lần sau */ });
+    }).then(function(){
+      flushing = false;
+      pendingSinceFlush = 0;
+      idbTrim();
+    }).catch(function(){ flushing = false; });
+  }
+
+  // ── API công khai ──
+  // Tách riêng để track() và trackNgay() dùng CHUNG một hình dạng event —
+  // hai nơi tự dựng lấy thì sớm muộn cũng lệch một trường.
+  function taoEvent(eventName, opts){
+    return {
+      event_id: uuid(),
+      event_name: eventName,
+      visitor_id: visitorId(),
+      session_id: sessionIdVal(),
+      app_slug: opts.app_slug || appSlugFromPath(),
+      item_key: opts.item_key || null,
+      source: opts.source || guessSource(),
+      is_pwa: isPwaNow() ? 1 : 0,
+      occurred_at: Date.now()
+    };
+  }
+
+  // Gửi NGAY, KHÔNG qua IndexedDB. Dành cho sự kiện xảy ra đúng lúc người
+  // dùng rời trang (bấm vào băng tin, bấm link ra ngoài): mọi đường đi qua
+  // hàng đợi đều thua cuộc đua với việc trình duyệt huỷ trang.
+  // Trả về true nếu đã giao cho trình duyệt gửi.
+  function trackNgay(eventName, opts){
+    opts = opts || {};
+    if(EVENT_ALLOWLIST.indexOf(eventName) === -1) return false;
+    try{
+      if(navigator.sendBeacon){
+        var goi = new Blob([JSON.stringify({ events: [taoEvent(eventName, opts)] })],
+                           { type: 'application/json' });
+        if(navigator.sendBeacon('/api/track/batch', goi)) return true;
+      }
+    }catch(e){}
+    // Không dùng được sendBeacon (trình duyệt cũ, hoặc hàng đợi beacon đầy)
+    // -> rơi về đường thường, cố gửi sớm nhất có thể.
+    opts.guiNgay = true;
+    track(eventName, opts);
+    return false;
+  }
+
+  function track(eventName, opts){
+    opts = opts || {};
+    if(EVENT_ALLOWLIST.indexOf(eventName) === -1) return; // lặng lẽ bỏ qua, không throw ra ngoài app đang gọi
+    var ev = taoEvent(eventName, opts);
+    idbAdd(ev).then(function(){
+      pendingSinceFlush++;
+      // guiNgay: dùng cho sự kiện mà ngay sau đó người dùng RỜI TRANG (bấm
+      // vào băng tin, bấm link ra ngoài...). Không có nó thì sự kiện nằm
+      // lại trong hàng đợi tới lần mở trang sau, và nếu người dùng không
+      // quay lại thì mất hẳn. flush() đã dùng keepalive:true nên yêu cầu
+      // vẫn đi trọn vẹn dù trang đang đóng.
+      if(opts.guiNgay) return flush();
+      if(pendingSinceFlush >= FLUSH_ON_QUEUE_SIZE) flush();
+    });
+  }
+
+  window.VdoctorTrackerV2 = {
+    track: track,
+    trackNgay: trackNgay,
+    flush: flush,
+    visitorId: visitorId,
+    sessionId: sessionIdVal
+  };
+
+  // ── Trigger tự động: DÙNG XONG 1 CÔNG CỤ -> tool_use ──────────────────
+  // Mỗi app con tự bắn sự kiện "vdoctor:calc-done" khi vừa tính ra 1 kết
+  // quả mới (vd renderReview() trong thang-diem-lam-sang.html), kèm
+  // detail.item = mục cụ thể vừa dùng (vd 'chadsvasc').
+  //
+  // BỔ SUNG 02/09/2026 — SỬA LỖI "Lượt dùng công cụ" LUÔN BẰNG 0:
+  // Bản V1 (platform-ui-snippet.html) đã lắng nghe sự kiện này từ lâu và
+  // ghi vào bảng "events" cũ, nên biểu đồ V1 vẫn đo đúng. Nhưng khi làm
+  // tracker V2, phần này BỊ BỎ SÓT: 'tool_use' có trong danh sách event
+  // hợp lệ, dashboard V2 cũng có sẵn cột đếm nó, mà KHÔNG CHỖ NÀO bắn ra
+  // -> analytics_events_v2 không bao giờ có dòng tool_use nào -> mọi con
+  // số "Lượt dùng công cụ" của V2 đều là 0. Câu truy vấn không hề sai.
+  //
+  // Dùng CHUNG một tên sự kiện với V1 nên các app con KHÔNG phải sửa gì:
+  // 1 lần tính toán giờ được ghi nhận ở cả 2 hệ, số liệu 2 bên khớp nhau.
+  window.addEventListener('vdoctor:calc-done', function(e){
+    var item = '';
+    try{ item = (e && e.detail && e.detail.item) ? String(e.detail.item) : ''; }catch(err){}
+    track('tool_use', { item_key: item || null });
+  });
+
+  // ── Trigger tự động: mở trang (mọi app, kể cả Hub) -> app_open ngay,
+  // rồi flush (gửi luôn event vừa ghi + mọi event tồn đọng từ phiên trước
+  // nếu lúc đó mất mạng). Có mạng lại / trang chuyển nền -> flush lại. ──
+  track('app_open');
+  flush();
+  window.addEventListener('online', flush);
+  document.addEventListener('visibilitychange', function(){
+    if(document.hidden) flush();
+  });
+})();
+</script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6dfeb2b1de9fcf7',t:'MTc5Nzk1MDgxMw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6dfeb2b1de9fcf7',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>
+
+</body>
